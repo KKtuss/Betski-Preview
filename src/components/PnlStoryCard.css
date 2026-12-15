@@ -1,0 +1,59 @@
+/* Settled highlight card, scaled into the chat column. Layout lives in the celebration CSS. */
+.pnl-story {
+  position: relative;
+  width: min(268px, 100%);
+  aspect-ratio: 9 / 16;
+  flex: 0 0 auto;
+  border: none;
+  padding: 0;
+  background: transparent;
+  text-align: initial;
+  color: inherit;
+  font: inherit;
+  overflow: hidden;
+  border-radius: 22px;
+}
+
+.pnl-story.is-openable {
+  cursor: pointer;
+}
+
+.pnl-story-fit {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 360px;
+  height: 640px;
+  transform-origin: top left;
+  pointer-events: none;
+}
+
+.pnl-story .pnl-celeb-deck-card img,
+.pnl-story .pnl-celeb-deck-card video {
+  position: absolute;
+  inset: 0;
+}
+
+.pnl-story-fit .pnl-celeb-stage {
+  width: 360px;
+  height: 640px;
+  max-height: none;
+  aspect-ratio: auto;
+}
+
+/* Loss colors in the overlay hang off the fullscreen backdrop. Keep them on the card. */
+.pnl-story.is-loss .pnl-celeb-stage.is-color-revealed .pnl-celeb-pin {
+  color: var(--chart-loss, #ff4d4d);
+}
+
+.pnl-story.is-loss .pnl-celeb-stage.is-color-revealed .pnl-celeb-pin-inner {
+  filter:
+    drop-shadow(0 0 6px rgba(255, 77, 77, 0.45))
+    drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+
+.pnl-story.is-loss .pnl-celeb-exit-fill,
+.pnl-story.is-loss .pnl-celeb-stage.is-color-revealed .pnl-celeb-exit-fill.is-hot {
+  background: rgba(255, 107, 107, 0.65);
+  box-shadow: none;
+}

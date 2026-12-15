@@ -1,0 +1,330 @@
+.discovery-actions {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  width: 40px;
+  height: 52px;
+  flex-shrink: 0;
+  box-sizing: border-box;
+}
+
+.discovery-actions-buttons {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+}
+
+.discovery-actions-divider {
+  position: absolute;
+  top: 50%;
+  bottom: auto;
+  left: 0;
+  right: 0;
+  width: auto;
+  height: 1px;
+  transform: translateY(-50%);
+  background: rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.discovery-action-btn {
+  flex: 1 1 50%;
+  width: 100%;
+  height: 50%;
+  min-height: 0;
+  border-radius: 0 !important;
+  background: transparent;
+  border: none !important;
+  box-shadow: none !important;
+  color: #fff;
+  font-size: var(--type-meta);
+  font-weight: 600;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.discovery-action-btn:focus {
+  outline: none;
+}
+
+.discovery-action-btn:focus-visible {
+  outline: 2px solid rgba(255, 153, 102, 0.55);
+  outline-offset: -2px;
+}
+
+/* Hover only on fine pointers — touch sticky-hover was leaving Y/N "selected". */
+@media (hover: hover) and (pointer: fine) {
+  .discovery-action-btn:hover {
+    background: rgba(255, 255, 255, 0.06);
+  }
+
+  .discovery-action-btn.yes:hover {
+    background: rgba(45, 213, 110, 0.1);
+  }
+
+  .discovery-action-btn.no:hover {
+    background: rgba(255, 77, 77, 0.1);
+  }
+}
+
+.discovery-action-letter {
+  font-size: 11px;
+  font-weight: var(--weight-bold);
+  line-height: 1;
+  letter-spacing: 0.04em;
+}
+
+.discovery-action-btn.yes .discovery-action-letter {
+  color: var(--color-green);
+}
+
+.discovery-action-btn.no .discovery-action-letter {
+  color: var(--color-red);
+}
+
+.discovery-action-icon {
+  width: 13px;
+  height: 13px;
+  display: block;
+}
+
+.discovery-action-btn.yes .discovery-action-icon {
+  color: var(--color-green);
+}
+
+.discovery-action-btn.no .discovery-action-icon {
+  color: var(--color-red);
+}
+
+.discovery-action-btn.yes.is-press,
+.discovery-action-btn.yes.is-flash,
+.discovery-action-btn.yes:active {
+  background: rgba(45, 213, 110, 0.48) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(45, 213, 110, 0.7),
+    0 0 14px rgba(45, 213, 110, 0.4) !important;
+}
+
+.discovery-action-btn.no.is-press,
+.discovery-action-btn.no.is-flash,
+.discovery-action-btn.no:active {
+  background: rgba(255, 77, 77, 0.48) !important;
+  box-shadow:
+    inset 0 0 0 1px rgba(255, 77, 77, 0.7),
+    0 0 14px rgba(255, 77, 77, 0.4) !important;
+}
+
+.discovery-action-btn.yes.is-press .discovery-action-icon,
+.discovery-action-btn.yes.is-flash .discovery-action-icon,
+.discovery-action-btn.yes:active .discovery-action-icon,
+.discovery-action-btn.yes.is-press .discovery-action-letter,
+.discovery-action-btn.yes.is-flash .discovery-action-letter,
+.discovery-action-btn.yes:active .discovery-action-letter {
+  color: #fff;
+  filter: drop-shadow(0 0 5px rgba(45, 213, 110, 0.95));
+}
+
+.discovery-action-btn.no.is-press .discovery-action-icon,
+.discovery-action-btn.no.is-flash .discovery-action-icon,
+.discovery-action-btn.no:active .discovery-action-icon,
+.discovery-action-btn.no.is-press .discovery-action-letter,
+.discovery-action-btn.no.is-flash .discovery-action-letter,
+.discovery-action-btn.no:active .discovery-action-letter {
+  color: #fff;
+  filter: drop-shadow(0 0 5px rgba(255, 77, 77, 0.95));
+}
+
+/* Row-aligned confirmation toast — slips in from the right like a fill ticket. */
+.discovery-trade-toast {
+  position: fixed;
+  right: 0;
+  z-index: 1200;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: 0;
+  padding: 0;
+  box-sizing: border-box;
+  overflow: hidden;
+  border-radius: 8px 0 0 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-right: none;
+  background: #0c0d0e;
+  box-shadow: -10px 0 24px rgba(0, 0, 0, 0.5);
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.discovery-trade-toast-rail {
+  width: 4px;
+  flex-shrink: 0;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.discovery-trade-toast.yes .discovery-trade-toast-rail {
+  background: var(--color-green);
+  box-shadow: 4px 0 16px rgba(45, 213, 110, 0.25);
+}
+
+.discovery-trade-toast.no .discovery-trade-toast-rail {
+  background: var(--color-red);
+  box-shadow: 4px 0 16px rgba(255, 77, 77, 0.25);
+}
+
+.discovery-trade-toast-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 3px;
+  padding: 6px 12px 6px 10px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04) 0%, transparent 40%),
+    #0c0d0e;
+}
+
+.discovery-trade-toast-row {
+  display: grid;
+  grid-template-columns: 52px 10px minmax(0, 1fr);
+  align-items: baseline;
+  column-gap: 2px;
+  min-width: 0;
+}
+
+.discovery-trade-toast-label {
+  font-size: var(--type-meta);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.06em;
+  text-transform: lowercase;
+  color: rgba(255, 255, 255, 0.48);
+  line-height: 1.15;
+}
+
+.discovery-trade-toast-sep {
+  font-size: var(--type-meta);
+  font-weight: var(--weight-medium);
+  color: rgba(255, 255, 255, 0.32);
+  line-height: 1.15;
+}
+
+.discovery-trade-toast-value {
+  font-size: var(--type-body);
+  font-weight: var(--weight-bold);
+  color: rgba(255, 255, 255, 0.94);
+  line-height: 1.15;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discovery-trade-toast-value--side {
+  letter-spacing: 0.06em;
+}
+
+.discovery-trade-toast.yes .discovery-trade-toast-value--side {
+  color: var(--color-green);
+}
+
+.discovery-trade-toast.no .discovery-trade-toast-value--side {
+  color: var(--color-red);
+}
+
+.discovery-trade-toast.yes {
+  border-color: rgba(45, 213, 110, 0.28);
+}
+
+.discovery-trade-toast.no {
+  border-color: rgba(255, 77, 77, 0.28);
+}
+
+.discovery-trade-toast-body--lock {
+  gap: 3px;
+  padding: 8px 12px 9px 10px;
+}
+
+.discovery-trade-toast-status {
+  font-size: var(--type-meta);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.58);
+  line-height: 1.2;
+}
+
+.discovery-trade-toast--lock.is-matched .discovery-trade-toast-status {
+  color: rgba(255, 255, 255, 0.78);
+}
+
+.discovery-trade-toast-lock-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.discovery-trade-toast-lock-meta,
+.discovery-trade-toast-lock-at {
+  font-size: var(--type-body);
+  font-weight: var(--weight-bold);
+  color: rgba(255, 255, 255, 0.94);
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.discovery-trade-toast-lock-at {
+  color: rgba(255, 255, 255, 0.72);
+  font-weight: var(--weight-semibold);
+}
+
+.discovery-trade-toast-wait {
+  font-size: var(--type-meta);
+  font-weight: var(--weight-semibold);
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.42);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+@media (max-width: 900px) {
+  .discovery-trade-toast {
+    border-radius: 7px 0 0 7px;
+  }
+
+  .discovery-trade-toast-rail {
+    width: 3px;
+  }
+
+  .discovery-trade-toast-body {
+    gap: 3px;
+    padding: 6px 12px 6px 10px;
+  }
+
+  .discovery-trade-toast-row {
+    grid-template-columns: 46px 8px minmax(0, 1fr);
+  }
+
+  .discovery-trade-toast-label,
+  .discovery-trade-toast-sep {
+    font-size: var(--type-meta);
+  }
+
+  .discovery-trade-toast-value {
+    font-size: var(--type-card-header);
+  }
+}

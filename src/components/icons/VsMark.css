@@ -1,0 +1,38 @@
+.discovery-vs-mark {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 15px;
+  height: 14px;
+  font-family: 'Arial Black', 'Archivo Black', Impact, sans-serif;
+  font-size: 12px;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1;
+  font-style: normal;
+  text-transform: uppercase;
+  color: currentColor;
+  transform: skew(-8deg);
+}
+
+.discovery-vs-mark--svg {
+  display: block;
+  overflow: visible;
+  transform: none;
+}
+
+.discovery-vs-mark__v,
+.discovery-vs-mark__s {
+  display: inline-block;
+  line-height: 1;
+}
+
+.discovery-vs-mark__v {
+  transform: translateY(-1.5px);
+  margin-right: -0.22em;
+}
+
+.discovery-vs-mark__s {
+  transform: translateY(1.5px);
+}

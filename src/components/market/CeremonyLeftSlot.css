@@ -1,0 +1,346 @@
+.ceremony-left-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+/*
+ * One title above both dual-mount layers. Panel eyebrows are hidden while this
+ * runs so WM→MO is not stuck under a dormant chart or swapped in at payoff end.
+ *
+ * Stacked crossfade (no overflow reel): gradient text + overflow:hidden was
+ * clipping MARKET OVERVIEW in half for the whole panel reveal.
+ */
+.ceremony-shared-eyebrow {
+  position: absolute;
+  z-index: 6;
+  top: 14px;
+  left: 14px;
+  pointer-events: none;
+  display: inline-grid;
+  align-items: start;
+  justify-items: start;
+  min-width: 15.5ch;
+}
+
+.ceremony-shared-eyebrow-label {
+  grid-area: 1 / 1;
+  font-family: var(--font-ui);
+  font-size: var(--type-card-header);
+  font-weight: var(--weight-bold);
+  line-height: var(--leading-snug);
+  letter-spacing: var(--tracking-card-header);
+  text-transform: uppercase;
+  white-space: nowrap;
+  background: var(--gradient-card-header);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  will-change: opacity, transform;
+}
+
+.ceremony-shared-eyebrow.is-wm .ceremony-shared-eyebrow-wm {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.ceremony-shared-eyebrow.is-wm .ceremony-shared-eyebrow-mo {
+  opacity: 0;
+  transform: translate3d(0, 0.4em, 0);
+}
+
+.ceremony-shared-eyebrow.is-mo .ceremony-shared-eyebrow-wm {
+  opacity: 0;
+  transform: translate3d(0, -0.4em, 0);
+}
+
+.ceremony-shared-eyebrow.is-mo .ceremony-shared-eyebrow-mo {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.ceremony-shared-eyebrow.is-animating .ceremony-shared-eyebrow-label {
+  transition:
+    opacity 0.42s cubic-bezier(0.22, 0.82, 0.28, 1),
+    transform 0.42s cubic-bezier(0.22, 0.82, 0.28, 1);
+}
+
+.ceremony-left-slot.is-shared-eyebrow .ceremony-slot-layer .chart-eyebrow {
+  visibility: hidden !important;
+}
+
+@media (max-width: 900px) {
+  .ceremony-left-slot {
+    container-type: size;
+  }
+
+  .ceremony-shared-eyebrow {
+    top: clamp(8px, 2.4cqh, 14px);
+    left: clamp(8px, 2.8cqi, 14px);
+  }
+
+  .ceremony-shared-eyebrow-label {
+    font-size: clamp(12px, min(3.8cqi, 3.2cqh), 13px);
+  }
+}
+
+.market-swipe-host.is-hold > .ceremony-left-slot {
+  flex: 1;
+  min-height: 0;
+}
+
+.ceremony-left-slot.is-dual {
+  display: grid;
+}
+
+.ceremony-slot-layer {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  /* Instant show/hide by default. Animated opacity on first dual-mount was
+     inverting the stack: dormant chart (MO) faded in while active heatmap
+     (WM) sat at 0 — header looked like it vanished on BOND. */
+  transition: none;
+}
+
+.ceremony-left-slot.is-dual > .ceremony-slot-layer {
+  grid-area: 1 / 1;
+  height: 100%;
+}
+
+.ceremony-slot-layer > .panel {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ceremony-slot-layer.is-dormant {
+  opacity: 0;
+  /* Hard-hide: opacity alone still lets the dormant chart's MARKET OVERVIEW
+     paint through on some GPUs when the bond dual-mounts under the heatmap. */
+  visibility: hidden;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ceremony-slot-layer.is-active {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  z-index: 1;
+}
+
+
+.ceremony-rules-wrap {
+  display: flex;
+  flex-direction: column;
+  flex: 0.6;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+}
+
+.ceremony-rules-wrap > .panel {
+  flex: 1;
+  min-height: 0;
+}
+
+.ceremony-right-slot {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+}
+
+.ceremony-right-slot.is-dual {
+  display: grid;
+}
+
+.ceremony-right-layer {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  transition: opacity 0.28s cubic-bezier(0.22, 0.82, 0.28, 1);
+}
+
+.ceremony-right-slot.is-dual > .ceremony-right-layer {
+  grid-area: 1 / 1;
+  height: 100%;
+}
+
+.ceremony-right-layer.is-dormant {
+  opacity: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ceremony-right-layer.is-active {
+  opacity: 1;
+  pointer-events: auto;
+  z-index: 1;
+}
+
+/* -------------------------------------------------------------------------- */
+/* Staged teardown of wager-only chrome.                                      */
+/* Payoff must KEEP these hides — swapping is-ceremony-ignite → payoff was    */
+/* restoring ticket/bars/stats for the layer fade and read as a wager flash.  */
+/* -------------------------------------------------------------------------- */
+
+/*
+ * Clear (first beat): swipe quick-buy down and collapse its height so the
+ * strip/heatmap expands into the freed space — before arm/collapse.
+ */
+.wager-heatmap-panel.is-ceremony-clear .wager-heatmap-axis,
+.wager-heatmap-panel.is-ceremony-clear .wager-heatmap-frame {
+  overflow: hidden;
+}
+
+.wager-heatmap-panel.is-ceremony-clear .wager-heatmap-ticket {
+  transform: translate3d(0, 110%, 0);
+  opacity: 0;
+  max-height: 0;
+  margin: 0;
+  padding: 0;
+  border-color: transparent;
+  border-width: 0;
+  pointer-events: none !important;
+  transition:
+    transform 0.42s cubic-bezier(0.22, 0.82, 0.28, 1),
+    opacity 0.28s ease,
+    max-height 0.45s cubic-bezier(0.22, 0.82, 0.28, 1),
+    margin 0.45s ease,
+    padding 0.45s ease,
+    border-width 0.3s ease,
+    border-color 0.3s ease;
+}
+
+/* Hold ticket gone so later beats never restore it mid-fade. */
+.wager-heatmap-panel.is-ceremony-arm .wager-heatmap-ticket,
+.wager-heatmap-panel.is-ceremony-lock .wager-heatmap-ticket,
+.wager-heatmap-panel.is-ceremony-collapse .wager-heatmap-ticket,
+.wager-heatmap-panel.is-ceremony-ignite .wager-heatmap-ticket,
+.wager-heatmap-panel.is-ceremony-payoff .wager-heatmap-ticket {
+  transform: translate3d(0, 110%, 0);
+  opacity: 0 !important;
+  max-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  border-width: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Collapse: heatmap bars + volume $ / pool bar / four-column stats leave together. */
+.wager-heatmap-panel.is-ceremony-collapse .wager-heatmap-axis-meta,
+.wager-heatmap-panel.is-ceremony-collapse .wager-line-depth,
+.wager-heatmap-panel.is-ceremony-collapse .liquidity-strip-bg,
+.wager-heatmap-panel.is-ceremony-collapse .liquidity-strip-band,
+.wager-heatmap-panel.is-ceremony-collapse .liquidity-strip-selected,
+.wager-heatmap-panel.is-ceremony-collapse .liquidity-strip-cursor,
+.wager-heatmap-panel.is-ceremony-collapse .liquidity-user-tick,
+.wager-heatmap-panel.is-ceremony-collapse .liquidity-user-pin,
+.wager-heatmap-panel.is-ceremony-collapse .liquidity-user-pin-stem,
+.wager-heatmap-panel.is-ceremony-collapse .liquidity-user-pin-receipt,
+.wager-heatmap-panel.is-ceremony-collapse .wager-heatmap-pool-bar,
+.wager-heatmap-panel.is-ceremony-collapse .chart-price-row,
+.wager-heatmap-panel.is-ceremony-collapse .chart-main-value,
+.wager-heatmap-panel.is-ceremony-collapse .chart-stat-strip {
+  opacity: 0;
+  transition: opacity 0.42s ease 0.35s;
+  pointer-events: none !important;
+}
+
+.wager-heatmap-panel.is-ceremony-collapse .wager-heatmap-band-chip,
+.wager-heatmap-panel.is-ceremony-collapse .wager-heatmap-bond-meta {
+  opacity: 0;
+  transition: opacity 0.4s ease 0.35s;
+  pointer-events: none !important;
+}
+
+/* Ignite + payoff: hold the teardown so the dormant fade never restores chrome.
+   Header hero (.chart-price-row / .chart-main-value) stays lit for the reel. */
+.wager-heatmap-panel.is-ceremony-ignite .wager-heatmap-axis-meta,
+.wager-heatmap-panel.is-ceremony-ignite .wager-line-depth,
+.wager-heatmap-panel.is-ceremony-ignite .wager-heatmap-band-chip,
+.wager-heatmap-panel.is-ceremony-ignite .wager-heatmap-bond-meta,
+.wager-heatmap-panel.is-ceremony-ignite .wager-heatmap-pool-bar,
+.wager-heatmap-panel.is-ceremony-ignite .chart-price-row,
+.wager-heatmap-panel.is-ceremony-ignite .chart-main-value,
+.wager-heatmap-panel.is-ceremony-ignite .chart-stat-strip,
+.wager-heatmap-panel.is-ceremony-ignite .liquidity-strip-bg,
+.wager-heatmap-panel.is-ceremony-ignite .liquidity-strip-band,
+.wager-heatmap-panel.is-ceremony-ignite .liquidity-strip-selected,
+.wager-heatmap-panel.is-ceremony-ignite .liquidity-strip-cursor,
+.wager-heatmap-panel.is-ceremony-ignite .liquidity-user-tick,
+.wager-heatmap-panel.is-ceremony-ignite .liquidity-user-pin,
+.wager-heatmap-panel.is-ceremony-ignite .liquidity-user-pin-stem,
+.wager-heatmap-panel.is-ceremony-ignite .liquidity-user-pin-receipt,
+.wager-heatmap-panel.is-ceremony-payoff .wager-heatmap-axis-meta,
+.wager-heatmap-panel.is-ceremony-payoff .wager-line-depth,
+.wager-heatmap-panel.is-ceremony-payoff .wager-heatmap-band-chip,
+.wager-heatmap-panel.is-ceremony-payoff .wager-heatmap-bond-meta,
+.wager-heatmap-panel.is-ceremony-payoff .wager-heatmap-pool-bar,
+.wager-heatmap-panel.is-ceremony-payoff .chart-price-row,
+.wager-heatmap-panel.is-ceremony-payoff .chart-main-value,
+.wager-heatmap-panel.is-ceremony-payoff .chart-stat-strip,
+.wager-heatmap-panel.is-ceremony-payoff .liquidity-strip-bg,
+.wager-heatmap-panel.is-ceremony-payoff .liquidity-strip-band,
+.wager-heatmap-panel.is-ceremony-payoff .liquidity-strip-selected,
+.wager-heatmap-panel.is-ceremony-payoff .liquidity-strip-cursor,
+.wager-heatmap-panel.is-ceremony-payoff .liquidity-user-tick,
+.wager-heatmap-panel.is-ceremony-payoff .liquidity-user-pin,
+.wager-heatmap-panel.is-ceremony-payoff .liquidity-user-pin-stem,
+.wager-heatmap-panel.is-ceremony-payoff .liquidity-user-pin-receipt {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+/* Eyebrow title stays lit as WAGER MATCHING through the whole heatmap teardown. */
+.wager-heatmap-panel.is-ceremony-clear .chart-eyebrow,
+.wager-heatmap-panel.is-ceremony-arm .chart-eyebrow,
+.wager-heatmap-panel.is-ceremony-lock .chart-eyebrow,
+.wager-heatmap-panel.is-ceremony-collapse .chart-eyebrow,
+.wager-heatmap-panel.is-ceremony-ignite .chart-eyebrow,
+.wager-heatmap-panel.is-ceremony-payoff .chart-eyebrow,
+.wager-heatmap-panel.is-ceremony-collapse .chart-header,
+.wager-heatmap-panel.is-ceremony-ignite .chart-header,
+.wager-heatmap-panel.is-ceremony-payoff .chart-header {
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+
+/* Volume $ / pool bar / stats clear at collapse with the heatmap. */
+
+
+/* Keep the strip wrap visible through handoff; payoff crossfades the layer. */
+.wager-heatmap-panel.is-ceremony-collapse .wager-heatmap-strip-wrap,
+.wager-heatmap-panel.is-ceremony-collapse .liquidity-strip,
+.wager-heatmap-panel.is-ceremony-ignite .wager-heatmap-strip-wrap,
+.wager-heatmap-panel.is-ceremony-ignite .liquidity-strip,
+.wager-heatmap-panel.is-ceremony-payoff .wager-heatmap-strip-wrap,
+.wager-heatmap-panel.is-ceremony-payoff .liquidity-strip {
+  overflow: hidden;
+}
+
+/* Eyebrow / timer / virality stay lit through ignite; volume chrome is already gone. */
+.wager-heatmap-panel.is-ceremony-ignite .chart-header,
+.wager-heatmap-panel.is-ceremony-ignite .virality-progress,
+.wager-heatmap-panel.is-ceremony-payoff .chart-header,
+.wager-heatmap-panel.is-ceremony-payoff .virality-progress {
+  opacity: 1 !important;
+  pointer-events: none !important;
+}

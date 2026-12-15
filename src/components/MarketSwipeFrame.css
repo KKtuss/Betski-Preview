@@ -1,0 +1,127 @@
+.market-swipe-host {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.market-swipe-frame {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(7.2px, 0.9vw, 12.6px);
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  flex: 1 1 auto;
+  height: 100%;
+  /* Opaque so sync enter/exit layers can't show through each other. */
+  background: #0b0b0c;
+}
+
+/* Stack enter/exit so the column height doesn't jump mid-swipe. */
+.market-swipe-host > .market-swipe-frame {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  max-height: 100%;
+  /* Clip only — overflow-y:auto briefly paints a scrollbar in the column gutter mid-swipe */
+  overflow: hidden;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+
+/* Fade promote: keep absolute stack so crossfade doesn't collapse column height. */
+.market-swipe-host.is-fade > .market-swipe-frame {
+  position: absolute;
+  inset: 0;
+  height: auto;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+/* Chart/heatmap slot stays put during promote — no frame travel. */
+.market-swipe-host.is-hold > .market-swipe-frame {
+  position: relative;
+  inset: auto;
+  height: 100%;
+  max-height: none;
+}
+
+.market-swipe-host.is-hold {
+  gap: clamp(7.2px, 0.9vw, 12.6px);
+}
+
+.layout-right .market-swipe-host.is-hold > .panel {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.layout-right > .market-swipe-host,
+.layout-right .layout-column-body > .market-swipe-host,
+.market-swipe-host--right {
+  flex: 1 1 auto;
+}
+
+.layout-right .market-swipe-frame > .panel {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+/* Infos hop inside a planted panel — shell / header stay put. */
+.market-swipe-host--body {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+}
+
+.panel > .market-swipe-host--body,
+.chart-panel > .market-swipe-host--body,
+.rules-panel > .market-swipe-host--body,
+.orderbook-panel > .market-swipe-host--body,
+.wager-ref-shell > .market-swipe-host--body {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.market-swipe-host--body > .market-swipe-frame {
+  background: #0b0b0c;
+}
+
+.chart-panel .market-swipe-host--body > .market-swipe-frame,
+.wager-heatmap-panel .market-swipe-host--body > .market-swipe-frame {
+  background: #0b0b0c;
+}
+
+.market-swipe-host--body .orderbook-content,
+.market-swipe-host--body .trading-form,
+.market-swipe-host--body .wager-ref-swipe-body {
+  height: 100%;
+}
+
+.chart-swipe-body,
+.wager-ref-swipe-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.chart-swipe-body .chart-frame {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+}
+
+.wager-ref-swipe-body {
+  gap: var(--space-xs);
+  overflow: hidden;
+}

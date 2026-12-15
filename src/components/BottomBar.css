@@ -1,0 +1,221 @@
+.bottom-bar {
+  position: fixed;
+  left: calc((100vw - min(100vw, var(--app-shell-max-width))) / 2 + 12px);
+  right: auto;
+  bottom: 12px;
+  width: calc(min(100vw, var(--app-shell-max-width)) - 24px);
+  height: var(--nav-height); /* Explicit tighter height */
+  margin: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-evenly;
+  /* Premium dark glass aesthetic */
+  background: rgba(8, 8, 10, 0.85);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  /* Subtle border glow */
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  /* Elevated depth shadow */
+  box-shadow: 
+    0 4px 24px -1px rgba(0, 0, 0, 0.4),
+    0 0 0 1px rgba(0, 0, 0, 0.2);
+  padding: 0 16px;
+  gap: var(--space-xs);
+  border-radius: 20px;
+  overflow: visible;
+  --bottom-bar-logo-sunset: linear-gradient(135deg, #ee0979 0%, #ff6a00 100%);
+  --bottom-bar-active-glow:
+    drop-shadow(0 0 5px rgba(255, 106, 0, 0.3))
+    drop-shadow(0 0 7px rgba(238, 9, 121, 0.22));
+}
+
+/*
+ * iOS Safari: a fixed bar with a 20px backdrop-filter over a live video feed
+ * forces a full-viewport blur pass every frame. Same look via opacity alone —
+ * `-webkit-touch-callout` is the durable WebKit-touch marker.
+ */
+@supports (-webkit-touch-callout: none) {
+  .bottom-bar {
+    background: rgba(8, 8, 10, 0.96);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+}
+
+.bottom-bar-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 2;
+  /* Removed transform to align with other tabs */
+  transform: none;
+}
+
+/* Tiny "+" shown on the center logo while on the main page — hints that
+   tapping again opens the wager creation flow. Sunset gradient glyph,
+   no circular background or outline. */
+.bottom-bar-center-plus {
+  position: absolute;
+  top: 5px;
+  right: 2px;
+  width: 15px;
+  height: 15px;
+  background: var(--bottom-bar-logo-sunset);
+  /* Plus shape with fully rounded line caps for a soft, circular look. */
+  -webkit-mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4.5' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+  mask-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='black' stroke-width='4.5' stroke-linecap='round'%3E%3Cpath d='M12 5v14M5 12h14'/%3E%3C/svg%3E");
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.betski-logo-gradient {
+  width: var(--nav-logo-lg); /* Increased slightly from 56px */
+  height: var(--nav-logo-lg);
+  background: #666; /* Default inactive state */
+  -webkit-mask-image: url(/Stems/betskilogo.png);
+  mask-image: url(/Stems/betskilogo.png);
+  -webkit-mask-size: contain;
+  mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-position: center;
+  -webkit-mask-mode: alpha;
+  mask-mode: alpha;
+  position: relative;
+  transition: all 0.3s ease;
+  filter: none; /* Removed depth shadow */
+}
+
+.betski-logo-gradient::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: var(--bottom-bar-logo-sunset);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+
+.bottom-tab {
+  padding: var(--space-sm);
+  background-color: transparent;
+  border: none;
+  border-radius: 12px;
+  color: #666; /* Lower contrast for inactive */
+  cursor: pointer;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.bottom-tab svg {
+  width: var(--nav-icon);
+  height: var(--nav-icon);
+  flex-shrink: 0;
+}
+
+/* Hover state for tabs */
+.bottom-tab:hover:not(.active):not(.is-locked) {
+  color: #a0a0a0;
+  background: transparent; /* Removed hover background container */
+}
+
+.bottom-tab.active {
+  background-color: transparent;
+  transform: translateY(0);
+}
+
+.bottom-tab.active svg {
+  filter: var(--bottom-bar-active-glow);
+}
+
+.bottom-tab.is-locked {
+  color: #3a3a40;
+  opacity: 0.4;
+  cursor: pointer;
+}
+
+.bottom-tab.is-locked svg {
+  filter: none;
+}
+
+.bottom-bar-sprite {
+  position: absolute;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Badge is anchored to the glyph box, not the padded hit target. */
+.bottom-tab-icon-slot {
+  position: relative;
+  display: block;
+  width: var(--nav-icon);
+  height: var(--nav-icon);
+  flex-shrink: 0;
+}
+
+.bottom-tab-unread-dot {
+  position: absolute;
+  top: 11%;
+  right: 8%;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--betski-sunset);
+  box-shadow: 0 0 8px rgba(255, 106, 0, 0.8);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.bottom-bar-center.active .betski-logo-gradient {
+  background: var(--bottom-bar-logo-sunset);
+  filter: var(--bottom-bar-active-glow);
+}
+
+.bottom-bar-center.active .betski-logo-gradient::before {
+  opacity: 1;
+}
+
+/* Hover effect for center logo */
+.bottom-bar-center:hover .betski-logo-gradient::before {
+  opacity: 0.8;
+}
+
+@media (max-width: 900px) {
+  .bottom-bar {
+    left: max(8px, env(safe-area-inset-left));
+    bottom: max(8px, env(safe-area-inset-bottom));
+    width: calc(100vw - max(8px, env(safe-area-inset-left)) - max(8px, env(safe-area-inset-right)));
+    height: var(--nav-height);
+    padding: 0 10px;
+    border-radius: 22px;
+    gap: var(--space-2xs);
+  }
+
+  .bottom-tab {
+    min-width: var(--nav-item-min);
+    min-height: var(--nav-item-min);
+    padding: var(--space-xs);
+  }
+
+  .betski-logo-gradient {
+    width: var(--nav-logo);
+    height: var(--nav-logo);
+  }
+}

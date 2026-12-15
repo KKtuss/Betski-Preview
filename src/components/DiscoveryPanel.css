@@ -1,0 +1,2076 @@
+.discovery-panel {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  margin: 0;
+  --discovery-row-height: clamp(64px, 6.2vh, 72px);
+  --discovery-row-pad-y: clamp(6px, 0.6vh, 8px);
+  --discovery-row-pad-x: clamp(2px, 0.3vw, 5px);
+  --discovery-thumb-stack-width: clamp(128px, 9vw, 150px);
+  --discovery-thumb-stack-height: clamp(52px, 5vh, 60px);
+  --discovery-thumb-size: clamp(48px, 4.6vh, 56px);
+  --discovery-title-size: var(--type-body);
+  --discovery-meta-size: var(--type-meta);
+  --discovery-stat-size: var(--type-meta);
+  --discovery-gap: clamp(12px, 1vw, 16px);
+  --discovery-cell-gap: clamp(6px, 0.7vw, 12px);
+  --discovery-action-size: clamp(24px, 1.8vw, 26px);
+}
+
+.discovery-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-lg);
+  height: var(--panel-header-h-lg);
+  /* Keep Quick Buy tight to the panel edge (was 22px and felt empty) */
+  padding: 0 10px 0 12px;
+  flex-shrink: 0; /* Prevent header from shrinking */
+  background: #0B0B0C; /* Ensure opaque background */
+  z-index: 10;
+  position: relative;
+}
+
+.discovery-table-head {
+  position: sticky;
+  top: 0;
+  z-index: 200;
+  display: grid;
+  /* Fluid column tracks. Caps (168/120/110/92/92/120/130/80) match the original
+     design exactly on wide screens (>=~1530px), so the 2560px layout is unchanged.
+     On laptops, vw-based mins let columns shrink instead of overflowing. */
+  grid-template-columns:
+    minmax(280px, 1.4fr)
+    clamp(104px, 9vw, 144px)
+    clamp(74px, 6.8vw, 102px)
+    clamp(74px, 6.5vw, 98px)
+    clamp(62px, 5.4vw, 80px)
+    clamp(62px, 5.4vw, 80px)
+    clamp(74px, 6.8vw, 102px)
+    clamp(82px, 7.6vw, 112px)
+    clamp(74px, 5.6vw, 84px);
+  gap: var(--discovery-cell-gap);
+  align-items: center;
+  padding: 8px clamp(12px, 1.5vw, 22px);
+  margin: 0 0 5px 0;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 0;
+  background: #000;
+  backdrop-filter: none;
+}
+
+.discovery-th {
+  font-size: var(--type-caption-sm);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+  color: var(--text-dim);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discovery-th--action {
+  text-align: center;
+}
+
+.discovery-th--spark,
+.discovery-th--vol,
+.discovery-th--holders,
+.discovery-th--top10,
+.discovery-th--hold,
+.discovery-th--price,
+.discovery-th--expires {
+  text-align: center;
+}
+
+.discovery-quickbuy {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  flex-shrink: 0;
+  padding: 3px 6px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.discovery-quickbuy-label {
+  font-size: var(--type-caption-sm);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-normal);
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.62);
+  white-space: nowrap;
+  padding-left: 3px;
+}
+
+.discovery-quickbuy-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2xs);
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.discovery-quickbuy-presets {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(4, 40px);
+  align-items: stretch;
+  isolation: isolate;
+  width: 160px;
+  min-width: 160px;
+  max-width: 160px;
+  flex: 0 0 160px;
+  height: 22px;
+  overflow: hidden;
+}
+
+.discovery-quickbuy-thumb {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 0;
+  height: 22px;
+  border-radius: var(--radius-pill);
+  background: var(--betski-coral-gradient);
+  box-shadow: 0 4px 12px rgba(255, 94, 98, 0.28);
+  z-index: 0;
+  pointer-events: none;
+  transition: left 0.22s cubic-bezier(0.22, 1, 0.36, 1), width 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.discovery-quickbuy-pill {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  width: 100%;
+  height: 22px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill);
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-family: var(--font-ui);
+  font-weight: var(--weight-bold);
+  font-size: var(--type-caption-sm);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  text-align: center;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.discovery-quickbuy-pill:hover {
+  color: #fff;
+}
+
+.discovery-quickbuy-pill.active {
+  color: #0B0B0C;
+}
+
+.discovery-quickbuy-pill.active:hover {
+  color: #0B0B0C;
+}
+
+.discovery-quickbuy-input {
+  width: 40px;
+  height: 22px;
+  min-height: 22px;
+  max-height: 22px;
+  padding: 0 4px;
+  box-sizing: border-box;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.22);
+  color: #fff;
+  font-family: var(--font-ui);
+  font-weight: var(--weight-bold);
+  font-size: var(--type-caption-sm);
+  font-variant-numeric: tabular-nums;
+  line-height: 20px;
+  text-align: center;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  flex-shrink: 0;
+}
+
+.discovery-quickbuy-pill--edit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  min-width: 0;
+  max-width: 40px;
+  padding: 0 2px;
+  overflow: hidden;
+  cursor: text;
+}
+
+.discovery-quickbuy-pill--edit input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  height: 20px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: var(--font-ui);
+  font-weight: var(--weight-bold);
+  font-size: var(--type-caption-sm);
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  outline: none;
+  appearance: none;
+  -webkit-appearance: none;
+  field-sizing: fixed;
+}
+
+.discovery-quickbuy-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.discovery-quickbuy-edit:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.discovery-quickbuy-input-scale {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.discovery-row-right {
+  display: flex;
+  align-items: center;
+  gap: 30px;
+  flex-shrink: 0;
+}
+
+.discovery-stats {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: var(--size-96);
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.discovery-stat {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  font-variant-numeric: tabular-nums;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+}
+
+.discovery-stat-k {
+  font-size: var(--type-micro);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+  white-space: nowrap;
+}
+
+.discovery-stat-v {
+  font-size: var(--type-body-sm);
+  font-weight: var(--weight-bold);
+  color: rgba(255, 255, 255, 0.9);
+  white-space: nowrap;
+  letter-spacing: -0.015em;
+}
+.discovery-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+}
+
+
+.discovery-title {
+  text-align: left;
+  font-size: var(--type-title);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-card-header);
+  line-height: var(--leading-snug);
+}
+
+.discovery-title--gradient {
+  background: var(--betski-coral-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.discovery-tabs {
+  display: flex;
+  gap: var(--space-xs);
+  overflow-x: auto;
+  flex: 1;
+  padding-bottom: 0;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  align-items: center;
+  justify-content: flex-end;
+}
+
+.discovery-tabs::-webkit-scrollbar {
+  display: none;
+}
+
+.discovery-tab {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px; /* Space for the border */
+  border-radius: 20px;
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.discovery-tab-content {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 9px;
+  border-radius: 19px;
+  background: rgba(255, 255, 255, 0.05);
+  width: 100%;
+  height: 100%;
+  color: #ccc;
+  font-size: var(--type-card-header);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.discovery-tab:hover .discovery-tab-content {
+  background: rgba(255, 255, 255, 0.1);
+  color: #fff;
+}
+
+.discovery-tab.active {
+  background: var(--betski-coral-gradient);
+  box-shadow: none;
+}
+
+.discovery-tab.active .discovery-tab-content {
+  background: #0B0B0C; /* Match page background */
+  color: #FF5E62;
+}
+
+.discovery-tab.active .discovery-tab-icon {
+  color: #FF5E62;
+  opacity: 1;
+}
+
+.discovery-tab.active span {
+  background: var(--betski-coral-gradient);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.discovery-tab-icon {
+  opacity: 0.8;
+}
+
+.panel-content.discovery-content {
+  /* Flush under the header — no spacer padding from .panel-content. */
+  padding: 0;
+  align-items: stretch;
+  justify-content: flex-start;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  flex: 1;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+  z-index: 1;
+}
+
+.discovery-list {
+  width: 100%;
+  height: 100%; /* Take full height */
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  overflow-y: auto;
+  padding: 0; /* padding is handled by inner wrapper so sticky header fully covers */
+  /* stable reserves a permanent gutter and leaves hairlines short of the panel edge */
+  scrollbar-gutter: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.22) transparent;
+}
+
+.discovery-list-inner {
+  --discovery-list-pad-right: 0px;
+  --discovery-row-content-pad-right: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: 0 var(--discovery-list-pad-right) 16px 2px;
+}
+
+/* Flat list rows — hairline separators only (markets + wagers). */
+.discovery-list-inner:has(> .discovery-row--grid),
+.discovery-list-inner:has(> .discovery-row--wager) {
+  gap: 0;
+  padding-right: 0;
+}
+
+.discovery-row {
+  width: 100%;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: var(--discovery-row-pad-y) var(--discovery-row-pad-x);
+  min-height: var(--discovery-row-height);
+  transition: background 0.15s ease;
+  overflow: visible;
+  isolation: isolate;
+  position: relative;
+  z-index: 0;
+}
+
+/* Markets stay full-bleed; action cell owns the right inset. */
+.discovery-row--grid {
+  padding-right: 0;
+}
+
+.discovery-td--action {
+  justify-content: flex-end;
+}
+
+.discovery-row--grid .discovery-td--action {
+  padding-right: var(--discovery-row-content-pad-right, 12px);
+}
+
+.discovery-table-head {
+  border-left: none;
+  border-right: none;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35);
+}
+
+.discovery-row:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.discovery-row--grid:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.discovery-row--clickable {
+  cursor: pointer;
+}
+
+.discovery-row--clickable:focus-visible {
+  outline: 2px solid rgba(255, 153, 102, 0.45);
+  outline-offset: -2px;
+}
+
+.discovery-row--grid {
+  display: grid;
+  /* MUST mirror .discovery-table-head exactly so headers align with cells. */
+  grid-template-columns:
+    minmax(280px, 1.4fr)
+    clamp(104px, 9vw, 144px)
+    clamp(74px, 6.8vw, 102px)
+    clamp(74px, 6.5vw, 98px)
+    clamp(62px, 5.4vw, 80px)
+    clamp(62px, 5.4vw, 80px)
+    clamp(74px, 6.8vw, 102px)
+    clamp(82px, 7.6vw, 112px)
+    clamp(74px, 5.6vw, 84px);
+  gap: var(--discovery-cell-gap);
+  align-items: center;
+}
+
+.discovery-td {
+  min-width: 0;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+}
+
+.discovery-td--market {
+  display: flex;
+  align-items: center;
+  gap: var(--discovery-gap);
+  min-width: 0;
+}
+
+.discovery-td--spark {
+  justify-content: center;
+}
+
+.discovery-td--metrics {
+  display: contents;
+}
+
+.discovery-td--vol,
+.discovery-td--holders,
+.discovery-td--top10,
+.discovery-td--hold,
+.discovery-td--expires {
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  justify-content: center;
+}
+
+.discovery-td--price {
+  justify-content: center;
+}
+
+.discovery-td--action {
+  justify-content: flex-end;
+}
+
+.discovery-info {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2xs);
+  min-width: 0;
+  justify-content: center;
+}
+
+.discovery-title-row {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.discovery-batch-name {
+  font-size: var(--discovery-title-size);
+  font-weight: var(--weight-semibold);
+  color: #fff;
+  letter-spacing: 0.2px;
+  line-height: 1.15;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.discovery-question {
+  font-size: var(--discovery-title-size);
+  color: rgba(255, 255, 255, 0.7);
+  font-weight: 500;
+}
+
+.discovery-subtext {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--discovery-meta-size);
+  color: #666;
+  font-weight: 500;
+  margin-top: 1px;
+  min-width: 0;
+}
+
+.discovery-dot {
+  font-size: var(--type-meta);
+  opacity: 0.5;
+}
+
+.discovery-td-main {
+  font-size: var(--discovery-stat-size);
+  font-weight: var(--weight-bold);
+  color: rgba(255, 255, 255, 0.9);
+  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+  line-height: 1.05;
+}
+
+.discovery-td-main--countdown {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.9);
+  line-height: 1;
+}
+
+.discovery-time-left.is-live,
+.discovery-wager-time-inline.is-live {
+  color: rgba(255, 255, 255, 0.72);
+  font-variant-numeric: tabular-nums;
+}
+
+.discovery-countdown {
+  --cd-digit-h: 1em;
+  --roulette-item-h: 1em;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  line-height: 1;
+  color: inherit;
+}
+
+.discovery-countdown > [aria-hidden] {
+  display: contents;
+}
+
+.discovery-countdown .chart-countdown__value {
+  font-family: var(--font-ui);
+  font-size: var(--discovery-stat-size);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  color: inherit;
+  height: auto;
+  align-items: center;
+  gap: 0.32em;
+}
+
+.discovery-countdown .chart-countdown__group {
+  height: auto;
+  align-items: center;
+  gap: 0.12em;
+  line-height: 1;
+}
+
+.discovery-countdown .chart-countdown__value .roulette-stat {
+  font: inherit;
+  color: inherit;
+  line-height: 1;
+}
+
+.discovery-countdown .chart-countdown__unit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  margin: 0;
+  padding: 0;
+  font-size: 0.62em;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.04em;
+  line-height: 1;
+  color: var(--text-dim);
+  transform: translateY(0.06em);
+}
+
+.discovery-countdown .chart-countdown__group.is-tick {
+  animation: discovery-countdown-tick-flash 0.86s ease-in-out;
+}
+
+.discovery-countdown .chart-countdown__group.is-tick .chart-countdown__unit {
+  animation: discovery-countdown-tick-unit-flash 0.86s ease-in-out;
+}
+
+@keyframes discovery-countdown-tick-flash {
+  0%,
+  100% {
+    color: rgba(255, 255, 255, 0.9);
+  }
+  46% {
+    color: #ff6b5e;
+  }
+}
+
+@keyframes discovery-countdown-tick-unit-flash {
+  0%,
+  100% {
+    color: var(--text-dim);
+  }
+  46% {
+    color: #ff6b5e;
+  }
+}
+
+.discovery-td-sub {
+  font-size: var(--discovery-meta-size);
+  font-weight: var(--weight-medium);
+  color: var(--text-dim);
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  line-height: 1.05;
+}
+
+.discovery-metric-icons {
+  margin-left: 1px;
+  opacity: 0.9;
+}
+
+.discovery-subtext .discovery-metric-icons {
+  margin-left: 0;
+}
+
+.discovery-price-block {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  gap: 2px;
+}
+
+.discovery-price-main {
+  font-size: var(--type-body);
+  font-weight: var(--weight-bold);
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+
+.discovery-price-change {
+  font-size: var(--discovery-meta-size);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.05;
+}
+
+.discovery-price-change.positive { color: var(--color-green); }
+.discovery-price-change.negative { color: var(--color-red); }
+
+.discovery-price-line {
+  width: 100%;
+  height: 2px;
+  background: rgba(255, 255, 255, 0.1);
+  margin-top: 3px;
+  border-radius: 1px;
+  overflow: hidden;
+}
+
+.discovery-price-fill {
+  height: 100%;
+  background: #fff;
+  border-radius: 1px;
+}
+
+/* Responsive: collapse columns on smaller widths.
+   Keep column-hiding behavior, but use fluid tracks so we never overflow. */
+@media (max-width: 1100px) {
+  .discovery-table-head,
+  .discovery-row--grid {
+    grid-template-columns:
+      minmax(240px, 1.6fr)
+      clamp(110px, 14vw, 168px)
+      clamp(80px, 10vw, 120px)
+      clamp(80px, 9vw, 110px)
+      clamp(80px, 10vw, 120px)
+      clamp(70px, 7vw, 80px);
+    gap: clamp(14px, 2.4vw, 30px);
+  }
+  .discovery-table-head {
+    padding-left: clamp(14px, 2vw, 24px);
+    padding-right: clamp(14px, 2vw, 24px);
+  }
+  .discovery-th--holders,
+  .discovery-td--holders {
+    display: none;
+  }
+  .discovery-th--top10,
+  .discovery-td--top10 {
+    display: none;
+  }
+}
+
+@media (max-width: 820px) {
+  .discovery-table-head,
+  .discovery-row--grid {
+    grid-template-columns:
+      minmax(200px, 1.8fr)
+      clamp(110px, 18vw, 168px)
+      clamp(80px, 13vw, 120px)
+      clamp(64px, 9vw, 80px);
+    gap: clamp(12px, 2.4vw, 22px);
+  }
+  .discovery-table-head {
+    padding-left: 22px;
+    padding-right: 22px;
+  }
+  .discovery-th--expires,
+  .discovery-td--expires {
+    display: none;
+  }
+  .discovery-th--hold,
+  .discovery-td--hold {
+    display: none;
+  }
+}
+
+/* =========================================================================
+   Wagers tab â€” simplified table (fixed odds, no chart)
+   ========================================================================= */
+
+.discovery-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+  position: relative;
+}
+
+.discovery-header-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+  margin-left: auto;
+  min-width: 0;
+}
+
+/* ----- Markets / Wagers multi-select toggle --------------------------- */
+
+.discovery-mode-toggle {
+  position: relative;
+  display: inline-flex;
+  align-items: stretch;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  margin-left: var(--space-xs);
+  height: 26px;
+  isolation: isolate;
+  flex-shrink: 0;
+  gap: 0;
+}
+
+.discovery-mode-toggle--multi {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+}
+
+.discovery-mode-thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  border-radius: var(--radius-pill);
+  background: var(--betski-coral-gradient);
+  box-shadow: 0 4px 12px rgba(255, 94, 98, 0.28);
+  z-index: 0;
+  pointer-events: none;
+}
+
+/* Section headers shown when both Markets and Wagers are displayed together */
+.discovery-section-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 3px 2px 6px;
+  font-size: var(--type-caption);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: #FF9966;
+}
+
+.discovery-section-head svg {
+  flex-shrink: 0;
+}
+
+.discovery-list + .discovery-list,
+.discovery-list:not(:first-child) {
+  margin-top: var(--space-md);
+}
+
+.discovery-mode-option {
+  position: relative;
+  z-index: 1;
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  padding: 0 10px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.6);
+  font-size: var(--type-body);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-normal);
+  cursor: pointer;
+  border-radius: var(--radius-pill);
+  transition: color 0.18s ease;
+  white-space: nowrap;
+}
+
+.discovery-mode-option:hover {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.discovery-mode-option.active {
+  color: #0B0B0C;
+}
+
+.discovery-mode-option svg {
+  flex-shrink: 0;
+  width: 15px;
+  height: 15px;
+  stroke-width: 3.4;
+}
+
+.discovery-mode-option .discovery-vs-mark.discovery-mode-vs {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: auto;
+  min-width: 15px;
+  height: 15px;
+  padding: 0;
+  margin: 0;
+  overflow: visible;
+  color: currentColor;
+  background: none;
+  filter: none;
+}
+
+/* When the wagers strip replaces the category tabs, keep the sort selector
+   right-aligned with the rest of the controls and reserve the same row height
+   so the layout doesn't jump on toggle. */
+.discovery-tabs--wagers {
+  justify-content: flex-end;
+  align-items: center;
+  overflow: visible;
+}
+
+.discovery-create-wager {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: var(--control-xs);
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, #FF9966 0%, #FF5E62 100%);
+  color: #0B0B0C;
+  font-weight: var(--weight-bold);
+  font-size: var(--type-meta);
+  letter-spacing: 0.3px;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: 0 6px 16px rgba(255, 94, 98, 0.28);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+}
+
+.discovery-create-wager:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+  box-shadow: 0 10px 22px rgba(255, 94, 98, 0.36);
+}
+
+.discovery-create-wager:active {
+  transform: translateY(0);
+  box-shadow: 0 4px 12px rgba(255, 94, 98, 0.28);
+}
+
+.discovery-sort {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.discovery-sort-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: var(--control-xs);
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.22);
+  color: rgba(255, 255, 255, 0.85);
+  font-size: var(--type-meta);
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.discovery-sort-trigger:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+.discovery-sort-label {
+  color: rgba(255, 255, 255, 0.45);
+  text-transform: uppercase;
+  font-size: var(--type-caption-sm);
+  letter-spacing: var(--tracking-widest);
+  font-weight: var(--weight-bold);
+}
+
+.discovery-sort-value {
+  color: #fff;
+}
+
+.discovery-sort-menu {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  list-style: none;
+  padding: var(--space-2xs);
+  margin: 0;
+  min-width: var(--size-220);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(15, 15, 17, 0.96);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.55);
+  z-index: 50;
+}
+
+.discovery-sort-option {
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: 7px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.78);
+  font-size: var(--type-card-header);
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.discovery-sort-option:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.discovery-sort-option.active {
+  background: linear-gradient(135deg, rgba(255, 153, 102, 0.18) 0%, rgba(255, 94, 98, 0.18) 100%);
+  color: #fff;
+}
+
+/* ----- Wagers table layout -------------------------------------------- */
+
+.discovery-table-head--wagers {
+  grid-template-columns:
+    minmax(260px, 1.3fr)
+    minmax(260px, 1.4fr)
+    clamp(150px, 14vw, 210px)
+    clamp(80px, 7vw, 100px)
+    clamp(70px, 5.5vw, 80px);
+  gap: clamp(8px, 1vw, 18px);
+}
+
+.discovery-row--wager {
+  display: grid;
+  /* MUST mirror .discovery-table-head--wagers exactly. */
+  grid-template-columns:
+    minmax(260px, 1.3fr)
+    minmax(260px, 1.4fr)
+    clamp(150px, 14vw, 210px)
+    clamp(80px, 7vw, 100px)
+    clamp(70px, 5.5vw, 80px);
+  grid-template-areas: "market heatmap pool expires action";
+  gap: clamp(8px, 1vw, 18px);
+  align-items: center;
+  width: 100%;
+  /* Same continuous list treatment as markets — hairline only. */
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  padding: var(--discovery-row-pad-y) var(--discovery-row-pad-x);
+  padding-right: 0;
+  min-height: var(--discovery-row-height);
+  overflow: visible;
+  isolation: isolate;
+  position: relative;
+  z-index: 0;
+  transition: background 0.15s ease;
+}
+
+/* Lift the active wager so the nearby-bet popover paints over siblings. */
+.discovery-row--wager.is-fill-choice-open {
+  z-index: 60;
+}
+
+.discovery-row--wager:hover {
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.discovery-th--wager-heatmap,
+.discovery-th--wager-pool,
+.discovery-th--wager-expires {
+  text-align: center;
+}
+
+.discovery-td--wager-heatmap {
+  grid-area: heatmap;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 3px;
+  justify-content: center;
+  overflow: visible;
+  position: relative;
+  z-index: 1;
+  padding-top: 6px;
+}
+
+.discovery-td--wager-expires {
+  grid-area: expires;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  text-align: center;
+  justify-content: center;
+}
+
+.discovery-td--wager-pool {
+  grid-area: pool;
+  justify-content: center;
+}
+
+.discovery-row--wager .discovery-td--market {
+  grid-area: market;
+}
+
+.discovery-row--wager .discovery-td--action {
+  grid-area: action;
+  padding-right: var(--discovery-row-content-pad-right, 12px);
+  justify-content: flex-end;
+}
+
+/* ----- Heatmap of tier prices ----------------------------------------- */
+
+.discovery-heatmap-hint-track {
+  position: relative;
+  width: 100%;
+  height: 18px;
+  margin-top: 2px;
+  overflow: hidden;
+}
+
+.discovery-heatmap-hint {
+  position: absolute;
+  top: 0;
+  transform: translateX(-50%);
+  max-width: 100%;
+  font-size: var(--type-meta);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.discovery-heatmap-hint.is-preview {
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.discovery-heatmap-hint.is-preview .discovery-heatmap-hint-strong {
+  color: #FF9966;
+}
+
+.discovery-heatmap-hint-strong {
+  color: #fff;
+  letter-spacing: 0;
+  text-transform: none;
+  font-size: var(--type-meta);
+}
+
+.discovery-heatmap-hint-sep {
+  color: rgba(255, 255, 255, 0.3);
+}
+
+.discovery-heatmap-hint-fill {
+  color: rgba(255, 153, 102, 0.85);
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+/* Time sits in the expires column on desktop; phone stacks it into subtext. */
+.discovery-wager-time-inline {
+  display: none;
+}
+
+.discovery-title-row--wager {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-xs);
+  flex-wrap: wrap;
+}
+
+/* Phone-only: friends + pool share one row under the title. */
+.discovery-wager-footer {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+}
+
+.discovery-wager-footer .discovery-friends,
+.discovery-row--wager .discovery-wager-footer .discovery-friends {
+  align-self: flex-start !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+  flex-shrink: 1;
+  min-width: 0;
+}
+
+.discovery-pool-inline {
+  display: none;
+  flex-shrink: 0;
+}
+
+.discovery-pool-block {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  min-width: 0;
+}
+
+.discovery-pool-row {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.discovery-pool-main {
+  font-size: var(--type-meta);
+  font-weight: var(--weight-bold);
+  color: #fff;
+  line-height: 1.05;
+}
+
+.discovery-pool-sep {
+  font-size: var(--discovery-meta-size);
+  color: rgba(255, 255, 255, 0.35);
+  font-weight: 700;
+}
+
+.discovery-pool-goal {
+  font-size: var(--discovery-meta-size);
+  color: rgba(255, 255, 255, 0.55);
+  font-weight: 700;
+}
+
+.discovery-pool-unit {
+  font-size: var(--discovery-meta-size);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: lowercase;
+  color: var(--text-dim);
+}
+
+.discovery-pool-bar {
+  width: 100%;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.08);
+  border-radius: 2px;
+  overflow: hidden;
+}
+
+.discovery-pool-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #FF9966 0%, #FF5E62 100%);
+  box-shadow: 0 0 8px rgba(255, 94, 98, 0.35);
+}
+
+.discovery-pool-fill.is-close {
+  background: linear-gradient(90deg, var(--color-green) 0%, #62e699 100%);
+  box-shadow: 0 0 10px rgba(45, 213, 110, 0.4);
+}
+
+.discovery-pool-hint {
+  font-size: var(--type-meta);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: left;
+}
+
+.discovery-pool-hint.is-close {
+  color: var(--color-green);
+}
+
+.discovery-empty {
+  padding: 40px 14px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: var(--type-card-header);
+  font-weight: 600;
+}
+
+
+/* Wagers responsive table adjustments */
+@media (max-width: 1100px) {
+  .discovery-table-head--wagers,
+  .discovery-row--wager {
+    grid-template-columns:
+      minmax(220px, 1.4fr)
+      minmax(220px, 1.5fr)
+      clamp(140px, 16vw, 200px)
+      clamp(70px, 5.5vw, 80px);
+    gap: clamp(12px, 2vw, 26px);
+  }
+  .discovery-row--wager {
+    grid-template-areas: "market heatmap pool action";
+  }
+  .discovery-th--wager-expires,
+  .discovery-td--wager-expires {
+    display: none;
+  }
+}
+
+@media (max-width: 820px) {
+  .discovery-table-head--wagers,
+  .discovery-row--wager {
+    grid-template-columns:
+      minmax(180px, 1.4fr)
+      minmax(200px, 1.5fr)
+      clamp(64px, 9vw, 80px);
+    gap: clamp(10px, 1.8vw, 20px);
+  }
+  .discovery-row--wager {
+    grid-template-areas: "market heatmap action";
+  }
+  .discovery-th--wager-pool,
+  .discovery-td--wager-pool {
+    display: none;
+  }
+  .discovery-heatcell-vol {
+    display: none;
+  }
+}
+
+/* Phone: even 4-track row — thumbs | title | metrics | action. */
+@media (max-width: 900px) {
+  .discovery-list {
+    scrollbar-gutter: unset;
+    scrollbar-width: none !important;
+    scrollbar-color: transparent transparent !important;
+    -ms-overflow-style: none;
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  /* overflow-x:hidden on the inner forces overflow-y to auto (CSS overflow pairing)
+     and that inner scroller is what paints the phone gutter when Markets+Wagers are on. */
+  .discovery-list-inner,
+  .discovery-list--mixed .discovery-list-inner {
+    overflow: visible;
+    max-width: 100%;
+  }
+
+  .discovery-list-inner::-webkit-scrollbar,
+  .discovery-list-inner::-webkit-scrollbar-track,
+  .discovery-list-inner::-webkit-scrollbar-thumb,
+  .discovery-list-inner::-webkit-scrollbar-corner,
+  .discovery-list::-webkit-scrollbar,
+  .discovery-list::-webkit-scrollbar-track,
+  .discovery-list::-webkit-scrollbar-thumb,
+  .discovery-list::-webkit-scrollbar-corner {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+    background: transparent !important;
+  }
+
+  .discovery-list--mixed .discovery-row--wager {
+    max-width: 100%;
+    box-sizing: border-box;
+  }
+
+  .discovery-panel {
+    --discovery-row-height: auto;
+    --discovery-row-pad-y: 6px;
+    --discovery-row-pad-x: 0px;
+    --discovery-thumb-stack-width: 98px;
+    --discovery-thumb-stack-height: 56px;
+    --discovery-thumb-size: 50px;
+    --discovery-gap: 6px;
+    --discovery-title-size: var(--type-body);
+    --discovery-meta-size: var(--type-meta);
+    --discovery-stat-size: var(--type-meta);
+    --discovery-cell-gap: 5px;
+    --discovery-action-size: 28px;
+    --discovery-metrics-width: 72px;
+  }
+
+  .discovery-header {
+    height: auto;
+    min-height: 0;
+    padding: 8px 10px;
+    gap: 8px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+  }
+
+  .discovery-left {
+    width: 100%;
+    min-width: 0;
+    gap: 8px;
+  }
+
+  .discovery-title {
+    flex-shrink: 0;
+  }
+
+  .discovery-mode-toggle {
+    flex: 1 1 auto;
+    min-width: 0;
+    margin-left: 0;
+    height: 28px;
+    padding: 2px;
+  }
+
+  .discovery-mode-thumb {
+    top: 2px;
+    bottom: 2px;
+  }
+
+  .discovery-mode-option {
+    padding: 0 8px;
+    font-size: var(--type-body);
+    font-weight: var(--weight-bold);
+    gap: 5px;
+  }
+
+  .discovery-mode-option .discovery-vs-mark.discovery-mode-vs {
+    width: auto;
+    min-width: 15px;
+    height: 15px;
+  }
+
+  .discovery-mode-option span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .discovery-header-tools {
+    width: 100%;
+    margin-left: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .discovery-tabs--wagers {
+    min-width: 0;
+    margin: 0;
+    overflow: visible;
+    justify-content: flex-start;
+  }
+
+  .discovery-sort {
+    min-width: 0;
+    max-width: 100%;
+  }
+
+  .discovery-sort-trigger {
+    max-width: 100%;
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  .discovery-sort-label {
+    display: none;
+  }
+
+  .discovery-sort-value {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .discovery-header-actions {
+    flex: 1 1 auto;
+    justify-content: flex-end;
+    min-width: 0;
+    max-width: 100%;
+    gap: 6px;
+    overflow-x: hidden;
+    overflow-y: hidden;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+
+  .discovery-header-actions::-webkit-scrollbar,
+  .discovery-quickbuy::-webkit-scrollbar,
+  .discovery-quickbuy-pills::-webkit-scrollbar,
+  .discovery-tabs::-webkit-scrollbar {
+    display: none !important;
+    width: 0 !important;
+    height: 0 !important;
+  }
+
+  .discovery-create-wager {
+    width: var(--control-xs);
+    min-width: var(--control-xs);
+    height: var(--control-xs);
+    padding: 0;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  .discovery-create-wager span {
+    display: none;
+  }
+
+  .discovery-quickbuy,
+  .discovery-quickbuy-pills {
+    min-width: 0;
+    flex: 1 1 auto;
+    overflow: hidden;
+    scrollbar-width: none !important;
+    -ms-overflow-style: none !important;
+  }
+
+  .discovery-quickbuy-presets {
+    flex: 0 0 160px;
+    width: 160px;
+    min-width: 160px;
+    max-width: 160px;
+  }
+
+  .discovery-quickbuy-label {
+    display: none;
+  }
+
+  .discovery-quickbuy-input-scale {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 38px;
+    height: 22px;
+    overflow: hidden;
+    flex-shrink: 0;
+    border-radius: var(--radius-pill);
+  }
+
+  .discovery-quickbuy-input-scale .discovery-quickbuy-input {
+    width: 54px;
+    height: 31px;
+    min-height: 31px;
+    max-height: 31px;
+    padding: 0 4px;
+    font-size: 16px !important;
+    line-height: 29px;
+    transform: scale(0.7);
+  }
+
+  .discovery-list-inner {
+    /* Keep thumbs tight on the left; give quick-buy room on the right. */
+    --discovery-list-pad-right: 0px;
+    --discovery-row-content-pad-right: 4px;
+    padding: 0 var(--discovery-list-pad-right) 16px 0;
+  }
+
+  .discovery-list-inner:has(> .discovery-row--wager) {
+    padding-right: 0;
+    gap: 0;
+  }
+
+  .discovery-row--grid {
+    padding-left: 0;
+    padding-right: 0;
+  }
+
+  .discovery-table-head {
+    display: none;
+  }
+
+  .discovery-table-head,
+  .discovery-row--grid {
+    grid-template-columns:
+      var(--discovery-thumb-stack-width)
+      minmax(0, 1fr)
+      var(--discovery-metrics-width)
+      44px;
+    grid-template-areas: "thumbs title metrics action";
+    align-items: center;
+    column-gap: var(--discovery-cell-gap);
+    row-gap: 0;
+  }
+
+  /* Flatten market so thumbs + title become equal grid tracks. */
+  .discovery-td--market {
+    display: contents;
+  }
+
+  .discovery-preview-cards {
+    grid-area: thumbs;
+    align-self: center;
+    justify-self: start;
+    margin: 0 0 0 -2px;
+  }
+
+  .discovery-info {
+    grid-area: title;
+    align-self: center;
+    justify-self: stretch;
+    flex: 1 1 0;
+    min-width: 0;
+    gap: 2px;
+    padding-right: 2px;
+  }
+
+  /* Stack chart + price as one centered metrics unit. */
+  .discovery-td--metrics {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    grid-area: metrics;
+    width: 100%;
+    min-width: 0;
+    padding-right: 6px;
+  }
+
+  .discovery-td--spark,
+  .discovery-td--price {
+    display: flex;
+    width: 100%;
+    justify-content: center;
+    align-items: center;
+  }
+
+  .discovery-td--action {
+    grid-area: action;
+    justify-self: end;
+    align-self: center;
+    justify-content: flex-end;
+    min-width: 0;
+  }
+
+  .discovery-row--grid .discovery-td--action {
+    padding-right: var(--discovery-row-content-pad-right, 4px);
+  }
+
+  .discovery-th--vol,
+  .discovery-td--vol,
+  .discovery-th--holders,
+  .discovery-td--holders,
+  .discovery-th--top10,
+  .discovery-td--top10,
+  .discovery-th--hold,
+  .discovery-td--hold,
+  .discovery-th--expires,
+  .discovery-td--expires {
+    display: none;
+  }
+
+  .discovery-batch-name {
+    -webkit-line-clamp: 2;
+    line-height: 1.15;
+  }
+
+  .discovery-subtext {
+    flex-wrap: nowrap;
+    gap: var(--space-2xs);
+    color: rgba(255, 255, 255, 0.5);
+  }
+
+  .discovery-related-long {
+    display: none;
+  }
+
+  .discovery-related-short {
+    display: inline;
+  }
+
+  .discovery-friends {
+    margin-top: 1px;
+    max-width: 100%;
+  }
+
+  .discovery-sparkline {
+    width: 68px;
+    max-width: 68px;
+    height: 18px;
+    margin: 0;
+  }
+
+  .discovery-price-line {
+    display: none;
+  }
+
+  .discovery-price-block {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1px;
+    width: 100%;
+    text-align: center;
+  }
+
+  .discovery-price-main,
+  .discovery-price-change {
+    text-align: center;
+  }
+
+  .discovery-price-main {
+    font-size: var(--type-body);
+  }
+
+  .discovery-price-change {
+    font-size: var(--discovery-meta-size);
+  }
+
+  .discovery-actions {
+    width: 40px;
+    max-width: 100%;
+    height: 52px;
+  }
+
+  /*
+   * Wagers phone — same continuous list as markets:
+   * full-width title → friends + pool on one row → odds strip + Y/N
+   */
+  .discovery-table-head--wagers {
+    display: none;
+  }
+
+  .discovery-row--wager {
+    --discovery-row-pad-x: 0px;
+    grid-template-columns: minmax(0, 1fr) auto;
+    grid-template-areas:
+      "market market"
+      "heatmap action";
+    column-gap: 10px;
+    row-gap: 4px;
+    align-items: start;
+    padding: 8px 0;
+    border: none;
+    border-radius: 0;
+    background: transparent;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  }
+
+  .discovery-row--wager.is-fill-choice-open {
+    grid-template-areas:
+      "market market"
+      "heatmap heatmap"
+      "fill fill";
+  }
+
+  .discovery-row--wager .discovery-td--wager-fill-choice {
+    grid-area: fill;
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    align-items: stretch;
+  }
+
+  .discovery-row--wager .discovery-td--market {
+    grid-area: market;
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    min-width: 0;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    min-height: 0;
+    align-self: start;
+  }
+
+  .discovery-row--wager .discovery-preview-cards {
+    flex-shrink: 0;
+    margin: 0;
+    align-self: start;
+    overflow: visible;
+  }
+
+  .discovery-row--wager .discovery-info {
+    flex: 1 1 auto;
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+    margin: 0;
+    justify-content: flex-start;
+    gap: 3px;
+  }
+
+  .discovery-row--wager .discovery-title-row--wager {
+    gap: 0;
+  }
+
+  .discovery-row--wager .discovery-batch-name {
+    width: 100%;
+    line-height: 1.1;
+  }
+
+  .discovery-row--wager .discovery-subtext {
+    margin-top: 1px;
+    line-height: 1.15;
+  }
+
+  /* Visual nudge only — does not grow the market cell or push the heatmap. */
+  .discovery-row--wager .discovery-title-row--wager,
+  .discovery-row--wager .discovery-subtext,
+  .discovery-row--wager .discovery-wager-footer .discovery-friends {
+    transform: translateY(5px);
+  }
+
+  .discovery-row--wager .discovery-wager-footer {
+    margin: 0;
+    margin-top: 4px;
+    padding: 0;
+  }
+
+  .discovery-row--wager .discovery-wager-footer .discovery-friends {
+    padding: 1px 7px 1px 1px;
+    gap: var(--space-xs);
+  }
+
+  .discovery-row--wager .discovery-pool-inline {
+    display: block;
+  }
+
+  .discovery-row--wager .discovery-pool-inline .discovery-pool-block {
+    gap: 1px;
+  }
+
+  .discovery-row--wager .discovery-pool-inline .discovery-pool-main,
+  .discovery-row--wager .discovery-pool-inline .discovery-pool-goal,
+  .discovery-row--wager .discovery-pool-inline .discovery-pool-hint {
+    line-height: 1.05;
+  }
+
+  .discovery-row--wager .discovery-pool-inline .discovery-pool-bar {
+    height: 3px;
+    margin: 1px 0;
+  }
+
+  .discovery-row--wager .discovery-td--wager-heatmap {
+    grid-area: heatmap;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 2px;
+    width: 100%;
+    min-width: 0;
+    min-height: 0;
+    justify-content: flex-start;
+    align-self: start;
+    padding: 6px 0 0;
+    margin: 0;
+  }
+
+  .discovery-row--wager .discovery-td--wager-heatmap .liquidity-strip-container {
+    margin-top: 0;
+  }
+
+  .discovery-row--wager .discovery-td--wager-heatmap .liquidity-strip {
+    margin-top: 0;
+  }
+
+  /* Desktop column only — phone uses .discovery-pool-inline beside friends. */
+  .discovery-row--wager .discovery-td--wager-pool {
+    display: none;
+  }
+
+  .discovery-row--wager .discovery-td--wager-expires {
+    display: none;
+  }
+
+  .discovery-row--wager .discovery-td--action {
+    grid-area: action;
+    justify-self: end;
+    align-self: center;
+    padding-right: var(--discovery-row-content-pad-right, 4px);
+    padding-left: 0;
+    padding-top: 0;
+    padding-bottom: 0;
+  }
+
+  .discovery-row--wager .discovery-pool-inline .discovery-pool-block {
+    width: max-content;
+    max-width: 118px;
+    align-items: stretch;
+  }
+
+  .discovery-row--wager .discovery-pool-inline .discovery-pool-row {
+    justify-content: flex-end;
+  }
+
+  .discovery-row--wager .discovery-pool-inline .discovery-pool-hint {
+    font-size: var(--type-meta);
+    text-align: right;
+    white-space: nowrap;
+  }
+
+  .discovery-row--wager .discovery-pool-inline .discovery-pool-bar {
+    width: 100%;
+    min-width: 96px;
+  }
+
+  .discovery-row--wager .discovery-actions {
+    width: 40px;
+    height: 52px;
+  }
+
+  .discovery-row--wager .discovery-wager-time-inline {
+    display: inline;
+  }
+
+  .discovery-heatmap-hint-track {
+    height: 14px;
+    margin-top: 0;
+  }
+
+  .discovery-heatmap-hint {
+    font-size: var(--type-meta);
+    gap: var(--space-2xs);
+  }
+
+  .discovery-heatmap-hint-strong {
+    font-size: var(--type-meta);
+  }
+
+  .discovery-heatmap-hint-fill {
+    display: none;
+  }
+}
+
+/* Slim phones: same even tracks, slightly denser. */
+@media (max-width: 390px) {
+  .discovery-panel {
+    --discovery-thumb-stack-width: 90px;
+    --discovery-thumb-stack-height: 52px;
+    --discovery-thumb-size: 46px;
+    --discovery-row-pad-x: 0px;
+    --discovery-row-pad-y: 5px;
+    --discovery-cell-gap: 4px;
+    --discovery-metrics-width: 66px;
+  }
+
+  .discovery-list-inner {
+    --discovery-list-pad-right: 0px;
+    --discovery-row-content-pad-right: 12px;
+    padding: 0 var(--discovery-list-pad-right) 14px 0;
+  }
+
+  .discovery-table-head,
+  .discovery-row--grid {
+    grid-template-columns:
+      var(--discovery-thumb-stack-width)
+      minmax(0, 1fr)
+      var(--discovery-metrics-width)
+      44px;
+  }
+
+  .discovery-sparkline {
+    width: 60px;
+    max-width: 60px;
+  }
+
+  .discovery-actions {
+    width: 40px;
+    max-width: 100%;
+    height: 52px;
+  }
+}
+
+.discovery-related-short {
+  display: none;
+}
+
+/* Mobile shell: hide every discovery scrollbar (list + inner wager books).
+   The 900px media query misses some device-emulation viewports; layout--mobile does not. */
+.layout--mobile .discovery-panel,
+.layout--mobile .discovery-panel *,
+.layout--mobile .discovery-content,
+.layout--mobile .discovery-list,
+.layout--mobile .discovery-list-inner {
+  scrollbar-width: none !important;
+  scrollbar-color: transparent transparent !important;
+  -ms-overflow-style: none !important;
+}
+
+.layout--mobile .discovery-panel *::-webkit-scrollbar,
+.layout--mobile .discovery-panel *::-webkit-scrollbar-track,
+.layout--mobile .discovery-panel *::-webkit-scrollbar-thumb,
+.layout--mobile .discovery-panel *::-webkit-scrollbar-corner {
+  display: none !important;
+  width: 0 !important;
+  height: 0 !important;
+  background: transparent !important;
+}
+
+/* Clip the Windows/Chromium gutter that ignores scrollbar-width: none. */
+.layout--mobile .discovery-content {
+  overflow: hidden;
+}
+
+.layout--mobile .discovery-list {
+  width: calc(100% + 24px);
+  max-width: none;
+  box-sizing: border-box;
+  padding-right: 24px;
+}
+
+.layout--mobile .discovery-header,
+.layout--mobile .discovery-header-tools,
+.layout--mobile .discovery-header-actions,
+.layout--mobile .discovery-quickbuy,
+.layout--mobile .discovery-quickbuy-pills,
+.layout--mobile .discovery-tabs {
+  scrollbar-width: none !important;
+  -ms-overflow-style: none !important;
+}

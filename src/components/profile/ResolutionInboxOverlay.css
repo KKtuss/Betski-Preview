@@ -1,0 +1,266 @@
+.res-inbox-backdrop {
+  flex-direction: column;
+  justify-content: flex-end;
+  padding-bottom: 0;
+  overflow: hidden;
+}
+
+/* ─────────────────────────────────────────────
+   SETTLED PEEK — copy block
+───────────────────────────────────────────── */
+.res-inbox-copy {
+  position: absolute;
+  left: 0;
+  right: 0;
+  /*
+   * Position the text block so it sits in the upper half of the space above the card,
+   * creating a clear visual relationship with the peek below — not floating mid-screen.
+   * 42% = optically centred in the top 80% of viewport above the peeking card.
+   */
+  top: 42%;
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin: 0;
+  pointer-events: none;
+  text-align: center;
+  z-index: 2;
+}
+
+/* One clean centered bloom — not layered, not competing */
+.res-inbox-copy::before {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(480px, 120vw);
+  height: min(280px, 70vw);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(
+    ellipse 70% 55% at 50% 50%,
+    rgba(255, 50, 90, 0.19) 0%,
+    transparent 68%
+  );
+  animation: settled-bloom 2.8s ease-in-out infinite alternate;
+  pointer-events: none;
+  z-index: 0;
+}
+
+@keyframes settled-bloom {
+  from { transform: translate(-50%, -50%) scale(0.92); opacity: 0.7; }
+  to   { transform: translate(-50%, -50%) scale(1.08); opacity: 1.0; }
+}
+
+/* ─── idle copy wrapper ─── */
+.res-inbox-copy-idle {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  /* Subtle glow pulse — one clean effect, not competing stacks */
+  animation: settled-glow 2.6s ease-in-out infinite alternate;
+}
+
+@keyframes settled-glow {
+  from {
+    filter: drop-shadow(0 0 12px rgba(255, 50, 88, 0.45))
+            drop-shadow(0 0 32px rgba(255, 110, 30, 0.22));
+  }
+  to {
+    filter: drop-shadow(0 0 22px rgba(255, 50, 88, 0.78))
+            drop-shadow(0 0 55px rgba(255, 110, 30, 0.38));
+  }
+}
+
+/* ─── title ─── */
+.res-inbox-title {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: clamp(58px, 9.5vh, 84px);
+  font-weight: 900;
+  /* Tight — high-quality display type at large sizes uses very little tracking */
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+  line-height: 0.95;
+  /* Static diagonal gradient — motion comes from the glow, not the text */
+  background-image: linear-gradient(128deg, #ff2a65 0%, #ff8520 58%, #ffb740 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+/* ─── subtitle ─── */
+.res-inbox-sub {
+  margin: 0;
+  font-family: var(--font-ui);
+  font-size: 14px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  /* lowercase, human, warm — not a game notification header */
+  color: rgba(255, 200, 155, 0.62);
+}
+
+/* ─── floating ember orbs ─── */
+/* Subtle, slow-drifting — like embers, not game sparks */
+.res-inbox-sparks {
+  position: absolute;
+  inset: -80px -100px;
+  pointer-events: none;
+  overflow: visible;
+}
+
+.res-inbox-spark {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255, 130, 50, 0.45);
+  left: calc(8% + calc(var(--spark-i) * 16%));
+  bottom: 20px;
+  animation: orb-float 6s ease-in-out infinite;
+  animation-delay: calc(var(--spark-i) * 0.65s);
+}
+
+/* Vary size by nth */
+.res-inbox-spark:nth-child(1)  { width: 5px; height: 5px; }
+.res-inbox-spark:nth-child(2)  { width: 3px; height: 3px; background: rgba(255, 60, 100, 0.40); }
+.res-inbox-spark:nth-child(3)  { width: 4px; height: 4px; }
+.res-inbox-spark:nth-child(4)  { width: 3px; height: 3px; background: rgba(255, 180, 70, 0.38); }
+.res-inbox-spark:nth-child(5)  { width: 5px; height: 5px; background: rgba(255, 60, 100, 0.42); }
+.res-inbox-spark:nth-child(6)  { width: 3px; height: 3px; }
+.res-inbox-spark:nth-child(7)  { width: 4px; height: 4px; background: rgba(255, 180, 70, 0.40); }
+.res-inbox-spark:nth-child(8)  { width: 3px; height: 3px; background: rgba(255, 60, 100, 0.35); }
+.res-inbox-spark:nth-child(9)  { width: 5px; height: 5px; }
+.res-inbox-spark:nth-child(10) { width: 3px; height: 3px; background: rgba(255, 180, 70, 0.38); }
+
+@keyframes orb-float {
+  0%   {
+    transform: translateY(0) translateX(0) scale(1);
+    opacity: 0;
+  }
+  12%  { opacity: 0.55; }
+  75%  { opacity: 0.30; }
+  100% {
+    transform: translateY(-130px) translateX(calc(var(--spark-i) * 4px - 20px)) scale(0.4);
+    opacity: 0;
+  }
+}
+
+/* ─────────────────────────────────────────────
+   PEEK ARROW
+───────────────────────────────────────────── */
+.res-inbox-peek-wrap {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  /* Taller peek area so more of the card is visible — creates visual hook */
+  height: min(580px, 82vh);
+  pointer-events: none;
+}
+
+.res-inbox-arrow {
+  pointer-events: auto;
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+  top: 12px;
+  bottom: auto;
+  z-index: 5;
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  width: 48px;
+  height: 48px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.70));
+}
+
+.res-inbox-arrow-icon {
+  display: inline-flex;
+  animation: res-inbox-arrow-bob 1.8s ease-in-out infinite;
+}
+
+.res-inbox-peek {
+  pointer-events: auto;
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  /* Wider card so it fills the screen real estate on mobile */
+  width: min(300px, 80vw);
+  height: min(500px, 72vh);
+  margin-left: calc(min(300px, 80vw) / -2);
+  padding: 12px 12px 0 0;
+  box-sizing: border-box;
+  /* Show ~50% of the card so the content is enticing */
+  translate: 0 50%;
+  touch-action: pan-y;
+  cursor: grab;
+}
+
+.res-inbox-peek .pnl-celeb-deck-card img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+@keyframes res-inbox-arrow-bob {
+  0%,
+  100% { transform: translateY(0); }
+  50%  { transform: translateY(-6px); }
+}
+
+/* ─────────────────────────────────────────────
+   DEV CHIP
+───────────────────────────────────────────── */
+.res-inbox-dev-chip {
+  position: absolute;
+  top: auto;
+  bottom: 72px;
+  left: 10px;
+  z-index: 5000;
+  appearance: none;
+  border: 1px solid rgba(255, 106, 0, 0.4);
+  background: rgba(12, 12, 14, 0.92);
+  color: #ffb899;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font-size: var(--type-meta);
+  font-weight: 700;
+  letter-spacing: 0.2px;
+  cursor: pointer;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.res-inbox-dev-chip:hover {
+  color: #fff;
+  border-color: rgba(255, 106, 0, 0.7);
+}
+
+@media (max-width: 900px) {
+  .res-inbox-dev-chip {
+    bottom: auto;
+    top: 56px;
+    left: auto;
+    right: 8px;
+    z-index: 40;
+  }
+}
+
+/* ─────────────────────────────────────────────
+   REDUCED MOTION
+───────────────────────────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  .res-inbox-title     { animation: none; }
+  .res-inbox-copy-idle { animation: none; filter: none; }
+  .res-inbox-copy::before { animation: none; }
+  .res-inbox-spark     { animation: none; display: none; }
+  .res-inbox-arrow-icon { animation: none; }
+}

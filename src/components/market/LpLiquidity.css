@@ -1,0 +1,153 @@
+.lp-sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.45);
+}
+
+.lp-sheet {
+  width: min(420px, 100%);
+  margin: 12px;
+  padding: 14px;
+  border-radius: 16px;
+  background: #141416;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  box-shadow: 0 18px 50px rgba(0, 0, 0, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.lp-sheet-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.lp-sheet-title {
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.lp-sheet-close {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lp-sheet-market {
+  color: rgba(255, 255, 255, 0.88);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.lp-sheet-band,
+.lp-sheet-preview {
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 12px;
+}
+
+.lp-sheet-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: rgba(255, 255, 255, 0.46);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.lp-sheet-field input {
+  height: 40px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: white;
+  font-size: 18px;
+  font-weight: 700;
+  padding: 0 12px;
+}
+
+.lp-sheet-presets {
+  display: flex;
+  gap: 6px;
+}
+
+.lp-sheet-presets button,
+.rules-lp-actions button {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.82);
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.rules-lp-actions button:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+
+.rules-lp {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.rules-lp-summary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.rules-lp-summary div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.rules-lp-summary span {
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.rules-lp-summary strong {
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+
+.rules-lp-note {
+  margin: 0;
+  color: rgba(255, 255, 255, 0.46);
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.rules-lp-actions {
+  display: flex;
+  gap: 8px;
+}
+
+.rules-book-row--lp.is-you {
+  box-shadow: inset 0 0 0 1px rgba(255, 94, 98, 0.45);
+  border-radius: 10px;
+}

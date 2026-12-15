@@ -1,0 +1,390 @@
+.mts-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  background: rgba(0, 0, 0, 0.55);
+  -webkit-backdrop-filter: blur(2px);
+  backdrop-filter: blur(2px);
+}
+
+.mts-sheet {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 90;
+  height: 78dvh;
+  max-height: 78dvh;
+  display: flex;
+  flex-direction: column;
+  background: #0b0b0c;
+  border-top-left-radius: 22px;
+  border-top-right-radius: 22px;
+  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  box-shadow: 0 -18px 52px rgba(0, 0, 0, 0.6);
+  padding-bottom: env(safe-area-inset-bottom);
+  overflow: hidden;
+}
+
+.mts-handle-zone {
+  flex: 0 0 auto;
+  padding: var(--space-xs) var(--space-sm) 6px;
+  cursor: grab;
+  touch-action: none;
+}
+
+.mts-handle-zone:active {
+  cursor: grabbing;
+}
+
+.mts-grab {
+  width: var(--control-3xl);
+  height: 4px;
+  margin: 0 auto 10px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.22);
+}
+
+.mts-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 2px 0 2px;
+}
+
+.mts-dot {
+  width: 7px;
+  height: 7px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  transition: background 0.18s ease, transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.mts-dot.is-active {
+  background: var(--betski-coral-gradient, linear-gradient(135deg, #ff9966 0%, #ff5e62 100%));
+  transform: scale(1.15);
+  box-shadow: 0 0 8px rgba(255, 94, 98, 0.35);
+}
+
+.mts-dot:hover:not(.is-active) {
+  background: rgba(255, 255, 255, 0.45);
+}
+
+.mts-viewport {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  touch-action: pan-x pan-y;
+}
+
+.mts-track {
+  display: flex;
+  height: 100%;
+  width: max-content;
+  touch-action: pan-x pan-y;
+}
+
+.mts-page {
+  flex: 0 0 auto;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  padding: 2px 10px 8px;
+  overflow: hidden;
+  touch-action: pan-x pan-y;
+}
+
+/* Let horizontal sheet paging win; vertical list scroll still works when the
+   gesture is clearly vertical (see touch axis lock in MobileTradeSheet.tsx). */
+.mts-page .trading-form__scroll,
+.mts-page .trades-list,
+.mts-page .holders-list,
+.mts-page .panel-content,
+.mts-page .wager-ref-book-rows {
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+}
+
+/* Single panel pages fill the sheet — no scroll. */
+.mts-page > .panel,
+.mts-page > .market-swipe-host {
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.mts-page > .market-swipe-host > .panel {
+  height: 100%;
+  min-height: 0;
+}
+
+/* Rules tab: heatmap gets more room than rules metadata. */
+.mts-page:has(> .rules-panel) > .chart-panel,
+.mts-page:has(> .rules-panel) > .wager-heatmap-panel,
+.mts-page:has(> .rules-panel) > .market-swipe-host {
+  flex: 0 0 68%;
+  min-height: 0;
+  max-height: 68%;
+  overflow: hidden;
+}
+
+.mts-page > .rules-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 32%;
+  overflow: hidden;
+}
+
+@media (max-height: 740px) {
+  .mts-page:has(> .rules-panel) > .chart-panel,
+  .mts-page:has(> .rules-panel) > .wager-heatmap-panel,
+  .mts-page:has(> .rules-panel) > .market-swipe-host {
+    flex: 0 0 74%;
+    max-height: 74%;
+  }
+
+  .mts-page > .rules-panel {
+    max-height: 26%;
+  }
+}
+
+.mts-page .chart-panel .panel-header,
+.mts-page > .rules-panel .panel-header {
+  padding: 0 var(--space-sm);
+  height: var(--panel-header-h);
+  min-height: var(--panel-header-h);
+}
+
+.mts-page .chart-panel .panel-content,
+.mts-page .wager-heatmap-panel .panel-content,
+.mts-page > .rules-panel .panel-content {
+  padding: 4px 10px 6px !important;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.mts-page > .rules-panel .panel-content {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+.mts-page .chart-panel .chart-header,
+.mts-page .wager-heatmap-panel .chart-header {
+  gap: 2px;
+  margin-bottom: 2px;
+}
+
+.mts-page .chart-panel .chart-header-top,
+.mts-page .wager-heatmap-panel .chart-header-top {
+  align-items: center;
+  gap: clamp(6px, 2cqi, 8px);
+}
+
+.mts-page .chart-panel .chart-header-main,
+.mts-page .wager-heatmap-panel .chart-header-main {
+  margin-top: 0;
+  flex-wrap: nowrap;
+  align-items: flex-end;
+  gap: clamp(6px, 2cqi, 8px);
+  min-height: 0;
+}
+
+.mts-page .chart-panel .chart-header-main .time-selector {
+  flex: 0 0 auto;
+  margin-left: auto;
+  justify-content: flex-end;
+}
+
+.mts-page .chart-panel .chart-eyebrow,
+.mts-page .wager-heatmap-panel .chart-eyebrow {
+  font-size: clamp(12px, min(3.8cqi, 3.2cqh), 13px);
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+}
+
+.mts-page .chart-panel .chart-time-selector {
+  padding: 0;
+  border-radius: 0;
+}
+
+.mts-page .chart-panel .chart-time-selector .time-btn {
+  flex: 0 0 auto;
+  font-size: clamp(10px, min(3.3cqi, 2.9cqh), 12px);
+  padding: clamp(3px, 0.9cqh, 4px) clamp(3px, 1.2cqi, 5px);
+}
+
+.mts-page .chart-panel .chart-main-value,
+.mts-page .wager-heatmap-panel .chart-main-value {
+  font-size: clamp(18px, min(6.4cqi, 5.2cqh), 22px);
+  line-height: 1.05;
+}
+
+.mts-page .chart-panel .chart-change-chip,
+.mts-page .wager-heatmap-panel .chart-change-chip {
+  font-size: clamp(10px, min(3.2cqi, 2.8cqh), 11px);
+  padding: clamp(1px, 0.4cqh, 2px) clamp(4px, 1.4cqi, 7px);
+}
+
+.mts-page .chart-panel .chart-countdown,
+.mts-page .wager-heatmap-panel .chart-countdown {
+  --cd-digit-h: clamp(16px, min(5.8cqi, 4.8cqh), 20px);
+}
+
+.mts-page .chart-panel .chart-countdown__value,
+.mts-page .wager-heatmap-panel .chart-countdown__value {
+  font-size: clamp(16px, min(5.8cqi, 4.8cqh), 20px);
+}
+
+.mts-page .chart-panel .chart-content,
+.mts-page .wager-heatmap-panel .chart-content {
+  padding: 0 !important;
+}
+
+.mts-page .chart-panel--open .chart-content {
+  padding: 0 !important;
+}
+
+.mts-page .chart-panel .virality-progress,
+.mts-page .wager-heatmap-panel .virality-progress {
+  margin-top: clamp(5px, 1.4cqh, 8px);
+  padding-top: clamp(5px, 1.4cqh, 8px);
+}
+
+.mts-page .chart-panel .chart-stat-strip,
+.mts-page .wager-heatmap-panel .chart-stat-strip {
+  margin-top: clamp(2px, 0.7cqh, 4px);
+  padding: 2px 0 0;
+}
+
+.mts-page .chart-panel .chart-stat,
+.mts-page .wager-heatmap-panel .chart-stat {
+  gap: clamp(1px, 0.45cqh, 2px);
+  padding: 0 clamp(2px, 1cqi, 4px);
+}
+
+.mts-page .chart-panel .chart-stat-value,
+.mts-page .wager-heatmap-panel .chart-stat-value {
+  font-size: clamp(13px, min(4.3cqi, 3.7cqh), 14px);
+  line-height: 1.05;
+}
+
+.mts-page .chart-panel .chart-stat-label,
+.mts-page .wager-heatmap-panel .chart-stat-label {
+  font-size: clamp(9px, min(2.9cqi, 2.5cqh), 10px);
+  line-height: 1;
+  letter-spacing: 0.06em;
+}
+
+.mts-page .wager-heatmap-panel .wager-heatmap-axis-meta {
+  flex-shrink: 0;
+  margin-top: clamp(2px, 0.7cqh, 6px);
+}
+
+.mts-page .wager-heatmap-panel .wager-heatmap-ticket {
+  flex-shrink: 0;
+  margin-top: clamp(4px, 1.2cqh, 8px);
+}
+
+.mts-page .chart-panel .virality-progress__head,
+.mts-page .wager-heatmap-panel .virality-progress__head {
+  margin-bottom: clamp(5px, 1.4cqh, 8px);
+}
+
+.mts-page .chart-panel .virality-progress__nums,
+.mts-page .wager-heatmap-panel .virality-progress__nums {
+  margin-top: clamp(5px, 1.4cqh, 8px);
+}
+
+.mts-page .chart-panel .virality-progress__stat,
+.mts-page .wager-heatmap-panel .virality-progress__stat {
+  gap: clamp(1px, 0.4cqh, 3px);
+}
+
+.mts-page > .rules-panel .panel-tabs {
+  gap: var(--space-xs);
+}
+
+.mts-page > .rules-panel .panel-tab {
+  font-size: var(--type-meta);
+}
+
+.mts-page > .rules-panel .rules-list {
+  gap: 0;
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
+.mts-page > .rules-panel .rule-item {
+  padding: 0;
+  flex: 1 1 0;
+}
+
+/* Wager matching: prioritize heatmap; line fill UI lives on Trade tab. */
+.mts-page .wager-heatmap-panel .wager-heatmap-strip-wrap {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.mts-page .wager-heatmap-panel .wager-heatmap-frame {
+  gap: 0;
+}
+
+.mts-page .wager-heatmap-panel .chart-frame,
+.mts-page .chart-panel--open .chart-frame {
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.mts-page .wager-heatmap-panel .liquidity-strip-container--large .liquidity-strip,
+.mts-page .wager-heatmap-panel .liquidity-strip--large {
+  min-height: clamp(110px, 32cqh, 160px);
+}
+
+.mts-page .wager-heatmap-panel .wager-heatmap-ticket-field,
+.mts-page .wager-heatmap-panel .wager-heatmap-ticket-prefix {
+  font-size: clamp(15px, min(4.8cqi, 4.2cqh), 16px);
+}
+
+.mts-page .wager-heatmap-panel .wager-heatmap-ticket-chip {
+  height: clamp(25px, min(6.8cqi, 6cqh), 28px);
+  font-size: clamp(10px, min(3.2cqi, 2.8cqh), 11px);
+}
+
+.mts-page .wager-heatmap-panel .wager-line-fill-btn {
+  padding: clamp(6px, 1.8cqh, 9px) 8px;
+  font-size: clamp(10px, min(3.2cqi, 2.8cqh), 11px);
+}
+
+.mts-page > .panel.orderbook-panel .orderbook-content {
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.mts-page > .panel.orderbook-panel--compact .recent-trades-section {
+  padding: var(--space-2xs) var(--space-xs);
+  overflow: hidden;
+}
+
+.mts-page > .panel.wager-liquidity-panel {
+  font-size: var(--type-card-header);
+}
+
+.mts-page > .panel.wager-liquidity-panel .wager-ref-book-rows {
+  overflow-y: auto;
+  overflow-x: hidden;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  touch-action: pan-y;
+}

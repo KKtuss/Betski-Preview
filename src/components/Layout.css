@@ -1,0 +1,332 @@
+.layout {
+  /* Locked video panel aspect ratio split into separate width/height numbers
+     so we can also feed them into calc() for grid sizing.
+     Reference points (panel width vs. its 9/16 card):
+       9 / 16  -> matches the card exactly (no right band)
+       5 / 8   -> tight, buttons land on the card edge
+       2 / 3   -> moderate right band (current)
+       11 / 16 -> slightly wider
+       3 / 4   -> wide right band */
+  --video-aspect-w: 2;
+  --video-aspect-h: 3;
+  --video-panel-scale: 0.97;
+  /* Match .bottom-bar: bottom inset + small air gap above the bar. */
+  --bottom-bar-inset: 12px;
+  --bottom-bar-gap: 8px;
+  --bottom-bar-clearance: calc(
+    var(--nav-height) + var(--bottom-bar-inset) + var(--bottom-bar-gap)
+  );
+  /* Height actually available to the video stage =
+     viewport - layout top padding - layout-center bottom padding (bottom bar + spacing). */
+  --video-stage-height: calc(
+    100dvh
+    - clamp(7.2px, 0.9vw, 10.8px)
+    - var(--bottom-bar-clearance)
+  );
+  /* Width the locked-ratio panel naturally wants from that height.
+     Used as the max of the center grid column so the chart/rules + orderbook
+     side panels grow to fill the rest, instead of leaving blanks. */
+  --video-panel-target-width: calc(
+    (var(--video-stage-height) * var(--video-aspect-w) / var(--video-aspect-h) - 9.9px) *
+      var(--video-panel-scale)
+  );
+  --layout-left-min: clamp(322px, 28.2vw, 496px);
+  --layout-right-min: clamp(268px, 22.2vw, 384px);
+
+  position: relative;
+  display: grid;
+  /* Side columns flex (1fr) and absorb leftover width once the center column
+     reaches the panel's ideal width. */
+  grid-template-columns:
+    minmax(var(--layout-left-min), 1.04fr)
+    minmax(0, var(--video-panel-target-width))
+    minmax(var(--layout-right-min), 0.96fr);
+  grid-template-rows: 1fr; /* Single row, full height */
+  width: 100%;
+  max-width: var(--app-shell-max-width);
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  gap: clamp(7.2px, 0.9vw, 12.6px) clamp(7.2px, 0.9vw, 12.6px);
+  padding: clamp(7.2px, 0.9vw, 10.8px) clamp(7.2px, 0.9vw, 10.8px) 0 clamp(7.2px, 0.9vw, 10.8px);
+  padding-bottom: 0;
+  background-color: transparent;
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.layout-left {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(7.2px, 0.9vw, 12.6px);
+  grid-row: 1;
+  grid-column: 1;
+  /* Leave room so content never sits under the fixed bottom bar */
+  padding-bottom: var(--bottom-bar-clearance);
+  box-sizing: border-box;
+  height: 100%;
+  min-width: 0;
+  min-height: 0; /* allow internal scrolling in grid/flex */
+  overflow: hidden; /* no column scrollbar flash beside the video during market swipes */
+}
+
+.layout-center {
+  position: relative;
+  grid-row: 1;
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  padding-bottom: var(--bottom-bar-clearance);
+  box-sizing: border-box;
+  height: 100%;
+  min-width: 0;
+  min-height: 0; /* allow internal scrolling in grid/flex */
+  overflow: hidden;
+}
+
+/* Holds the video panel inside layout-center and lets it scale while
+   the panel locks its own aspect ratio. */
+.video-stage {
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.layout-right {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  grid-row: 1;
+  grid-column: 3;
+  padding-bottom: var(--bottom-bar-clearance);
+  box-sizing: border-box;
+  height: 100%;
+  min-width: 0;
+  min-height: 0; /* allow internal scrolling in grid/flex */
+  overflow: hidden;
+}
+
+/* Home feed sits in the same grid column as chart+rules — grid width unchanged, video/center stays same size */
+.layout-left.layout-home-feed,
+.layout-right.layout-home-feed {
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.layout-home-feed {
+  min-width: 0;
+  overflow-x: hidden;
+}
+
+/* Match chart/rules: full width of the side column; panel scrolls internally */
+.layout-home-feed .home-panel--rail {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  align-self: stretch;
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.layout-column-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+}
+
+.layout-column-body.is-covered {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.layout-column-cover {
+  position: absolute;
+  top: 0;
+  right: 0;
+  bottom: var(--bottom-bar-clearance);
+  left: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.layout-right > .panel,
+.layout-column-body > .panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  align-self: stretch;
+}
+
+.layout-home-feed .panel,
+.layout-home-full .panel {
+  min-height: 0;
+}
+
+.layout-home-full {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.layout-home-full > .home-panel {
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+  max-height: 100%;
+  overflow: hidden;
+}
+
+.mobile-app {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  /* Shared mobile shell: fill the screen, no page-level horizontal scroll. */
+  .layout.layout--mobile {
+    /* Mobile bar uses bottom: max(8px, safe-area) — keep clearance in sync */
+    --bottom-bar-inset: 8px;
+    --bottom-bar-gap: 6px;
+    --bottom-bar-clearance: calc(
+      var(--nav-height) + max(var(--bottom-bar-inset), env(safe-area-inset-bottom, 0px)) + var(--bottom-bar-gap)
+    );
+    display: block;
+    width: 100%;
+    max-width: 100vw;
+    height: 100vh;
+    height: 100dvh;
+    padding: 0;
+    overflow-x: hidden;
+  }
+
+  /* Secondary tabs — absolutely positioned viewport above fixed bottom bar. */
+  .layout.layout--mobile-tab {
+    position: relative;
+    height: 100dvh;
+    overflow: hidden;
+  }
+
+  .mobile-tab-shell {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: var(--bottom-bar-clearance);
+    display: flex;
+    flex-direction: column;
+    padding: max(8px, env(safe-area-inset-top, 0px)) 8px 0;
+    box-sizing: border-box;
+    overflow: hidden;
+    z-index: 1;
+  }
+
+  .mobile-tab-shell > .desktop-only-gate,
+  .mobile-tab-shell > .socials-shell,
+  .mobile-tab-shell > .profile-panel,
+  .mobile-tab-shell > .panel,
+  .mobile-tab-shell > .home-panel,
+  .mobile-tab-shell > .notification-center {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    max-height: 100%;
+    overflow: hidden;
+  }
+
+  .mobile-tab-shell--home > .home-panel {
+    flex: 1 1 0;
+    min-height: 0;
+    height: 100%;
+  }
+
+  .layout--mobile:not(.layout--mobile-main) {
+    overflow: hidden;
+    overscroll-behavior-y: contain;
+  }
+
+  .layout--mobile:not(.layout--mobile-main) .layout-center {
+    width: 100%;
+    height: calc(100dvh - var(--bottom-bar-clearance));
+    margin: 0;
+    padding: 8px 8px 0;
+    overflow: hidden;
+  }
+
+  .layout--mobile:not(.layout--mobile-main) .layout-home-full {
+    height: calc(100dvh - var(--bottom-bar-clearance));
+    padding: 8px 8px 0;
+  }
+
+  .layout--mobile:not(.layout--mobile-main) .layout-center > .profile-panel,
+  .layout--mobile:not(.layout--mobile-main) .layout-center > .socials-shell {
+    flex: 1 1 auto;
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+  }
+
+  /* Main tab: only the video panel + bottom bar, never scrolls. */
+  .layout--mobile-main {
+    overflow: hidden;
+    background: transparent;
+  }
+
+  .mobile-app {
+    display: flex;
+    flex-direction: column;
+    width: 100%;
+    height: 100dvh;
+    background: transparent;
+    /* No side padding — search bar is edge-to-edge; cards keep their own insets */
+    padding: max(6px, env(safe-area-inset-top, 0px)) 0 var(--bottom-bar-clearance);
+  }
+
+  .mobile-video-section {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    display: flex;
+  }
+
+  .layout--mobile-main .mobile-video-section .video-stage {
+    width: 100%;
+    height: 100%;
+    min-height: 0;
+    flex: 1 1 auto;
+  }
+
+  .layout--mobile-main .mobile-video-section .video-panel {
+    width: 100%;
+    max-width: 100%;
+    height: calc(100% * var(--video-panel-scale, 1));
+    aspect-ratio: auto;
+    align-items: stretch;
+    justify-content: stretch;
+    background: transparent;
+    border: none;
+    box-shadow: none;
+    border-radius: 0;
+  }
+
+  .layout--mobile-main .mobile-video-section .video-panel:hover {
+    border-color: transparent;
+  }
+}

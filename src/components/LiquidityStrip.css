@@ -1,0 +1,911 @@
+.liquidity-strip-container {
+  position: relative;
+  width: 100%;
+}
+
+.liquidity-strip-container--large .liquidity-strip-tooltip {
+  top: -38px;
+}
+
+.liquidity-strip-container--large .liquidity-strip {
+  flex: 1;
+  min-height: var(--size-120);
+  height: auto;
+}
+
+.liquidity-strip {
+  position: relative;
+  width: 100%;
+  height: var(--size-52);
+  border-radius: 0;
+  overflow: hidden;
+  cursor: crosshair;
+  border: 1px solid var(--chart-grid);
+}
+
+.liquidity-strip--large {
+  min-height: var(--size-120);
+  border-radius: 0;
+}
+
+.liquidity-strip-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    to right,
+    color-mix(in srgb, var(--chart-loss) 12%, transparent) 0%,
+    rgba(255, 255, 255, 0.03) 50%,
+    color-mix(in srgb, var(--chart-profit) 12%, transparent) 100%
+  );
+}
+
+/* The 5-odds window whose stacked volume is what actually bonds a market. */
+.liquidity-strip-band {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: rgba(255, 153, 102, 0.09);
+  border-left: 1px dashed rgba(255, 153, 102, 0.35);
+  border-right: 1px dashed rgba(255, 153, 102, 0.35);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.liquidity-strip-bar {
+  position: absolute;
+  bottom: 0;
+  width: 3px;
+  min-height: 4px;
+  border-radius: 0;
+  transform: translateX(-50%);
+  transform-origin: 50% 100%;
+  background: linear-gradient(to top, #ff5e62 0%, #ff7a66 50%, #ff9966 100%);
+  opacity: 0.75;
+  z-index: 2;
+  transition: opacity 0.15s ease, filter 0.15s ease, width 0.15s ease;
+}
+
+.liquidity-strip.is-ceremony .liquidity-strip-bar,
+.liquidity-strip.is-ceremony .liquidity-strip-band {
+  transition: none;
+}
+
+.liquidity-strip--large .liquidity-strip-bar {
+  width: 5px;
+}
+
+.liquidity-strip-bar.selected {
+  width: 5px;
+  opacity: 1;
+  filter: brightness(1.3);
+  box-shadow: 0 0 8px rgba(255, 153, 102, 0.6);
+}
+
+.liquidity-strip--large .liquidity-strip-bar.selected {
+  width: 7px;
+}
+
+.liquidity-strip-bar.in-band {
+  opacity: 1;
+  filter: brightness(1.2) saturate(1.15);
+}
+
+.liquidity-strip-bar.is-peak {
+  width: 6px;
+  opacity: 1;
+  filter: brightness(1.35) saturate(1.2);
+  box-shadow: 0 0 14px rgba(255, 153, 102, 0.65);
+}
+
+.liquidity-strip--large .liquidity-strip-bar.is-peak {
+  width: 8px;
+}
+
+.liquidity-strip-bar.is-rotating {
+  z-index: 8;
+  border-radius: 2px;
+  min-height: 0;
+  width: 8px;
+  background: linear-gradient(90deg, #ff5e62 0%, #ff9966 100%);
+  box-shadow:
+    0 0 18px rgba(255, 124, 46, 0.55),
+    0 0 2px rgba(255, 255, 255, 0.35);
+  /* Seal the peak in-place — do NOT rotate into a fake price line.
+     Strip Y ≠ chart price axis; the open hairline is a payoff beat. */
+  animation: ceremony-peak-ignite 0.85s cubic-bezier(0.22, 0.82, 0.28, 1) forwards;
+  transform-origin: center bottom;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .liquidity-strip-bar.is-rotating {
+    animation: ceremony-peak-ignite-reduced 0.2s ease forwards;
+  }
+
+  /* JS forceFullCeremony / !reducedMotion — keep the full seal on Windows. */
+  .liquidity-strip.is-ceremony-full-motion .liquidity-strip-bar.is-rotating {
+    animation: ceremony-peak-ignite 0.85s cubic-bezier(0.22, 0.82, 0.28, 1) forwards;
+  }
+}
+
+@keyframes ceremony-peak-ignite {
+  0% {
+    left: var(--ceremony-peak-left, 50%);
+    bottom: 0%;
+    width: 8px;
+    height: var(--ceremony-peak-height, 55%);
+    opacity: 1;
+    transform: translateX(-50%) scaleY(1);
+  }
+  35% {
+    left: var(--ceremony-peak-left, 50%);
+    bottom: 0%;
+    width: 8px;
+    height: var(--ceremony-peak-height, 55%);
+    opacity: 1;
+    transform: translateX(-50%) scaleY(1.08);
+  }
+  100% {
+    left: var(--ceremony-peak-left, 50%);
+    bottom: 0%;
+    width: 8px;
+    height: var(--ceremony-peak-height, 55%);
+    opacity: 0;
+    transform: translateX(-50%) scaleY(0.12);
+  }
+}
+
+@keyframes ceremony-peak-ignite-reduced {
+  to {
+    left: var(--ceremony-peak-left, 50%);
+    bottom: 0%;
+    width: 8px;
+    height: 8px;
+    opacity: 0;
+    transform: translateX(-50%) scaleY(0.12);
+  }
+}
+
+.liquidity-strip.is-ceremony-locked {
+  cursor: default;
+}
+
+.liquidity-strip.is-ceremony-ignite .liquidity-user-pin,
+.liquidity-strip.is-ceremony-ignite .liquidity-user-pin-stem,
+.liquidity-strip.is-ceremony-ignite .liquidity-user-tick,
+.liquidity-strip.is-ceremony-payoff .liquidity-user-pin,
+.liquidity-strip.is-ceremony-payoff .liquidity-user-pin-stem,
+.liquidity-strip.is-ceremony-payoff .liquidity-user-tick {
+  opacity: 0 !important;
+  pointer-events: none !important;
+}
+
+.liquidity-strip-band.is-ceremony {
+  background: rgba(255, 153, 102, 0.14);
+  border-left-color: rgba(255, 153, 102, 0.55);
+  border-right-color: rgba(255, 153, 102, 0.55);
+}
+
+.liquidity-strip-bar.nearby {
+  opacity: 1;
+  filter: brightness(1.15);
+  width: 4px;
+}
+
+.liquidity-strip-selected {
+  position: absolute;
+  bottom: 0;
+  top: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.9);
+  box-shadow: 0 0 6px rgba(255, 255, 255, 0.5);
+  border-radius: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.liquidity-strip-cursor {
+  position: absolute;
+  bottom: 0;
+  top: 0;
+  width: 1px;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.4);
+  pointer-events: none;
+  z-index: 3;
+}
+
+.liquidity-user-tick {
+  position: absolute;
+  bottom: 0;
+  width: 2px;
+  height: 9px;
+  transform: translateX(-50%);
+  z-index: 5;
+  pointer-events: none;
+  border-radius: 1px 1px 0 0;
+}
+
+.liquidity-user-tick.is-yes {
+  background: var(--color-green);
+  box-shadow: 0 0 6px rgba(45, 213, 110, 0.45);
+}
+
+.liquidity-user-tick.is-no {
+  background: var(--color-red);
+  box-shadow: 0 0 6px rgba(255, 77, 77, 0.45);
+}
+
+.liquidity-strip.is-picking-odds .liquidity-user-pin,
+.liquidity-strip.is-picking-odds .liquidity-user-pin-stem,
+.liquidity-strip-container.is-picking-odds .liquidity-user-pin,
+.liquidity-strip-container.is-picking-odds .liquidity-user-pin-stem {
+  pointer-events: none;
+}
+
+.liquidity-user-pin-wrap {
+  display: contents;
+}
+
+.liquidity-user-pin-stem {
+  position: absolute;
+  top: 16px;
+  width: 2px;
+  transform: translateX(-50%);
+  background: rgba(255, 255, 255, 0.88);
+  box-shadow: 0 0 5px rgba(255, 255, 255, 0.35);
+  pointer-events: none;
+  z-index: 1;
+}
+
+.liquidity-user-pin {
+  position: absolute;
+  top: 3px;
+  transform: translateX(-50%);
+  max-width: 86px;
+  padding: 1px 5px;
+  border-radius: 4px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(11, 11, 12, 0.92);
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 8px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.2;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  cursor: pointer;
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.liquidity-user-pin.is-yes {
+  border-color: rgba(45, 213, 110, 0.55);
+  color: var(--color-green);
+}
+
+.liquidity-user-pin.is-no {
+  border-color: rgba(255, 77, 77, 0.55);
+  color: var(--color-red);
+}
+
+.liquidity-user-pin.is-matched {
+  box-shadow: 0 0 10px rgba(255, 153, 102, 0.18);
+}
+
+.liquidity-user-pin.is-yes.is-matched {
+  background: rgba(45, 213, 110, 0.12);
+}
+
+.liquidity-user-pin.is-no.is-matched {
+  background: rgba(255, 77, 77, 0.12);
+}
+
+.liquidity-user-pin.is-open {
+  filter: brightness(1.15);
+}
+
+.liquidity-user-pin-count {
+  flex-shrink: 0;
+  padding: 0 3px;
+  border-radius: 3px;
+  font-size: 7px;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.liquidity-user-pin.is-stack {
+  max-width: 96px;
+}
+
+.liquidity-strip-container--large .liquidity-user-pin {
+  font-size: 9px;
+  padding: 2px 6px;
+  max-width: 88px;
+}
+
+.liquidity-strip-container--large .liquidity-user-pin-stem {
+  top: 20px;
+}
+
+.liquidity-user-pin-receipt {
+  position: absolute;
+  top: 20px;
+  transform: translateX(-50%);
+  z-index: 40;
+  min-width: 108px;
+  max-width: 160px;
+  padding: 6px 8px 8px;
+  border-radius: 7px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: #0c0d0e;
+  pointer-events: none;
+  box-sizing: border-box;
+  overflow: visible;
+}
+
+.liquidity-strip-container--large .liquidity-user-pin-receipt {
+  top: 24px;
+}
+
+.liquidity-user-pin-receipt.is-yes {
+  border-color: rgba(45, 213, 110, 0.3);
+}
+
+.liquidity-user-pin-receipt.is-no {
+  border-color: rgba(255, 77, 77, 0.3);
+}
+
+.liquidity-user-pin-receipt-status {
+  font-size: var(--type-meta);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  line-height: 1.1;
+}
+
+.liquidity-user-pin-receipt-line {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  margin-top: 2px;
+  font-size: var(--type-meta);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.92);
+  white-space: nowrap;
+}
+
+.liquidity-user-pin-receipt.is-yes .liquidity-user-pin-receipt-line span:first-child {
+  color: var(--color-green);
+}
+
+.liquidity-user-pin-receipt.is-no .liquidity-user-pin-receipt-line span:first-child {
+  color: var(--color-red);
+}
+
+.liquidity-user-pin-receipt-wait {
+  margin-top: 2px;
+  font-size: var(--type-meta);
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.42);
+  line-height: 1.3;
+  white-space: nowrap;
+}
+
+.liquidity-user-pin-receipt-legs {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4px;
+  max-height: 72px;
+  overflow-y: auto;
+}
+
+.liquidity-user-pin-receipt-leg {
+  display: flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: var(--type-meta);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.88);
+  white-space: nowrap;
+}
+
+.liquidity-user-pin-receipt-leg .is-yes {
+  color: var(--color-green);
+}
+
+.liquidity-user-pin-receipt-leg .is-no {
+  color: var(--color-red);
+}
+
+.liquidity-strip-tooltip {
+  position: absolute;
+  top: -28px;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: var(--chart-tooltip-bg);
+  border: 1px solid var(--chart-tooltip-border);
+  pointer-events: none;
+  white-space: nowrap;
+  z-index: 30;
+}
+
+/* Meta-only tip (volume / nearby cue) — no duplicate odds. */
+.liquidity-strip-tooltip--meta {
+  top: -26px;
+  padding: 3px 7px;
+}
+
+.liquidity-strip-tooltip--below {
+  top: calc(var(--size-52, 52px) + 4px);
+}
+
+.liquidity-strip-container--large .liquidity-strip-tooltip--below {
+  top: calc(var(--size-120, 120px) + 6px);
+}
+
+.liquidity-tooltip-odds {
+  font-size: var(--type-meta);
+  font-weight: 700;
+  color: #fff;
+}
+
+.liquidity-tooltip-vol {
+  font-size: var(--type-meta);
+  font-weight: 700;
+  color: #ff9966;
+}
+
+.liquidity-tooltip-nearby {
+  font-size: var(--type-meta);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.liquidity-fill-choice-motion {
+  position: absolute;
+  top: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+
+.liquidity-fill-choice-motion--below {
+  top: var(--size-52, 52px);
+}
+
+.liquidity-strip-container--large .liquidity-fill-choice-motion--below {
+  top: var(--size-120, 120px);
+}
+
+.liquidity-fill-choice {
+  position: absolute;
+  top: -8px;
+  left: 0;
+  transform: translate(-50%, -100%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  border-radius: 14px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.055) 0%, rgba(255, 255, 255, 0.01) 46%),
+    #121214;
+  border: 1px solid rgba(255, 153, 102, 0.22);
+  box-shadow:
+    0 18px 42px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 0 28px rgba(255, 94, 98, 0.08);
+  z-index: 40;
+  min-width: 198px;
+  max-width: min(268px, calc(100vw - 24px));
+  pointer-events: auto;
+  box-sizing: border-box;
+}
+
+/* Open under the strip when sticky Discovery headers leave no room above. */
+.liquidity-fill-choice--below {
+  top: 8px;
+  transform: translate(-50%, 0);
+}
+
+.liquidity-fill-title {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  padding: 0 2px 2px;
+  background: linear-gradient(135deg, #ff9966 0%, #ff5e62 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  color: #ff9966;
+}
+
+/* Cap visible fill rows at 2; scroll for the rest. Create-new stays pinned → 3 total. */
+.liquidity-fill-options {
+  --liquidity-fill-row-h: 34px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  max-height: calc(var(--liquidity-fill-row-h) * 2 + 2px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 153, 102, 0.45) transparent;
+  min-height: 0;
+}
+
+.liquidity-fill-options::-webkit-scrollbar {
+  width: 4px;
+}
+
+.liquidity-fill-options::-webkit-scrollbar-thumb {
+  background: rgba(255, 153, 102, 0.4);
+  border-radius: 4px;
+}
+
+.liquidity-fill-option {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  padding: 8px 10px;
+  border-radius: 9px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.045);
+  color: #fff;
+  cursor: pointer;
+  flex: 0 0 auto;
+  min-height: var(--liquidity-fill-row-h);
+  box-sizing: border-box;
+  transition: background 0.14s ease, border-color 0.14s ease;
+}
+
+.liquidity-fill-option:hover {
+  background: rgba(255, 153, 102, 0.12);
+  border-color: rgba(255, 153, 102, 0.38);
+}
+
+.liquidity-fill-option.liquidity-fill-new {
+  margin-top: 2px;
+  flex-shrink: 0;
+  border-color: rgba(255, 153, 102, 0.28);
+  background: rgba(255, 122, 46, 0.1);
+}
+
+.liquidity-fill-option.liquidity-fill-new:hover {
+  background: rgba(255, 122, 46, 0.16);
+  border-color: rgba(255, 153, 102, 0.5);
+}
+
+.liquidity-fill-odds {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 12px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.liquidity-fill-verb {
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.liquidity-fill-slash {
+  color: rgba(255, 255, 255, 0.28);
+  font-weight: 600;
+}
+
+.liquidity-fill-yes {
+  color: #41d874;
+}
+
+.liquidity-fill-no {
+  color: #ff5b5f;
+}
+
+.liquidity-fill-vol {
+  font-size: 11px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: #ff9966;
+}
+
+/* Phone: scrub odds on the heatmap itself — sheet paging stays off this surface. */
+.liquidity-strip-container--mobile .liquidity-strip {
+  cursor: pointer;
+  pointer-events: auto;
+  touch-action: none;
+}
+
+.liquidity-strip-container--mobile.liquidity-strip-container--large {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.liquidity-strip-container--mobile.liquidity-strip-container--large .liquidity-strip,
+.liquidity-strip-container--mobile .liquidity-strip--large {
+  flex: 1 1 auto;
+  min-height: 120px;
+  height: auto;
+}
+
+.liquidity-strip-container--mobile .liquidity-odds-slider-wrap {
+  flex-shrink: 0;
+}
+
+.liquidity-strip-cursor--mobile {
+  width: 2px;
+  background: rgba(255, 153, 102, 0.85);
+  box-shadow: 0 0 8px rgba(255, 153, 102, 0.45);
+}
+
+.liquidity-odds-slider-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  margin-top: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm) var(--space-sm);
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  touch-action: none;
+}
+
+.liquidity-odds-slider-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.liquidity-odds-slider-label {
+  font-size: var(--type-meta);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.liquidity-odds-slider-value {
+  font-size: var(--type-meta);
+  font-weight: 700;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.liquidity-odds-slider {
+  width: 100%;
+  margin: 0;
+  height: var(--control-xs);
+  appearance: none;
+  background: transparent;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.liquidity-odds-slider:focus {
+  outline: none;
+}
+
+.liquidity-odds-slider:focus-visible {
+  outline: 2px solid rgba(255, 153, 102, 0.45);
+  outline-offset: 2px;
+  border-radius: 4px;
+}
+
+.liquidity-odds-slider::-webkit-slider-runnable-track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    to right,
+    rgba(255, 77, 77, 0.35) 0%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(45, 213, 110, 0.35) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.liquidity-odds-slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 18px;
+  height: 18px;
+  margin-top: -7px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: linear-gradient(135deg, #ff9966 0%, #ff5e62 100%);
+  box-shadow: 0 2px 10px rgba(255, 94, 98, 0.45);
+}
+
+.liquidity-odds-slider::-moz-range-track {
+  height: 6px;
+  border-radius: var(--radius-pill);
+  background: linear-gradient(
+    to right,
+    rgba(255, 77, 77, 0.35) 0%,
+    rgba(255, 255, 255, 0.12) 50%,
+    rgba(45, 213, 110, 0.35) 100%
+  );
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.liquidity-odds-slider::-moz-range-thumb {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.9);
+  background: linear-gradient(135deg, #ff9966 0%, #ff5e62 100%);
+  box-shadow: 0 2px 10px rgba(255, 94, 98, 0.45);
+}
+
+.liquidity-odds-slider-hint {
+  font-size: var(--type-meta);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.5);
+  text-align: center;
+  line-height: 1.25;
+  min-height: 0;
+}
+
+/* Discovery phone: keep heatmap strip, thin slider only (no labels/hints). */
+.liquidity-strip-container--minimal-slider .liquidity-strip {
+  height: var(--size-32);
+}
+
+.liquidity-strip-container--minimal-slider .liquidity-odds-slider-wrap--minimal {
+  width: 100%;
+  margin-top: 2px;
+  padding: 0;
+  gap: 0;
+  border: none;
+  background: transparent;
+}
+
+.liquidity-odds-slider-wrap--minimal .liquidity-odds-slider {
+  height: 12px;
+}
+
+.liquidity-odds-slider-wrap--minimal .liquidity-odds-slider::-webkit-slider-runnable-track {
+  height: 2px;
+}
+
+.liquidity-odds-slider-wrap--minimal .liquidity-odds-slider::-webkit-slider-thumb {
+  width: 11px;
+  height: 11px;
+  margin-top: -4.5px;
+  border-width: 1.5px;
+}
+
+.liquidity-odds-slider-wrap--minimal .liquidity-odds-slider::-moz-range-track {
+  height: 2px;
+}
+
+.liquidity-odds-slider-wrap--minimal .liquidity-odds-slider::-moz-range-thumb {
+  width: 11px;
+  height: 11px;
+  border-width: 1.5px;
+}
+
+.liquidity-fill-choice--mobile {
+  position: static;
+  transform: none;
+  left: auto;
+  top: auto;
+  margin-top: var(--space-xs);
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+/* Phone wager footer — replaces pool + quick-buy in the same slot. */
+.liquidity-fill-choice--footer {
+  position: static;
+  transform: none;
+  left: auto;
+  top: auto;
+  margin: 0;
+  min-width: 0;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 4px;
+  gap: 2px;
+  box-shadow: none;
+}
+
+.liquidity-fill-choice--footer .liquidity-fill-title {
+  padding: 0 4px 2px;
+  font-size: 9px;
+}
+
+.liquidity-fill-choice--footer .liquidity-fill-options {
+  --liquidity-fill-row-h: 30px;
+}
+
+.liquidity-fill-choice--footer .liquidity-fill-option {
+  padding: 5px 8px;
+}
+
+/* Portaled hang-below picker — transparent catcher + compact card under the odds line. */
+.liquidity-fill-overlay--anchored {
+  position: fixed;
+  inset: 0;
+  z-index: 8000;
+  background: transparent;
+}
+
+.liquidity-fill-choice-anchor {
+  position: fixed;
+  z-index: 8001;
+  transform: none;
+  pointer-events: auto;
+  padding-top: 6px;
+}
+
+.liquidity-fill-choice-anchor--above {
+  padding-top: 0;
+  padding-bottom: 6px;
+}
+
+.liquidity-fill-choice-anchor .liquidity-fill-choice {
+  position: relative;
+  top: auto;
+  left: auto;
+  transform: none;
+  width: max-content;
+  max-width: min(268px, calc(100vw - 24px));
+}
+
+.liquidity-fill-caret {
+  position: absolute;
+  top: -5px;
+  z-index: 2;
+  width: 10px;
+  height: 10px;
+  margin-left: -5px;
+  background: #17161a;
+  border-left: 1px solid rgba(255, 153, 102, 0.22);
+  border-top: 1px solid rgba(255, 153, 102, 0.22);
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+.liquidity-fill-choice-anchor--above .liquidity-fill-caret {
+  top: auto;
+  bottom: -5px;
+  border-left: none;
+  border-top: none;
+  border-right: 1px solid rgba(255, 153, 102, 0.22);
+  border-bottom: 1px solid rgba(255, 153, 102, 0.22);
+}
+
+.liquidity-strip-container--mobile.liquidity-strip-container--large .liquidity-strip,
+.liquidity-strip-container--mobile .liquidity-strip--large {
+  flex: 1 1 auto;
+  min-height: 160px;
+}
+
+.liquidity-strip-container--mobile.liquidity-strip-container--large {
+  flex: 1 1 auto;
+  min-height: 0;
+}

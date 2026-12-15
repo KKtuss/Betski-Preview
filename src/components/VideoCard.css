@@ -1,0 +1,307 @@
+.video-card {
+  flex: 0 0 auto;
+  container-type: size;
+  --video-card-edge-offset: clamp(8px, min(3.2cqw, 2cqh), 12px);
+  --video-card-icon-size: clamp(24px, min(6cqw, 3.8cqh), 34px);
+  /* Strict 9:16 card driven by available panel height; width derives from aspect-ratio.
+     No hard pixel cap so the card grows/shrinks with the (locked-ratio) panel. */
+  height: calc((100% - (2 * var(--video-gutter, 0px))) * var(--video-card-scale, 1));
+  max-height: calc((100% - (2 * var(--video-gutter, 0px))) * var(--video-card-scale, 1));
+  width: auto;
+  max-width: min(
+    calc(100cqw - clamp(64px, 14cqw, 120px)),
+    calc(100cqw - var(--video-action-gutter, 56px) - 20px)
+  );
+  aspect-ratio: 9 / 16;
+  position: relative;
+  scroll-snap-align: center;
+  background-color: #2a2a2a;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 
+    0 2px 8px rgba(0, 0, 0, 0.5),
+    -2px 0 8px rgba(0, 0, 0, 0.3);
+  /* Negative margins create the peek of neighboring cards.
+     Scaled off viewport height so the overlap stays proportional to card size.
+     Override via `--video-card-overlap` to tune. */
+  margin-left: calc(-1 * var(--video-card-overlap, clamp(34px, 12cqw, 160px)));
+  margin-right: calc(-1 * var(--video-card-overlap, clamp(34px, 12cqw, 160px)));
+  border-radius: 12px;
+  overflow: hidden;
+  transition: opacity 0.25s ease, box-shadow 0.25s ease, transform 0.25s ease;
+  transform: scale(1);
+  transform-origin: center center;
+  z-index: 1;
+  opacity: 1;
+}
+
+.video-card:first-child {
+  margin-left: clamp(8px, 2.4cqw, 20px);
+}
+
+.video-card:not(.active) {
+  opacity: 0.34;
+  /* Darken without CSS filter — filter on the card blanks TikTok/YT iframes. */
+  box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.86);
+  /* Visual-only shrink — layout box stays full size so swipe/arrow
+     centering doesn't re-measure after a size change (no settle jitter). */
+  transform: scale(0.92);
+}
+
+.video-card.active {
+  z-index: 5;
+  opacity: 1;
+  transform: scale(1);
+  box-shadow: 
+    0 4px 16px rgba(0, 0, 0, 0.6),
+    -4px 0 16px rgba(0, 0, 0, 0.4);
+}
+
+/* Soft dark band under the caption and the stat column. Text stays above it. */
+.media-card.active::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 50%;
+  z-index: 4;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    transparent 0%,
+    rgba(0, 0, 0, 0.28) 36%,
+    rgba(0, 0, 0, 0.55) 68%,
+    rgba(0, 0, 0, 0.74) 100%
+  );
+}
+
+.video-card:last-child {
+  margin-right: clamp(10px, 3cqw, 28px);
+}
+
+.video-element {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  background-color: #1a1a1a;
+}
+
+.video-fill {
+  position: absolute;
+  inset: -18%;
+  z-index: 0;
+  width: 136%;
+  height: 136%;
+  object-fit: cover;
+  filter: blur(28px) saturate(1.12);
+  pointer-events: none;
+}
+
+.video-element.is-letterbox {
+  object-fit: contain;
+  z-index: 2;
+  background-color: transparent;
+}
+
+.media-poster-fill {
+  position: absolute;
+  inset: -18%;
+  z-index: 2;
+  background-size: cover;
+  background-position: center;
+  filter: blur(28px) saturate(1.12);
+  pointer-events: none;
+}
+
+.media-card.is-letterbox .media-poster {
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-color: transparent;
+}
+
+.media-poster {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  width: 100%;
+  height: 100%;
+  background-size: cover;
+  background-position: center;
+  background-color: #000;
+  opacity: 1;
+  /* Catch taps while covering boot chrome so they don't hit a hidden cookie sheet. */
+  pointer-events: auto;
+  transition: none;
+}
+
+.media-card.is-poster-fading .media-poster,
+.media-card.is-poster-fading .media-poster-fill {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.media-embed {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: #000;
+  pointer-events: none;
+  overflow: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.media-embed::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+/*
+ * Platform embed layouts — card shell stays 9:16; each iframe chrome differs.
+ *
+ * TikTok player/v1: already vertical + minimal chrome → fill 1:1.
+ * YouTube: Shorts are 9:16 but the embed letterboxes → cover-scale + crop.
+ * Instagram: header/footer chrome around the reel → oversize + shift to hide UI.
+ */
+.media-card--tiktok .media-embed {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: #000;
+  pointer-events: none;
+}
+
+.media-card--youtube {
+  overflow: hidden;
+}
+
+.media-card--youtube .media-embed {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  border: none;
+  background: #000;
+  pointer-events: none;
+  /*
+   * Mild cover only — just enough to hide thin YT letterbox / edge chrome
+   * without eating the Short’s subject (was 1.55 and over-cropped).
+   */
+  transform: translate(-50%, -50%) scale(1.12);
+  transform-origin: center center;
+}
+
+/* Masks embed boot chrome (YT controls, TikTok cookie walls) until playback. */
+.media-boot-veil,
+.media-youtube-veil {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background-color: #000;
+  background-size: cover;
+  background-position: center;
+  opacity: 1;
+  transition: opacity 0.12s ease;
+}
+
+.media-boot-veil.is-hiding,
+.media-youtube-veil.is-hiding {
+  opacity: 0;
+}
+
+.media-card--instagram {
+  overflow: hidden;
+}
+
+/*
+ * Instagram packs header + reel + footer into the iframe. Below ~326px wide the
+ * footer chrome collapses into the overlapping white block (View more / likes /
+ * icons stacked). Keep a ≥360px layout width, scale to the card, and pull the
+ * header above the clip so only the reel fills the 9:16 shell.
+ */
+.media-card--instagram .media-embed {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  z-index: 1;
+  width: max(360px, 100%);
+  /* 9:16 media band + room for header/footer so IG doesn't compress chrome */
+  height: calc(max(360px, 100cqw) * 16 / 9 + 300px);
+  border: none;
+  background: #000;
+  pointer-events: none;
+  transform: translateX(-50%) scale(calc(100cqw / max(360px, 100cqw)));
+  transform-origin: top center;
+  /* Scaled header height — hide profile row above the card */
+  margin-top: calc(-58px * 100cqw / max(360px, 100cqw));
+}
+
+.media-card.active {
+  filter: brightness(1);
+}
+
+.media-sound-toggle {
+  position: absolute;
+  top: 68%;
+  right: var(--video-card-edge-offset);
+  z-index: 12;
+  width: var(--video-card-icon-size);
+  height: var(--video-card-icon-size);
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 0;
+  filter: drop-shadow(0 2px 5px rgba(0, 0, 0, 0.85));
+}
+
+.media-sound-toggle.active {
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.media-sound-toggle svg {
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 900px) {
+  .layout--mobile-main .video-card:not(.active) {
+    opacity: 0.3;
+    transform: scale(0.92);
+    box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.88);
+  }
+
+  .layout--mobile-main .video-card.active + .video-card,
+  .layout--mobile-main .video-card:has(+ .video-card.active) {
+    opacity: 0.34;
+    box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.86);
+  }
+
+  .layout--mobile-main .video-card.active {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow:
+      0 4px 16px rgba(0, 0, 0, 0.6),
+      -4px 0 16px rgba(0, 0, 0, 0.4);
+  }
+}

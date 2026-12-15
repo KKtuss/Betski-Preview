@@ -1,0 +1,146 @@
+.slide-lock {
+  --sl-ink: #07110b;
+  --sl-fill: #2dd56e;
+  --sl-glow: rgba(45, 213, 110, 0.45);
+  --sl-track: rgba(255, 255, 255, 0.035);
+  --sl-border: rgba(255, 255, 255, 0.1);
+  --sl-inset: 4px;
+  --sl-thumb: 46px;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 52px;
+  width: 100%;
+  border-radius: 12px;
+  border: 1px solid var(--sl-border);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.04), transparent 42%),
+    var(--sl-track);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  overflow: hidden;
+  user-select: none;
+  touch-action: none;
+  cursor: grab;
+  outline: none;
+}
+
+.slide-lock:focus-visible {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 0 0 2px rgba(255, 255, 255, 0.18);
+}
+
+.slide-lock--no {
+  --sl-ink: #fff;
+  --sl-fill: #ff4d4d;
+  --sl-glow: rgba(255, 77, 77, 0.42);
+}
+
+.slide-lock--brand {
+  --sl-ink: #0b0b0c;
+  --sl-fill: var(--betski-sunset, linear-gradient(135deg, #ff528c, #ff8f32));
+  --sl-glow: rgba(255, 122, 102, 0.42);
+}
+
+.slide-lock__fill {
+  position: absolute;
+  top: var(--sl-inset);
+  bottom: var(--sl-inset);
+  left: var(--sl-inset);
+  width: calc(var(--sl-thumb) + var(--sl-p, 0) * (100% - var(--sl-thumb) - (2 * var(--sl-inset))));
+  border-radius: 9px;
+  background: var(--sl-fill);
+  pointer-events: none;
+  transition:
+    left 0.34s cubic-bezier(0.22, 0.9, 0.28, 1),
+    width 0.34s cubic-bezier(0.22, 0.9, 0.28, 1);
+}
+
+.slide-lock__label {
+  position: relative;
+  z-index: 1;
+  font-size: var(--type-body);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.01em;
+  color: rgba(255, 255, 255, 0.78);
+  pointer-events: none;
+  padding: 0 58px;
+  text-align: center;
+  line-height: 1;
+  opacity: calc(1 - var(--sl-p, 0) * 0.85);
+  transition: opacity 0.2s ease;
+}
+
+.slide-lock__thumb {
+  position: absolute;
+  z-index: 2;
+  top: var(--sl-inset);
+  left: calc(var(--sl-inset) + var(--sl-p, 0) * (100% - var(--sl-thumb) - (2 * var(--sl-inset))));
+  width: var(--sl-thumb);
+  height: calc(100% - (2 * var(--sl-inset)));
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sl-ink);
+  background: var(--sl-fill);
+  box-shadow:
+    0 6px 16px rgba(0, 0, 0, 0.28),
+    0 0 0 1px color-mix(in srgb, var(--sl-fill) 55%, #fff);
+  pointer-events: none;
+  transition:
+    left 0.34s cubic-bezier(0.22, 0.9, 0.28, 1),
+    opacity 0.14s ease,
+    transform 0.2s cubic-bezier(0.22, 0.9, 0.28, 1);
+}
+
+.slide-lock__check {
+  position: absolute;
+  z-index: 3;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--sl-ink);
+  opacity: 0;
+  transform: scale(0.7);
+  pointer-events: none;
+}
+
+.slide-lock.is-dragging .slide-lock__fill,
+.slide-lock.is-dragging .slide-lock__thumb,
+.slide-lock.is-dragging .slide-lock__label {
+  transition: none;
+}
+
+.slide-lock.is-done .slide-lock__fill {
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  border-radius: inherit;
+}
+
+.slide-lock.is-done .slide-lock__label,
+.slide-lock.is-done .slide-lock__thumb {
+  opacity: 0;
+}
+
+.slide-lock.is-done .slide-lock__check {
+  opacity: 1;
+  transform: scale(1);
+  transition:
+    opacity 0.1s ease,
+    transform 0.22s cubic-bezier(0.22, 0.9, 0.28, 1);
+}
+
+.slide-lock.is-committed {
+  cursor: default;
+}
+
+.slide-lock.is-disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}

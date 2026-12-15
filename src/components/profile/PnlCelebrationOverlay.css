@@ -1,0 +1,1754 @@
+.pnl-celeb-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: max(12px, env(safe-area-inset-top)) 16px max(16px, env(safe-area-inset-bottom));
+  box-sizing: border-box;
+  background:
+    radial-gradient(ellipse 80% 55% at 50% 35%, rgba(255, 120, 70, 0.16) 0%, transparent 62%),
+    rgba(0, 0, 0, 0.78);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.pnl-celeb-backdrop.is-win {
+  background:
+    radial-gradient(ellipse 75% 50% at 50% 28%, rgba(255, 70, 125, 0.17) 0%, transparent 60%),
+    rgba(0, 0, 0, 0.82);
+}
+
+.pnl-celeb-backdrop.is-first.is-win {
+  background:
+    radial-gradient(ellipse 78% 52% at 50% 26%, rgba(255, 60, 112, 0.20) 0%, transparent 62%),
+    rgba(0, 0, 0, 0.84);
+}
+
+.pnl-celeb-backdrop.is-loss {
+  background:
+    radial-gradient(ellipse 70% 50% at 50% 35%, rgba(255, 77, 77, 0.14) 0%, transparent 60%),
+    rgba(0, 0, 0, 0.8);
+}
+
+.pnl-celeb-stage {
+  position: relative;
+  width: min(100%, 360px);
+  aspect-ratio: 9 / 16;
+  max-height: min(86vh, 720px);
+  border-radius: 0;
+  overflow: visible;
+  background: transparent;
+  border: none;
+  box-shadow: none;
+}
+
+/* Holds the whole-card punch/shake so outer stage layout stays stable */
+.pnl-celeb-stage-punch {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 55%;
+  /* will-change removed: permanent GPU layer breaks background-clip:text on mobile */
+}
+
+/* Soft full-face tint — lock beat lands across the card, gently */
+.pnl-celeb-lock-wash {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 12;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
+  border-radius: 20px;
+  pointer-events: none;
+  /* No mix-blend-mode: screen — it flickers on phone GPUs during lock */
+}
+
+.pnl-celeb-lock-wash.is-win {
+  background: radial-gradient(
+    ellipse 80% 60% at 50% 40%,
+    rgba(255, 138, 61, 0.12) 0%,
+    transparent 68%
+  );
+}
+
+.pnl-celeb-lock-wash.is-first {
+  background: radial-gradient(
+    ellipse 80% 60% at 50% 40%,
+    rgba(255, 77, 138, 0.1) 0%,
+    transparent 68%
+  );
+}
+
+.pnl-celeb-lock-wash.is-loss {
+  background: radial-gradient(
+    ellipse 80% 60% at 50% 40%,
+    rgba(255, 107, 107, 0.12) 0%,
+    transparent 68%
+  );
+}
+
+/*
+ * Lock PnL glow — pulse the bloom layer (opacity/scale), never animate
+ * filter/drop-shadow on the glyph row. Phone GPUs glitch when filter
+ * keyframes fight background-clip text + the white→sunset reveal.
+ */
+.pnl-celeb-stage.is-lock-hit.is-color-revealed .pnl-celeb-pnl.is-pos::before {
+  animation: pnl-celeb-lock-bloom-win 0.9s ease-out forwards;
+}
+
+.pnl-celeb-stage.is-lock-hit.is-first.is-color-revealed .pnl-celeb-pnl.is-pos::before {
+  animation: pnl-celeb-lock-bloom-gold 0.9s ease-out forwards;
+}
+
+.pnl-celeb-stage.is-lock-hit.is-color-revealed .pnl-celeb-pnl.is-neg::after {
+  animation: pnl-celeb-lock-bloom-loss 0.9s ease-out forwards;
+}
+
+@keyframes pnl-celeb-lock-bloom-win {
+  0% {
+    opacity: 0.2;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  45% {
+    opacity: 0.75;
+    transform: translate(-50%, -50%) scale(1.04);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes pnl-celeb-lock-bloom-gold {
+  0% {
+    opacity: 0.22;
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+  45% {
+    opacity: 0.8;
+    transform: translate(-50%, -50%) scale(1.05);
+  }
+  100% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+@keyframes pnl-celeb-lock-bloom-loss {
+  0% {
+    opacity: 0.18;
+    transform: translate(-50%, -50%) scale(0.96);
+  }
+  45% {
+    opacity: 0.7;
+    transform: translate(-50%, -50%) scale(1.03);
+  }
+  100% {
+    opacity: 0.85;
+    transform: translate(-50%, -50%) scale(1);
+  }
+}
+
+.pnl-celeb-back,
+.pnl-celeb-share {
+  appearance: none;
+  position: absolute;
+  z-index: 40;
+  width: 40px;
+  height: 40px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  color: #fff;
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.65));
+}
+
+.pnl-celeb-back svg,
+.pnl-celeb-share svg {
+  flex-shrink: 0;
+}
+
+/* Optical match: Send fills its viewBox more than ArrowLeft */
+.pnl-celeb-back svg {
+  width: 24px;
+  height: 24px;
+}
+
+.pnl-celeb-share svg {
+  width: 20px;
+  height: 20px;
+}
+
+.pnl-celeb-back {
+  top: max(12px, env(safe-area-inset-top));
+  left: max(12px, env(safe-area-inset-left));
+}
+
+.pnl-celeb-share {
+  top: max(12px, env(safe-area-inset-top));
+  right: max(12px, env(safe-area-inset-right));
+}
+
+.pnl-celeb-back:hover,
+.pnl-celeb-share:hover {
+  color: rgba(255, 255, 255, 0.85);
+  background: transparent;
+}
+
+.pnl-celeb-back:active,
+.pnl-celeb-share:active {
+  transform: scale(0.94);
+}
+
+.pnl-celeb-nav {
+  position: absolute;
+  left: 50%;
+  bottom: max(16px, env(safe-area-inset-bottom));
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 28px;
+  transform: translateX(-50%);
+  pointer-events: auto;
+}
+
+.pnl-celeb-nav-btn {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 999px;
+  cursor: pointer;
+  color: #fff;
+  background: transparent;
+  box-shadow: none;
+  filter: drop-shadow(0 2px 8px rgba(0, 0, 0, 0.65));
+}
+
+.pnl-celeb-nav-btn:hover:not(:disabled) {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.pnl-celeb-nav-btn:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.pnl-celeb-nav-btn.is-disabled,
+.pnl-celeb-nav-btn:disabled {
+  color: rgba(255, 255, 255, 0.28);
+  cursor: default;
+  filter: none;
+  pointer-events: none;
+}
+
+.pnl-celeb-nav-btn svg {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+}
+
+.pnl-celeb-deck {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  padding: 12px 12px 0 0;
+  box-sizing: border-box;
+  pointer-events: none;
+}
+
+.pnl-celeb-deck-card {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
+  border-radius: 20px;
+  overflow: hidden;
+  background: #141414;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(0, 0, 0, 0.3);
+}
+
+.pnl-celeb-deck-card.is-front {
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+/*
+ * Lock-in rim — soft breath, not a hard flash. Keep glows muted so the
+ * lock beat reads as warmth instead of a strobe.
+ */
+.pnl-celeb-deck-rim {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 6;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
+  border-radius: 20px;
+  pointer-events: none;
+  border: 1px solid transparent;
+  box-shadow: 0 14px 40px rgba(0, 0, 0, 0.55);
+}
+
+.pnl-celeb-deck-rim.is-win {
+  border-color: rgba(255, 150, 50, 0.32);
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 138, 61, 0.1),
+    0 0 18px rgba(255, 138, 61, 0.14);
+}
+
+.pnl-celeb-deck-rim.is-first {
+  border-color: rgba(255, 200, 140, 0.36);
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 180, 120, 0.12),
+    0 0 20px rgba(255, 143, 50, 0.16);
+}
+
+.pnl-celeb-deck-rim.is-loss {
+  border-color: rgba(255, 110, 110, 0.28);
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 77, 77, 0.1),
+    0 0 16px rgba(255, 77, 77, 0.12);
+}
+
+.pnl-celeb-deck-shade {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.pnl-celeb-deck-shade.is-front {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.8) 0%,
+    rgba(0, 0, 0, 0.64) 20%,
+    rgba(0, 0, 0, 0.76) 45%,
+    rgba(0, 0, 0, 0.72) 58%,
+    rgba(0, 0, 0, 0.82) 76%,
+    rgba(0, 0, 0, 0.9) 100%
+  );
+}
+
+.pnl-celeb-deck-shade.is-stack {
+  background: linear-gradient(
+    180deg,
+    rgba(0, 0, 0, 0.97) 0%,
+    rgba(0, 0, 0, 0.93) 40%,
+    rgba(0, 0, 0, 0.97) 100%
+  );
+}
+
+.pnl-celeb-deck-card img,
+.pnl-celeb-deck-card video {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  opacity: 1;
+  transition: opacity 0.42s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pnl-celeb-deck-card.is-blank {
+  background: #000;
+  border-color: rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(0, 0, 0, 0.3);
+}
+
+.pnl-celeb-deck-card.is-blank .pnl-celeb-deck-shade {
+  opacity: 0;
+}
+
+.pnl-celeb-deck-card.is-blank img,
+.pnl-celeb-deck-card.is-blank video {
+  opacity: 0;
+}
+
+
+/*
+ * Recede into a mood backdrop via the shade overlay — not CSS filter on
+ * <video>/<img>. Filters on media inside overflow:hidden + border-radius
+ * are a common phone compositor tear during lock transforms.
+ */
+.pnl-celeb-deck-card.is-front img,
+.pnl-celeb-deck-card.is-front video {
+  filter: none;
+}
+
+.pnl-celeb-deck-card video {
+  background: #0a0a0b;
+}
+
+/* Face aligns to front deck card */
+/* Lifts with the front deck card on lock-in so UI stays glued to the stack */
+.pnl-celeb-front-ride {
+  position: absolute;
+  inset: 0;
+  z-index: 10;
+  pointer-events: none;
+  /* will-change removed: permanent GPU layer unnecessary, Framer handles promotion during animation */
+}
+
+.pnl-celeb-front-ride .pnl-celeb-face,
+.pnl-celeb-front-ride .pnl-celeb-lock-wash {
+  pointer-events: none;
+}
+
+.pnl-celeb-front-ride .pnl-celeb-face > * {
+  pointer-events: auto;
+}
+
+.pnl-celeb-face {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  z-index: 10;
+  width: calc(100% - 12px);
+  height: calc(100% - 12px);
+  display: flex;
+  flex-direction: column;
+  padding: 22px 16px 0;
+  box-sizing: border-box;
+  border-radius: 20px;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.pnl-celeb-face > * {
+  pointer-events: auto;
+}
+
+.pnl-celeb-head {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  text-align: center;
+  transform: translateZ(0);
+  min-width: 0;
+}
+
+.pnl-celeb-title {
+  margin: 0;
+  max-width: 100%;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: clamp(16px, 2.4vh, 20px);
+  font-weight: 800;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  color: #fff;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.75);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.pnl-celeb-side {
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  /* Pill badge */
+  padding: 3px 9px;
+  border-radius: 4px;
+  line-height: 1.4;
+}
+
+.pnl-celeb-side--yes {
+  color: rgba(255, 165, 60, 0.95);
+  background: rgba(255, 138, 61, 0.12);
+  border: 1px solid rgba(255, 138, 61, 0.28);
+}
+
+.pnl-celeb-side--no {
+  color: rgba(180, 200, 255, 0.85);
+  background: rgba(120, 150, 255, 0.10);
+  border: 1px solid rgba(120, 150, 255, 0.22);
+}
+
+.pnl-celeb-pnl-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 0;
+  width: 100%;
+  margin: 4px 0;
+}
+
+.pnl-celeb-pnl-ding-pulse {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  transform-origin: 50% 55%;
+  /* will-change removed: permanent GPU layer is the root cause of background-clip:text
+     artifacts on mobile. Framer adds will-change only while dingPulse actually runs. */
+}
+
+.pnl-celeb-land-burst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(260px, 72vw);
+  height: min(260px, 72vw);
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.pnl-celeb-land-flash {
+  position: absolute;
+  inset: 18%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.75) 0%, transparent 70%);
+  animation: pnl-celeb-land-flash 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pnl-celeb-land-bloom {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  /* Soft edge via gradient only — filter:blur on a scaling layer tears phones */
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.45) 0%, transparent 70%);
+  animation: pnl-celeb-land-bloom 0.5s ease-out forwards;
+}
+
+.pnl-celeb-land-burst.is-win .pnl-celeb-land-bloom,
+.pnl-celeb-land-burst.is-win .pnl-celeb-land-flash {
+  background: radial-gradient(circle, rgba(255, 138, 61, 0.55) 0%, transparent 68%);
+}
+
+.pnl-celeb-land-burst.is-gold .pnl-celeb-land-bloom,
+.pnl-celeb-land-burst.is-gold .pnl-celeb-land-flash {
+  background: radial-gradient(circle, rgba(255, 77, 138, 0.55) 0%, transparent 68%);
+}
+
+.pnl-celeb-land-burst.is-loss .pnl-celeb-land-bloom,
+.pnl-celeb-land-burst.is-loss .pnl-celeb-land-flash {
+  background: radial-gradient(circle, rgba(255, 107, 107, 0.7) 0%, transparent 68%);
+}
+
+.pnl-celeb-land-ring {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 0 18px rgba(255, 255, 255, 0.35);
+  animation: pnl-celeb-land-ring 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pnl-celeb-land-burst.is-win .pnl-celeb-land-ring {
+  border-color: rgba(255, 138, 61, 0.75);
+  box-shadow: 0 0 16px rgba(255, 138, 61, 0.28);
+}
+
+.pnl-celeb-land-burst.is-gold .pnl-celeb-land-ring {
+  border-color: rgba(255, 77, 138, 0.78);
+  box-shadow: 0 0 18px rgba(255, 77, 138, 0.3);
+}
+
+.pnl-celeb-land-burst.is-loss .pnl-celeb-land-ring {
+  border-color: rgba(255, 107, 107, 0.95);
+  box-shadow: 0 0 22px rgba(255, 107, 107, 0.45);
+}
+
+.pnl-celeb-land-ring--late {
+  border-width: 1.5px;
+  opacity: 0.7;
+}
+
+.pnl-celeb-land-shard {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 2.5px;
+  height: 36%;
+  margin-left: -1.25px;
+  transform-origin: 50% 0%;
+  border-radius: 999px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.8) 0%, transparent 100%);
+  animation: pnl-celeb-land-shard 0.55s cubic-bezier(0.22, 1, 0.36, 1)
+    var(--shard-delay, 0s) both;
+}
+
+.pnl-celeb-land-burst.is-win .pnl-celeb-land-shard {
+  background: linear-gradient(180deg, rgba(255, 138, 61, 0.85) 0%, transparent 100%);
+}
+
+.pnl-celeb-land-burst.is-gold .pnl-celeb-land-shard {
+  background: linear-gradient(180deg, rgba(255, 77, 138, 0.85) 0%, transparent 100%);
+}
+
+.pnl-celeb-land-burst.is-loss .pnl-celeb-land-shard {
+  background: linear-gradient(180deg, rgba(255, 107, 107, 0.95) 0%, transparent 100%);
+}
+
+@keyframes pnl-celeb-land-flash {
+  from {
+    opacity: 0.55;
+    transform: scale(0.35);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.35);
+  }
+}
+
+@keyframes pnl-celeb-land-ring {
+  from {
+    opacity: 0.75;
+    transform: scale(0.2);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.45);
+  }
+}
+
+@keyframes pnl-celeb-land-bloom {
+  from {
+    opacity: 0.7;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.25);
+  }
+}
+
+@keyframes pnl-celeb-land-shard {
+  from {
+    opacity: 0.85;
+    transform: rotate(var(--shard-rot, 0deg)) translateY(var(--shard-dist, 22%)) scaleY(0.2) scaleX(0.6);
+  }
+  to {
+    opacity: 0;
+    transform: rotate(var(--shard-rot, 0deg)) translateY(var(--shard-dist, 22%)) scaleY(1) scaleX(0.3);
+  }
+}
+
+/* ---- Second bloom (wider, slower) ---- */
+.pnl-celeb-land-bloom--wide {
+  position: absolute;
+  inset: -12%;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255, 255, 255, 0.28) 0%, transparent 62%);
+  animation: pnl-celeb-land-bloom-wide 0.85s ease-out forwards;
+}
+.pnl-celeb-land-burst.is-win .pnl-celeb-land-bloom--wide {
+  background: radial-gradient(circle, rgba(255, 138, 61, 0.32) 0%, transparent 62%);
+}
+.pnl-celeb-land-burst.is-gold .pnl-celeb-land-bloom--wide {
+  background: radial-gradient(circle, rgba(255, 77, 138, 0.32) 0%, transparent 62%);
+}
+.pnl-celeb-land-burst.is-loss .pnl-celeb-land-bloom--wide {
+  background: radial-gradient(circle, rgba(255, 107, 107, 0.36) 0%, transparent 62%);
+}
+
+@keyframes pnl-celeb-land-bloom-wide {
+  from { opacity: 0.5; transform: scale(0.5); }
+  to   { opacity: 0;   transform: scale(1.6); }
+}
+
+/* ---- Second ring (late, large) ---- */
+.pnl-celeb-land-ring--late {
+  border-width: 1px;
+  opacity: 0.55;
+  animation: pnl-celeb-land-ring-late 0.75s cubic-bezier(0.22, 1, 0.36, 1) 0.12s forwards;
+}
+
+@keyframes pnl-celeb-land-ring-late {
+  from { opacity: 0.55; transform: scale(0.4); }
+  to   { opacity: 0;   transform: scale(1.9); }
+}
+
+/* ---- Jackpot slot-spin ambient glow (transforms only — no filter) ---- */
+.pnl-celeb-pnl.is-spinning.is-pos::before {
+  opacity: 0.1;
+  animation: pnl-slot-pulse-win 0.55s ease-in-out infinite alternate;
+}
+
+.pnl-celeb-pnl.is-spinning.is-neg::after {
+  opacity: 0.1;
+  animation: pnl-slot-pulse-loss 0.55s ease-in-out infinite alternate;
+}
+
+@keyframes pnl-slot-pulse-win {
+  from { transform: translate(-50%, -50%) scale(0.9);  opacity: 0.08; }
+  to   { transform: translate(-50%, -50%) scale(1.08); opacity: 0.22; }
+}
+
+@keyframes pnl-slot-pulse-loss {
+  from { transform: translate(-50%, -50%) scale(0.9);  opacity: 0.07; }
+  to   { transform: translate(-50%, -50%) scale(1.08); opacity: 0.18; }
+}
+
+/* ---- Confetti shower — refined, fewer pieces ---- */
+.pnl-celeb-confetti {
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  z-index: 2;
+}
+
+.pnl-celeb-confetti-bit {
+  position: absolute;
+  width: 5px;
+  height: 8px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.82);
+  transform-origin: 50% 0%;
+  animation: confetti-burst 1.3s cubic-bezier(0.22, 1, 0.36, 1) var(--bit-delay, 0s) both;
+}
+
+.pnl-celeb-confetti.is-win .pnl-celeb-confetti-bit:nth-child(3n)   { background: rgba(255, 77, 138, 0.88); }
+.pnl-celeb-confetti.is-win .pnl-celeb-confetti-bit:nth-child(3n+1) { background: rgba(255, 138, 61, 0.88); }
+.pnl-celeb-confetti.is-win .pnl-celeb-confetti-bit:nth-child(3n+2) { background: rgba(255, 218, 100, 0.80); }
+
+.pnl-celeb-confetti.is-gold .pnl-celeb-confetti-bit:nth-child(2n)  { background: rgba(255, 200, 70, 0.90); width: 6px; height: 6px; border-radius: 50%; }
+.pnl-celeb-confetti.is-gold .pnl-celeb-confetti-bit:nth-child(3n)  { background: rgba(255, 77, 138, 0.85); }
+
+.pnl-celeb-confetti.is-loss .pnl-celeb-confetti-bit:nth-child(2n)  { background: rgba(255, 77, 77, 0.80); }
+.pnl-celeb-confetti.is-loss .pnl-celeb-confetti-bit:nth-child(3n)  { background: rgba(255, 130, 130, 0.72); }
+
+@keyframes confetti-burst {
+  0% {
+    transform: rotate(var(--bit-rot, 0deg)) translateY(0) rotate(0deg) scaleX(1);
+    opacity: 1;
+  }
+  60% { opacity: 0.75; }
+  100% {
+    transform:
+      rotate(var(--bit-rot, 0deg))
+      translateY(var(--bit-dist, 180px))
+      translateX(var(--bit-drift, 0px))
+      rotate(var(--bit-spin, 90deg))
+      scaleX(0.4);
+    opacity: 0;
+  }
+}
+
+/* ---- Card ambient glow on win reveal ---- */
+.pnl-celeb-backdrop.is-win
+  .pnl-celeb-stage.is-color-revealed
+  .pnl-celeb-deck-card.is-front {
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 138, 61, 0.20),
+    0 0 44px rgba(255, 82, 140, 0.14),
+    0 0 80px rgba(255, 143, 50, 0.10);
+  transition: box-shadow 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pnl-celeb-backdrop.is-first
+  .pnl-celeb-stage.is-color-revealed
+  .pnl-celeb-deck-card.is-front {
+  box-shadow:
+    0 14px 40px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 180, 100, 0.24),
+    0 0 50px rgba(255, 82, 140, 0.18),
+    0 0 88px rgba(255, 200, 80, 0.12);
+  transition: box-shadow 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pnl-celeb-confetti,
+  .pnl-celeb-confetti-bit,
+  .pnl-celeb-land-bloom--wide,
+  .pnl-celeb-land-ring--late {
+    animation: none !important;
+    display: none;
+  }
+  .pnl-celeb-pnl.is-spinning.is-pos::before,
+  .pnl-celeb-pnl.is-spinning.is-neg::after {
+    animation: none !important;
+  }
+}
+
+.pnl-celeb-pnl {
+  position: relative;
+  z-index: 1;
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 0;
+  margin: 0;
+  text-align: center;
+}
+
+.pnl-celeb-pnl.is-landed .pnl-celeb-pnl-digit-reel {
+  filter: none;
+}
+
+.pnl-celeb-pnl-row {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  max-width: 100%;
+  /*
+   * MOBILE GPU FIX — sub-compositor layer for each row.
+   *
+   * The outer pnl-celeb-pnl is a Framer motion.div; when Framer animates its
+   * scale/opacity, it adds will-change: transform, opacity and promotes it to a
+   * GPU compositor layer.  On mobile Chrome / iOS WebKit, background-clip: text
+   * fails for elements painted DIRECTLY into a GPU compositor layer — the gradient
+   * fills the bounding box as a solid rectangle instead of clipping to the glyphs.
+   *
+   * The digit reels already work because they each have transform: translateZ(0) +
+   * clip-path: inset(0), which creates a sub-compositor layer; children rendered
+   * inside that sub-layer ARE correctly clipped.
+   *
+   * Giving every .pnl-celeb-pnl-row the same treatment puts the + sign and $
+   * characters into their own sub-compositor layer so background-clip: text is
+   * painted in a software-rasterised context where the glyph mask works.
+   *
+   * clip-path: inset(0) is required alongside translateZ(0) — without it some
+   * Android Chrome builds still fall back to GPU-only rasterisation.
+   */
+  transform: translateZ(0);
+  clip-path: inset(0);
+}
+
+.pnl-celeb-pnl-sign {
+  flex: 0 0 auto;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: clamp(52px, 10vh, 78px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  user-select: none;
+}
+
+.pnl-celeb-pnl-sign--pct {
+  font-size: clamp(20px, 3.4vh, 28px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.pnl-celeb-pnl-digit-reel {
+  position: relative;
+  overflow: hidden;
+  /*
+   * MOBILE GPU FIX:
+   * - transform: translateZ(0) promotes this element to its own compositor tile.
+   *   When the parent roulette wrapper scales (Framer spring bounce), children
+   *   that are on their own GPU layers can lose their paint context (blank flash).
+   *   Making the REEL the compositor layer — not the strip inside it — keeps
+   *   overflow-hidden and mask-image working and prevents the blank re-composite.
+   * - clip-path: inset(0) is the only property that reliably clips GPU-composited
+   *   children on WebKit/Safari mobile (overflow-hidden alone does not).
+   */
+  transform: translateZ(0);
+  clip-path: inset(0 0 0 0);
+  flex: 0 0 auto;
+  mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    transparent 0%,
+    #000 8%,
+    #000 92%,
+    transparent 100%
+  );
+}
+
+.pnl-celeb-pnl-digit-reel.is-settled {
+  overflow: hidden;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+
+.pnl-celeb-pnl-digit-reel--usd {
+  width: 0.62em;
+  font-size: clamp(52px, 10vh, 78px);
+}
+
+.pnl-celeb-pnl-digit-reel--pct {
+  width: 0.55em;
+  font-size: clamp(20px, 3.4vh, 28px);
+}
+
+.pnl-celeb-pnl-char {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.pnl-celeb-pnl-char--usd {
+  font-size: clamp(52px, 10vh, 78px);
+  min-width: 0.55em;
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.55);
+}
+
+/* Decimal / $ / K — don’t inherit digit slot width (reads as “1 . 2 K”). */
+.pnl-celeb-pnl-char--usd.is-dot {
+  min-width: 0.28em;
+  width: 0.28em;
+  margin: 0;
+  letter-spacing: 0;
+}
+
+.pnl-celeb-pnl-char--usd.is-affix {
+  min-width: 0.32em;
+  padding-inline: 0.02em;
+  letter-spacing: -0.03em;
+}
+
+.pnl-celeb-pnl-char--pct {
+  font-size: clamp(20px, 3.4vh, 28px);
+  font-weight: 700;
+  min-width: 0.45em;
+  letter-spacing: 0.02em;
+  opacity: 0.92;
+}
+
+.pnl-celeb-pnl-char--pct.is-dot {
+  min-width: 0.22em;
+  width: 0.22em;
+  margin: 0;
+  letter-spacing: 0;
+}
+
+.pnl-celeb-pnl-char--pct.is-affix {
+  min-width: 0.28em;
+  padding-inline: 0.02em;
+}
+
+.pnl-celeb-pnl-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pnl-celeb-pnl-digit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-weight: 800;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+}
+
+.pnl-celeb-pnl-digit--usd {
+  font-size: clamp(52px, 10vh, 78px);
+  letter-spacing: -0.03em;
+}
+
+.pnl-celeb-pnl-digit--pct {
+  font-size: clamp(20px, 3.4vh, 28px);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.pnl-celeb-pnl.is-pos .pnl-celeb-pnl-sign,
+.pnl-celeb-pnl.is-pos .pnl-celeb-pnl-char,
+.pnl-celeb-pnl.is-pos .pnl-celeb-pnl-digit {
+  background-image: var(--betski-sunset);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  /*
+   * MOBILE GPU FIX: short transition prevents the "blank flash" window where
+   * -webkit-text-fill-color is partially transparent while background-clip:text
+   * is active. 0.22s is long enough to look intentional but short enough that
+   * the blank window is sub-perceptual on 60hz mobile screens.
+   *
+   * NOTE: no backface-visibility or transform here — those properties promote
+   * the element to a separate GPU compositor layer which breaks background-clip:text
+   * on Android Chromium (gradient renders as a filled rectangle instead of being
+   * clipped to the glyph shape).
+   */
+  transition:
+    color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    -webkit-text-fill-color 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pnl-celeb-pnl.is-neg .pnl-celeb-pnl-sign,
+.pnl-celeb-pnl.is-neg .pnl-celeb-pnl-char,
+.pnl-celeb-pnl.is-neg .pnl-celeb-pnl-digit {
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  transition:
+    color 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+    -webkit-text-fill-color 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pnl-celeb-stage.is-color-revealed .pnl-celeb-pnl.is-pos .pnl-celeb-pnl-sign,
+.pnl-celeb-stage.is-color-revealed .pnl-celeb-pnl.is-pos .pnl-celeb-pnl-char,
+.pnl-celeb-stage.is-color-revealed .pnl-celeb-pnl.is-pos .pnl-celeb-pnl-digit {
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.pnl-celeb-stage.is-color-revealed .pnl-celeb-pnl.is-neg .pnl-celeb-pnl-sign,
+.pnl-celeb-stage.is-color-revealed .pnl-celeb-pnl.is-neg .pnl-celeb-pnl-char,
+.pnl-celeb-stage.is-color-revealed .pnl-celeb-pnl.is-neg .pnl-celeb-pnl-digit {
+  color: var(--chart-loss, #ff4d4d);
+  -webkit-text-fill-color: var(--chart-loss, #ff4d4d);
+}
+
+.pnl-celeb-pnl.is-pos::before,
+.pnl-celeb-pnl.is-neg::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 42%;
+  width: min(220px, 78%);
+  height: 70%;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.pnl-celeb-pnl.is-pos::before {
+  background: radial-gradient(
+    ellipse 70% 55% at 50% 50%,
+    rgba(255, 61, 127, 0.28) 0%,
+    rgba(255, 124, 46, 0.2) 42%,
+    transparent 72%
+  );
+}
+
+.pnl-celeb-pnl.is-neg::after {
+  background: radial-gradient(
+    ellipse 70% 55% at 50% 50%,
+    rgba(255, 107, 107, 0.28) 0%,
+    rgba(255, 77, 77, 0.16) 45%,
+    transparent 72%
+  );
+}
+
+.pnl-celeb-stage.is-color-revealed .pnl-celeb-pnl.is-pos::before,
+.pnl-celeb-stage.is-color-revealed .pnl-celeb-pnl.is-neg::after {
+  opacity: 1;
+}
+
+.pnl-celeb-pnl.is-pos > *,
+.pnl-celeb-pnl.is-neg > * {
+  position: relative;
+  z-index: 1;
+}
+
+.pnl-celeb-pnl.is-landed.is-pos .pnl-celeb-pnl-row--usd,
+.pnl-celeb-pnl.is-landed.is-neg .pnl-celeb-pnl-row--usd {
+  filter: none;
+}
+
+/*
+ * REMOVED: filter: drop-shadow() on .pnl-celeb-pnl-row--usd
+ *
+ * filter: drop-shadow() on a parent forces the browser to rasterise all children
+ * into a flat texture before applying the shadow effect. On Android Chrome and
+ * iOS WebKit, background-clip:text inside a filter context loses the glyph-clip —
+ * the gradient renders as a filled rectangle on the + sign and $ char elements.
+ * The gradient text is vivid enough without the extra glow.
+ */
+
+/*
+ * Clip the sunset to the sign and $ / K glyphs only.
+ * background-clip:text on .pnl-celeb-pnl itself paints every descendant glyph,
+ * including the off-window roulette strip and any clipped label, as a second
+ * copy beside the live amount. That duplicate only existed on the first highlight.
+ */
+.pnl-celeb-backdrop.is-first .pnl-celeb-pnl.is-landed.is-pos .pnl-celeb-pnl-sign,
+.pnl-celeb-backdrop.is-first .pnl-celeb-pnl.is-landed.is-pos .pnl-celeb-pnl-char--usd {
+  background-image: var(--betski-sunset);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.pnl-celeb-backdrop.is-first
+  .pnl-celeb-stage.is-color-revealed:not(.is-lock-hit)
+  .pnl-celeb-pnl.is-landed.is-pos
+  .pnl-celeb-pnl-row--usd {
+  /* filter removed — see comment above */
+  filter: none;
+}
+
+.pnl-celeb-backdrop.is-first .pnl-celeb-pnl.is-landed.is-pos .pnl-celeb-pnl-char--pct,
+.pnl-celeb-backdrop.is-first .pnl-celeb-pnl.is-landed.is-pos .pnl-celeb-pnl-sign--pct {
+  background-image: linear-gradient(105deg, #ff3d7f 0%, #ff7c2e 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.pnl-celeb-stage.is-color-revealed:not(.is-lock-hit) .pnl-celeb-pnl.is-landed.is-neg .pnl-celeb-pnl-row--usd {
+  /* filter removed — same filter+background-clip:text mobile bug */
+  filter: none;
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.pnl-celeb-meta {
+  flex: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(52px, auto) minmax(0, 1fr) minmax(56px, auto);
+  grid-template-areas:
+    'hold-l exit-l xp-l'
+    'hold-v exit-s xp-v'
+    '.      exit-n .';
+  column-gap: 12px;
+  row-gap: 2px;
+  align-items: end;
+  width: 100%;
+  /* Pre-composited so it isn't caught in the roulette scale-spring GPU flash */
+  transform: translateZ(0);
+  margin: 0 0 18px;
+}
+
+.pnl-celeb-meta-hold-label {
+  grid-area: hold-l;
+  align-self: end;
+}
+
+.pnl-celeb-meta-exit-label {
+  grid-area: exit-l;
+  justify-self: center;
+  text-align: center;
+  align-self: end;
+}
+
+.pnl-celeb-meta-xp-label {
+  grid-area: xp-l;
+  justify-self: end;
+  text-align: right;
+  align-self: end;
+}
+
+.pnl-celeb-meta-hold-value {
+  grid-area: hold-v;
+  align-self: end;
+  line-height: 1;
+}
+
+/* % + bar in one cell so Held/XP can share the row without stretching the gap */
+.pnl-celeb-exit-stack {
+  grid-area: exit-s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 2px;
+  width: 100%;
+  min-width: 0;
+}
+
+.pnl-celeb-meta-exit-pct {
+  line-height: 1;
+  text-align: center;
+}
+
+.pnl-celeb-exit-track {
+  position: relative;
+  width: 100%;
+  height: 3px;
+  flex: 0 0 auto;
+  border-radius: 999px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.12);
+  box-shadow: none;
+}
+
+.pnl-celeb-xp-value {
+  grid-area: xp-v;
+  justify-self: end;
+  text-align: right;
+  align-self: end;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+}
+
+.pnl-celeb-xp-value.is-pos {
+  background-image: none;
+  color: #fff;
+  -webkit-text-fill-color: #fff;
+  transition:
+    color 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.06s,
+    -webkit-text-fill-color 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.06s,
+    text-shadow 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.06s;
+}
+
+.pnl-celeb-stage.is-color-revealed .pnl-celeb-xp-value.is-pos {
+  color: var(--betski-amber-bright, #ff8f32);
+  -webkit-text-fill-color: var(--betski-amber-bright, #ff8f32);
+  text-shadow:
+    0 1px 8px rgba(255, 143, 50, 0.5),
+    0 0 14px rgba(255, 143, 50, 0.28);
+}
+
+.pnl-celeb-exit-gauge-note {
+  grid-area: exit-n;
+  justify-self: center;
+  text-align: center;
+  width: 100%;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 9px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.48);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.pnl-celeb-meta-label {
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  line-height: 1.2;
+  color: rgba(255, 255, 255, 0.48);
+}
+
+.pnl-celeb-meta-value {
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 13px;
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.94);
+  line-height: 1.15;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+
+.pnl-celeb-meta-value.pnl-celeb-meta-exit-pct {
+  line-height: 1;
+}
+
+.pnl-celeb-exit-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: none;
+  transition: background 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.04s;
+}
+
+.pnl-celeb-exit-fill.is-hot {
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: none;
+}
+
+.pnl-celeb-stage.is-color-revealed .pnl-celeb-exit-fill.is-hot {
+  background: linear-gradient(90deg, rgba(255, 82, 140, 0.6) 0%, rgba(255, 143, 50, 0.9) 100%);
+  box-shadow:
+    0 0 10px rgba(255, 143, 50, 0.45),
+    0 0 18px rgba(255, 61, 127, 0.22);
+}
+
+.pnl-celeb-backdrop.is-loss .pnl-celeb-exit-fill {
+  background: rgba(255, 255, 255, 0.55);
+  box-shadow: none;
+}
+
+.pnl-celeb-backdrop.is-loss .pnl-celeb-stage.is-color-revealed .pnl-celeb-exit-fill {
+  background: rgba(255, 107, 107, 0.65);
+}
+
+.pnl-celeb-prices {
+  position: relative;
+  flex: 0 0 auto;
+  /* Match chart full-bleed so pin % maps 1:1 */
+  width: calc(100% + 32px);
+  margin-left: -16px;
+  transform: translateZ(0);
+  margin-right: -16px;
+  margin-bottom: 2px;
+  min-height: 52px;
+  padding: 0;
+  box-sizing: border-box;
+  z-index: 2;
+}
+
+.pnl-celeb-price-col {
+  position: absolute;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  width: max-content;
+  max-width: 46%;
+  text-align: center;
+  pointer-events: none;
+}
+
+.pnl-celeb-price-col--exit {
+  align-items: center;
+  text-align: center;
+}
+
+.pnl-celeb-price-label {
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.48);
+}
+
+.pnl-celeb-price-value {
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: clamp(14px, 2.1vh, 17px);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.96);
+  line-height: 1.1;
+  text-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+
+.pnl-celeb-price-size {
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+/* Full-bleed to front-card sides + bottom edge */
+.pnl-celeb-chart {
+  position: relative;
+  flex: 0 0 auto;
+  width: calc(100% + 32px);
+  margin-left: -16px;
+  margin-right: -16px;
+  margin-bottom: 0;
+  height: clamp(120px, 22vh, 168px);
+  line-height: 0;
+}
+
+.pnl-celeb-chart-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+  overflow: visible;
+  vertical-align: bottom;
+}
+
+/* Soft in/out pins — origin = chart point; FM animates inner only */
+.pnl-celeb-pin {
+  position: absolute;
+  z-index: 3;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  color: #ffffff;
+  transition: color 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+}
+
+.pnl-celeb-stage.is-color-revealed .pnl-celeb-pin {
+  color: var(--betski-amber-bright, #ff8f32);
+}
+
+.pnl-celeb-backdrop.is-loss .pnl-celeb-pin {
+  color: #ffffff;
+}
+
+.pnl-celeb-backdrop.is-loss .pnl-celeb-stage.is-color-revealed .pnl-celeb-pin {
+  color: var(--chart-loss, #ff4d4d);
+}
+
+.pnl-celeb-pin-inner {
+  position: relative;
+  width: 0;
+  height: 0;
+  filter: drop-shadow(0 1px 3px rgba(0, 0, 0, 0.5));
+  transition: filter 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+}
+
+.pnl-celeb-stage.is-color-revealed .pnl-celeb-pin-inner {
+  filter:
+    drop-shadow(0 0 6px rgba(255, 143, 50, 0.55))
+    drop-shadow(0 1px 3px rgba(0, 0, 0, 0.45));
+}
+
+.pnl-celeb-pin-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 8px;
+  height: 8px;
+  margin: -4px 0 0 -4px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1.75px solid currentColor;
+  box-shadow: 0 0 0 3px color-mix(in srgb, currentColor 22%, transparent);
+  transition: box-shadow 0.65s cubic-bezier(0.22, 1, 0.36, 1) 0.08s;
+}
+
+.pnl-celeb-stage.is-color-revealed .pnl-celeb-pin-dot {
+  box-shadow:
+    0 0 0 3px color-mix(in srgb, currentColor 28%, transparent),
+    0 0 10px color-mix(in srgb, currentColor 55%, transparent);
+}
+
+.pnl-celeb-pin-stack {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  transform: translate(-50%, -5px);
+}
+
+.pnl-celeb-pin-chevron {
+  width: 13px;
+  height: 9px;
+  display: block;
+  flex-shrink: 0;
+  opacity: 0.95;
+}
+
+.pnl-celeb-pin-stem {
+  width: 1.5px;
+  height: 10px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.5);
+  flex-shrink: 0;
+}
+
+/*
+ * Resolution always reserves claim-button space so the stack can glide via
+ * transform (not a layout/padding snap) when claim settles in.
+ */
+.pnl-celeb-backdrop.is-resolution {
+  padding-bottom: 92px;
+}
+
+/*
+ * PEEK STATE — no backdrop-filter.
+ * backdrop-filter on a position:fixed inset:0 element blurs the ENTIRE app behind it,
+ * creating a hard-edged gray/purple rectangle that looks completely unnatural.
+ * We use a solid near-black background instead — the text glow is the only light source,
+ * which is far more cinematic and controlled.
+ */
+.pnl-celeb-backdrop.is-resolution.is-peek {
+  background: rgb(5, 5, 9);
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
+}
+
+/* ---- Card-border pulse on PnL land — replaces the full-screen flash ---- */
+/*
+ * A clean ring that expands from the card's own border once on land.
+ * Far more professional than a full-viewport color burst.
+ */
+.pnl-celeb-screen-flash {
+  position: absolute;
+  inset: -3px;
+  z-index: 48;
+  pointer-events: none;
+  border-radius: 24px;   /* match card border-radius */
+  border: 2px solid transparent;
+  background: transparent;
+  box-shadow: none;
+  animation: card-land-pulse 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pnl-celeb-backdrop.is-win .pnl-celeb-screen-flash {
+  animation: card-land-pulse-win 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pnl-celeb-backdrop.is-first .pnl-celeb-screen-flash {
+  animation: card-land-pulse-first 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.pnl-celeb-backdrop.is-loss .pnl-celeb-screen-flash {
+  animation: card-land-pulse-loss 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Neutral — subtle white rim */
+@keyframes card-land-pulse {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 255, 255, 0.30), inset 0 0 0 0 rgba(255,255,255,0.10); border-color: rgba(255,255,255,0.18); }
+  40%  { box-shadow: 0 0 0 16px rgba(255, 255, 255, 0.06), inset 0 0 0 0 rgba(255,255,255,0.05); border-color: rgba(255,255,255,0.06); }
+  100% { box-shadow: 0 0 0 32px rgba(255, 255, 255, 0), inset 0 0 0 0 rgba(255,255,255,0); border-color: transparent; }
+}
+
+/* Win — warm amber rim */
+@keyframes card-land-pulse-win {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 138, 61, 0.55), 0 0 28px rgba(255, 100, 30, 0.30); border-color: rgba(255, 138, 61, 0.40); }
+  40%  { box-shadow: 0 0 0 18px rgba(255, 138, 61, 0.12), 0 0 40px rgba(255, 100, 30, 0.14); border-color: rgba(255, 138, 61, 0.12); }
+  100% { box-shadow: 0 0 0 36px rgba(255, 138, 61, 0), 0 0 0 rgba(255, 100, 30, 0); border-color: transparent; }
+}
+
+/* First win — pink + gold rim */
+@keyframes card-land-pulse-first {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 77, 138, 0.60), 0 0 32px rgba(255, 180, 70, 0.28); border-color: rgba(255, 100, 160, 0.45); }
+  40%  { box-shadow: 0 0 0 20px rgba(255, 77, 138, 0.14), 0 0 44px rgba(255, 180, 70, 0.12); border-color: rgba(255, 100, 160, 0.14); }
+  100% { box-shadow: 0 0 0 40px rgba(255, 77, 138, 0), 0 0 0 rgba(255, 180, 70, 0); border-color: transparent; }
+}
+
+/* Loss — red rim */
+@keyframes card-land-pulse-loss {
+  0%   { box-shadow: 0 0 0 0 rgba(255, 77, 77, 0.40), 0 0 20px rgba(255, 60, 60, 0.22); border-color: rgba(255, 77, 77, 0.28); }
+  40%  { box-shadow: 0 0 0 14px rgba(255, 77, 77, 0.08), 0 0 28px rgba(255, 60, 60, 0.08); border-color: rgba(255, 77, 77, 0.08); }
+  100% { box-shadow: 0 0 0 28px rgba(255, 77, 77, 0), 0 0 0 rgba(255, 60, 60, 0); border-color: transparent; }
+}
+
+@keyframes screen-flash {
+  0%   { opacity: 0; }
+  14%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+
+
+.pnl-celeb-claim-wrap {
+  position: absolute;
+  left: 16px;
+  right: 16px;
+  bottom: max(18px, env(safe-area-inset-bottom));
+  z-index: 42;
+  display: flex;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.pnl-celeb-claim {
+  pointer-events: auto;
+  appearance: none;
+  border: none;
+  cursor: pointer;
+  width: min(100%, 360px);
+  padding: 14px 18px;
+  border-radius: 14px;
+  font-family: var(--font-ui);
+  font-size: var(--type-card-header);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #0b0b0c;
+  background: var(--gradient-card-header);
+  box-shadow: 0 8px 22px rgba(255, 94, 98, 0.2);
+}
+
+.pnl-celeb-claim:hover {
+  filter: brightness(1.06);
+}
+
+.pnl-celeb-footer {
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  bottom: 0;
+  z-index: 6;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  pointer-events: none;
+}
+
+.pnl-celeb-footer > * {
+  pointer-events: auto;
+}
+
+.pnl-celeb-trader {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 4px;
+  min-width: 0;
+  max-width: calc(100% - 72px);
+}
+
+.pnl-celeb-trader-avatar {
+  /*
+   * Visual audit (content bounds + side-by-side render):
+   * Mark ink fills ~62% of its box as solid white; PFP character fills ~86%
+   * as mid-gray. Equal 56px CSS sizes make the PFP read smaller.
+   * 64px PFP optically matches a 56px mark.
+   */
+  width: 64px;
+  height: 64px;
+  border-radius: 0;
+  overflow: hidden;
+  border: none;
+  outline: none;
+  flex-shrink: 0;
+  background: transparent;
+  box-shadow: none;
+  line-height: 0;
+}
+
+.pnl-celeb-trader-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  display: block;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.pnl-celeb-trader-name {
+  min-width: 0;
+  margin: 0 0 16px -2px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  line-height: 1.2;
+  color: #ffffff;
+  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+}
+
+.pnl-celeb-brand {
+  display: inline-flex;
+  align-items: flex-end;
+  justify-content: center;
+  flex-shrink: 0;
+  margin: 0 6px 5px 0;
+  opacity: 0.35;
+  filter: drop-shadow(0 2px 10px rgba(0, 0, 0, 0.7));
+}
+
+.pnl-celeb-brand-mark {
+  display: block;
+  width: 56px;
+  height: 56px;
+  background: #fff;
+  -webkit-mask-image: url('/Stems/betski-mark.png');
+  -webkit-mask-size: contain;
+  -webkit-mask-repeat: no-repeat;
+  -webkit-mask-position: center;
+  mask-image: url('/Stems/betski-mark.png');
+  mask-size: contain;
+  mask-repeat: no-repeat;
+  mask-position: center;
+  /* Luminance: white B shows, black plate is cut out */
+  -webkit-mask-mode: luminance;
+  mask-mode: luminance;
+}
+
+@media (max-width: 420px) {
+  .pnl-celeb-stage {
+    width: min(100%, 340px);
+  }
+
+  .pnl-celeb-face {
+    padding: 18px 14px 0;
+  }
+
+  .pnl-celeb-prices,
+  .pnl-celeb-chart {
+    width: calc(100% + 28px);
+    margin-left: -14px;
+    margin-right: -14px;
+  }
+
+  .pnl-celeb-back {
+    top: max(10px, env(safe-area-inset-top));
+    left: max(10px, env(safe-area-inset-left));
+  }
+
+  .pnl-celeb-share {
+    top: max(10px, env(safe-area-inset-top));
+    right: max(10px, env(safe-area-inset-right));
+  }
+
+  .pnl-celeb-nav {
+    bottom: max(12px, env(safe-area-inset-bottom));
+    gap: 22px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pnl-celeb-backdrop,
+  .pnl-celeb-stage,
+  .pnl-celeb-stage-punch,
+  .pnl-celeb-deck-card,
+  .pnl-celeb-deck-rim,
+  .pnl-celeb-head,
+  .pnl-celeb-pnl,
+  .pnl-celeb-price-col,
+  .pnl-celeb-footer,
+  .pnl-celeb-lock-wash,
+  .pnl-celeb-pnl.is-pos::before,
+  .pnl-celeb-pnl.is-neg::after {
+    animation: none !important;
+    transition: none !important;
+  }
+
+  .pnl-celeb-stage.is-lock-hit.is-color-revealed .pnl-celeb-pnl.is-pos::before,
+  .pnl-celeb-stage.is-lock-hit.is-color-revealed .pnl-celeb-pnl.is-neg::after {
+    animation: none !important;
+  }
+}

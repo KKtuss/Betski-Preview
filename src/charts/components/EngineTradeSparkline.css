@@ -1,0 +1,63 @@
+.engine-trade-sparkline {
+  position: relative;
+  width: 100%;
+  line-height: 0;
+}
+
+.engine-trade-sparkline > svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+/* Anchor = chart point. Dot centered on it; chevron/stem grow upward. */
+.engine-trade-pin {
+  position: absolute;
+  z-index: 2;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  color: var(--pin-accent, var(--betski-amber-bright, #ff8f32));
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.55));
+}
+
+.engine-trade-pin-dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 6px;
+  height: 6px;
+  margin: -3px 0 0 -3px;
+  border-radius: 50%;
+  background: #fff;
+  border: 1.5px solid var(--pin-accent, var(--betski-amber-bright, #ff8f32));
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--pin-accent, var(--betski-amber-bright, #ff8f32)) 28%, transparent);
+}
+
+.engine-trade-pin-stack {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  transform: translate(-50%, -4px);
+}
+
+.engine-trade-pin-chevron {
+  width: 11px;
+  height: 7px;
+  display: block;
+  flex-shrink: 0;
+  opacity: 0.95;
+}
+
+.engine-trade-pin-stem {
+  width: 1px;
+  height: 5px;
+  border-radius: 1px;
+  background: rgba(255, 255, 255, 0.55);
+  flex-shrink: 0;
+}

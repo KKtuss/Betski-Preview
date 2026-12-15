@@ -1,0 +1,471 @@
+.roulette-stat {
+  display: inline-grid;
+  position: relative;
+  vertical-align: baseline;
+  isolation: isolate;
+  max-width: 100%;
+  overflow: visible;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  /* Neighbor glyphs show in this pad, then the mask fades them out. */
+  --roulette-digit-bleed: calc(var(--roulette-item-h, 1em) * 0.48);
+  /* Drop to transparent quickly once a glyph leaves the center, so the
+     pushed-out number fades instead of sitting solid until unmount. */
+  --roulette-fade-mask: linear-gradient(
+    to bottom,
+    transparent 0,
+    rgb(0 0 0 / 0.2) calc(var(--roulette-digit-bleed) * 0.55),
+    #000 var(--roulette-digit-bleed),
+    #000 calc(100% - var(--roulette-digit-bleed)),
+    rgb(0 0 0 / 0.2) calc(100% - var(--roulette-digit-bleed) * 0.55),
+    transparent 100%
+  );
+}
+
+.roulette-stat-sizer {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+  line-height: inherit;
+}
+
+.roulette-stat-window {
+  grid-area: 1 / 1;
+  position: relative;
+  overflow: hidden;
+  display: block;
+  min-width: 0;
+  width: 100%;
+  max-width: 100%;
+  height: var(--roulette-item-h, 1em);
+  z-index: 1;
+}
+
+.roulette-stat-live {
+  display: block;
+  width: 100%;
+  height: var(--roulette-item-h, 1em);
+  line-height: var(--roulette-item-h, 1em);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  max-width: 100%;
+  text-align: inherit;
+}
+
+.roulette-stat-strip {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  width: 100%;
+  will-change: transform;
+  transform: translate3d(0, var(--from-y, 0px), 0);
+}
+
+.roulette-stat-reel {
+  display: block;
+  position: relative;
+  width: 100%;
+}
+
+.roulette-stat-strip.is-rolling {
+  animation: roulette-strip-roll var(--spin-ms, 820ms) var(--delay-ms, 0ms)
+    cubic-bezier(0.22, 0.68, 0.28, 1) forwards;
+}
+
+@keyframes roulette-strip-roll {
+  from {
+    transform: translate3d(0, var(--from-y, 0px), 0);
+  }
+  to {
+    transform: translate3d(0, var(--to-y, 0px), 0);
+  }
+}
+
+.roulette-stat-fx {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.roulette-stat-strip--smear .roulette-stat-item {
+  text-shadow:
+    0 -1px 0 color-mix(in srgb, currentColor 22%, transparent),
+    0 -3px 1px color-mix(in srgb, currentColor 10%, transparent),
+    0 1px 0 color-mix(in srgb, currentColor 22%, transparent),
+    0 3px 1px color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.roulette-stat.is-spinning {
+  z-index: 2;
+}
+
+/*
+  Full-label strip: taller clip + fade. Layout width/height stay on the sizer
+  so neighbors (change chip, timeframe) don't shift.
+*/
+.roulette-stat.is-spinning .roulette-stat-window {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: calc(var(--roulette-item-h, 1em) + 2 * var(--roulette-digit-bleed));
+  transform: translateY(-50%);
+  overflow: hidden;
+  -webkit-mask-image: var(--roulette-fade-mask);
+  mask-image: var(--roulette-fade-mask);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.roulette-stat-item {
+  display: block;
+  box-sizing: border-box;
+  width: 100%;
+  height: var(--roulette-item-h, 1em);
+  flex: 0 0 var(--roulette-item-h, 1em);
+  line-height: var(--roulette-item-h, 1em);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: clip;
+  text-align: inherit;
+}
+
+.roulette-stat.is-fading {
+  overflow: hidden;
+}
+
+.roulette-stat.is-ticking,
+.roulette-stat.is-hopping {
+  overflow: visible;
+}
+
+/* Keep layout width on the destination sizer. The reel must not push
+   neighbors (change chip, timeframe) while a wider previous label rolls. */
+.roulette-stat.is-fading .roulette-stat-window {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: var(--roulette-item-h, 1em);
+  transform: translateY(-50%);
+}
+
+.roulette-stat.is-ticking .roulette-stat-window,
+.roulette-stat.is-hopping .roulette-stat-window {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: visible;
+}
+
+.roulette-stat.is-ticking .roulette-digits,
+.roulette-stat.is-hopping .roulette-digits {
+  overflow: visible;
+}
+
+.roulette-stat.is-ticking .roulette-digit.is-spinning,
+.roulette-stat.is-hopping .roulette-digit.is-spinning {
+  overflow: hidden;
+  clip-path: inset(0);
+  height: calc(var(--roulette-item-h, 1em) + 2 * var(--roulette-digit-bleed));
+  margin-block: calc(-1 * var(--roulette-digit-bleed));
+  -webkit-mask-image: var(--roulette-fade-mask);
+  mask-image: var(--roulette-fade-mask);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.roulette-stat.is-ticking .roulette-digit-reel,
+.roulette-stat.is-hopping .roulette-digit-reel {
+  margin-top: var(--roulette-digit-bleed);
+}
+
+.roulette-digits {
+  display: flex;
+  width: 100%;
+  height: var(--roulette-item-h, 1em);
+  line-height: var(--roulette-item-h, 1em);
+  justify-content: center;
+  overflow: hidden;
+}
+
+.chart-main-value .roulette-digits,
+.chart-change-chip .roulette-digits,
+.wager-heatmap-bond-need .roulette-digits {
+  width: auto;
+  justify-content: flex-start;
+}
+
+.rule-value .roulette-digits,
+.rule-value .roulette-stat-fade {
+  width: auto;
+  margin-left: auto;
+}
+
+.rule-value .roulette-digits {
+  justify-content: flex-end;
+}
+
+.roulette-stat.is-fading .roulette-stat-window {
+  overflow: hidden;
+}
+
+.roulette-stat-fade {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: var(--roulette-item-h, 1em);
+  line-height: var(--roulette-item-h, 1em);
+}
+
+.roulette-stat-fade-from,
+.roulette-stat-fade-to {
+  display: block;
+  white-space: nowrap;
+  animation-duration: 380ms;
+  animation-delay: var(--delay-ms, 0ms);
+  animation-fill-mode: forwards;
+  animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.roulette-stat-fade-from {
+  position: absolute;
+  inset: 0;
+}
+
+.roulette-stat-fade.is-next .roulette-stat-fade-from {
+  animation-name: roulette-hop-out-up;
+}
+
+.roulette-stat-fade.is-prev .roulette-stat-fade-from {
+  animation-name: roulette-hop-out-down;
+}
+
+.roulette-stat-fade.is-next .roulette-stat-fade-to {
+  animation-name: roulette-hop-in-up;
+}
+
+.roulette-stat-fade.is-prev .roulette-stat-fade-to {
+  animation-name: roulette-hop-in-down;
+}
+
+@keyframes roulette-hop-out-up {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  55% {
+    opacity: 0.25;
+    transform: translate3d(0, -8px, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, -14px, 0);
+  }
+}
+
+@keyframes roulette-hop-out-down {
+  0% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+  55% {
+    opacity: 0.25;
+    transform: translate3d(0, 8px, 0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(0, 14px, 0);
+  }
+}
+
+@keyframes roulette-hop-in-up {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes roulette-hop-in-down {
+  from {
+    opacity: 0;
+    transform: translate3d(0, -10px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.roulette-digit {
+  display: inline-block;
+  height: var(--roulette-item-h, 1em);
+  overflow: hidden;
+  flex: 0 0 auto;
+}
+
+.roulette-digit.is-num,
+.roulette-digit.is-spinning {
+  width: 1ch;
+  flex: 0 0 1ch;
+  text-align: center;
+}
+
+.roulette-digit.is-static {
+  line-height: var(--roulette-item-h, 1em);
+}
+
+.roulette-digit-reel {
+  display: block;
+  position: relative;
+  height: 100%;
+}
+
+.roulette-digit-strip {
+  display: flex;
+  flex-direction: column;
+  animation: roulette-digit-roll var(--digit-ms, 220ms) var(--digit-delay, 0ms)
+    cubic-bezier(0.22, 0.68, 0.28, 1) forwards;
+}
+
+.roulette-digit-item {
+  display: block;
+  height: var(--roulette-item-h, 1em);
+  flex: 0 0 var(--roulette-item-h, 1em);
+  line-height: var(--roulette-item-h, 1em);
+}
+
+.roulette-digit-strip--smear .roulette-digit-item {
+  text-shadow:
+    0 -1px 0 color-mix(in srgb, currentColor 22%, transparent),
+    0 -3px 1px color-mix(in srgb, currentColor 10%, transparent),
+    0 1px 0 color-mix(in srgb, currentColor 22%, transparent),
+    0 3px 1px color-mix(in srgb, currentColor 10%, transparent);
+}
+
+.roulette-stat-strip--smear,
+.roulette-digit-strip--smear {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  filter: url(#betski-roulette-blur);
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+  pointer-events: none;
+}
+
+.roulette-stat-reel.is-streaking .roulette-stat-strip--smear,
+.roulette-digit-reel.is-streaking .roulette-digit-strip--smear {
+  opacity: 1;
+}
+
+.roulette-stat-strip:not(.roulette-stat-strip--smear),
+.roulette-digit-strip:not(.roulette-digit-strip--smear) {
+  transition: opacity 220ms ease-out;
+}
+
+.roulette-stat-reel.is-streaking .roulette-stat-strip:not(.roulette-stat-strip--smear),
+.roulette-digit-reel.is-streaking .roulette-digit-strip:not(.roulette-digit-strip--smear) {
+  opacity: 0;
+}
+
+@keyframes roulette-digit-roll {
+  from {
+    transform: translate3d(0, 0, 0);
+  }
+  to {
+    transform: translate3d(0, var(--digit-to, 0px), 0);
+  }
+}
+
+/* Hop + live tick: dest sits at the top of a reversed strip. Animate from the
+   end offset back to 0 so the new glyph drops in from above (top→bottom). */
+.roulette-digit-strip.is-from-bottom {
+  animation-name: roulette-digit-roll-from-bottom;
+}
+
+/* After the dest lands, leftover glyphs (the number that got pushed out)
+   fade instead of sitting opaque until the reel unmounts. */
+.roulette-digit-strip.is-from-bottom .roulette-digit-item:not(:first-child),
+.roulette-digit-strip:not(.is-from-bottom) .roulette-digit-item:not(:last-child) {
+  animation: roulette-outgoing-fade calc(var(--digit-ms, 220ms) * 0.38)
+    calc(var(--digit-delay, 0ms) + var(--digit-ms, 220ms) * 0.62)
+    ease-out forwards;
+}
+
+.roulette-stat-strip.is-rolling .roulette-stat-item:not(:last-child) {
+  animation: roulette-outgoing-fade calc(var(--spin-ms, 820ms) * 0.38)
+    calc(var(--delay-ms, 0ms) + var(--spin-ms, 820ms) * 0.62)
+    ease-out forwards;
+}
+
+@keyframes roulette-outgoing-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes roulette-digit-roll-from-bottom {
+  from {
+    transform: translate3d(0, var(--digit-to, 0px), 0);
+  }
+  to {
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+.market-description--meta .roulette-stat {
+  vertical-align: baseline;
+}
+
+.market-action-odds .roulette-stat {
+  display: inline-grid;
+}
+
+.market-action-odds .roulette-digits,
+.position-amount .roulette-digits,
+.position-pnl .roulette-digits {
+  width: auto;
+  justify-content: center;
+}
+
+.wager-heatmap-bond-pct .roulette-stat-live,
+.wager-heatmap-bond-pct .roulette-stat-item,
+.wager-heatmap-bond-pct .roulette-digit-item,
+.wager-heatmap-bond-pct .roulette-digit.is-static {
+  background: var(--gradient-card-header);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.chart-stat-value .roulette-stat,
+.rule-value .roulette-stat,
+.market-action-odds .roulette-stat,
+.wager-heatmap-bond-pct .roulette-stat {
+  width: 100%;
+}
+
+.chart-main-value .roulette-stat,
+.chart-change-chip .roulette-stat,
+.wager-heatmap-bond-need .roulette-stat {
+  display: inline-grid;
+  max-width: 100%;
+}

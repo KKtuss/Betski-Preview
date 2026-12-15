@@ -1,0 +1,306 @@
+.discovery-friends-row-name--link {
+  background: none;
+  border: none;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.discovery-friends-row-name--link:hover {
+  color: var(--betski-orange);
+}
+
+/* ----- Friends bought indicator -------------------------------------------- */
+
+.discovery-friends {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  gap: var(--space-xs);
+  margin-top: var(--space-2xs);
+  padding: 1px 7px 1px 1px;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease;
+  outline: none;
+  width: max-content;
+  max-width: 100%;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+}
+
+.discovery-friends:hover,
+.discovery-friends:focus-visible,
+.discovery-friends.is-open {
+  background: rgba(255, 255, 255, 0.07);
+  border-color: rgba(255, 255, 255, 0.16);
+}
+
+/* Empty state — kept in the layout so every row is the same height, but
+   visually de-emphasised and inert (no hover/popover). */
+.discovery-friends--empty {
+  cursor: default;
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.discovery-friends--empty:hover,
+.discovery-friends--empty:focus-visible {
+  background: rgba(255, 255, 255, 0.04);
+  border-color: rgba(255, 255, 255, 0.08);
+}
+
+.discovery-friends-avatar--empty {
+  border-style: dashed;
+  border-color: rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.05);
+  box-shadow: none;
+}
+
+.discovery-friends-stack {
+  display: inline-flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+.discovery-friends-avatar {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #0b0b0c;
+  background: #1a1a1a;
+  margin-left: -7px;
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.04);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.discovery-friends-avatar:first-child {
+  margin-left: 0;
+}
+
+.discovery-friends-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Tiny coloured ring hints at the side (YES/NO) the friend took */
+.discovery-friends-avatar--yes {
+  box-shadow: 0 0 0 1px rgba(45, 213, 110, 0.7);
+}
+
+.discovery-friends-avatar--no {
+  box-shadow: 0 0 0 1px rgba(255, 77, 77, 0.7);
+}
+
+.discovery-friends-extra {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid #0b0b0c;
+  background: rgba(12, 13, 14, 0.96);
+  margin-left: -7px;
+  color: #fff;
+  font-size: var(--type-meta);
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.discovery-friends-label {
+  font-size: var(--type-meta);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.78);
+  letter-spacing: 0.15px;
+  white-space: nowrap;
+}
+
+/* Popover is portaled to <body> so it isn't clipped by the row's overflow.
+   Positioning is provided inline via `top`/`left` (style) from React. */
+.discovery-friends-popover--portal {
+  position: fixed;
+  /* Above article reader modal (7200) and other overlays */
+  z-index: 8000;
+  width: max-content;
+  min-width: var(--size-220);
+  max-width: 320px;
+  padding: var(--space-sm) var(--space-sm);
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.13);
+  background: rgba(9, 10, 11, 0.98);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.64), inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  animation: discovery-friends-pop 0.16s ease-out both;
+}
+
+.discovery-friends-popover--above {
+  transform: translateY(-100%);
+  animation-name: discovery-friends-pop-above;
+}
+
+@keyframes discovery-friends-pop {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes discovery-friends-pop-above {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-100% + 4px));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-100%);
+  }
+}
+
+.discovery-friends-popover-head {
+  font-size: var(--type-meta);
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.55);
+  margin-bottom: var(--space-xs);
+}
+
+.discovery-friends-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+}
+
+.discovery-friends-row {
+  display: grid;
+  grid-template-columns: 22px 1fr auto auto auto;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.discovery-friends-row-avatar {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #1a1a1a;
+}
+
+.discovery-friends-row-meta {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.discovery-friends-row-name {
+  font-size: var(--type-card-header);
+  font-weight: 700;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.discovery-friends-row-time {
+  font-size: var(--type-meta);
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.discovery-friends-row-side {
+  font-size: var(--type-meta);
+  font-weight: var(--weight-bold);
+  padding: 2px 6px;
+  border-radius: var(--radius-pill);
+  letter-spacing: 0.06em;
+}
+
+.discovery-friends-row-side--yes {
+  color: var(--color-green);
+  background: rgba(45, 213, 110, 0.14);
+  border: none;
+}
+
+.discovery-friends-row-side--no {
+  color: var(--color-red);
+  background: rgba(255, 77, 77, 0.14);
+  border: none;
+}
+
+.discovery-friends-row-odds {
+  font-size: var(--type-meta);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.62);
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+}
+
+.discovery-friends-row-amount {
+  font-size: var(--type-card-header);
+  font-weight: 700;
+  color: rgba(255, 255, 255, 0.88);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Phone: compact chip so it doesn't dominate the denser rows. */
+@media (max-width: 900px) {
+  .discovery-friends {
+    gap: 3px;
+    margin-top: 1px;
+    padding: 0 4px 0 0;
+    border-radius: 999px;
+  }
+
+  .discovery-friends-avatar,
+  .discovery-friends-extra {
+    width: 13px;
+    height: 13px;
+    margin-left: -4px;
+    border-width: 1px;
+  }
+
+  .discovery-friends-avatar:first-child {
+    margin-left: 0;
+  }
+
+  .discovery-friends-label {
+    font-size: var(--type-label);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
+
+  .discovery-friends-popover--portal {
+    min-width: min(260px, calc(100vw - 24px));
+    max-width: min(300px, calc(100vw - 24px));
+    padding: 8px;
+    border-radius: 10px;
+  }
+
+  .discovery-friends-row {
+    grid-template-columns: 18px 1fr auto auto auto;
+    gap: 6px;
+  }
+
+  .discovery-friends-row-avatar {
+    width: 18px;
+    height: 18px;
+  }
+}

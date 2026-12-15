@@ -1,0 +1,49 @@
+.desktop-only-gate {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 24px 28px 40px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.desktop-only-gate-icon {
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 16px;
+  color: #ff9966;
+  background: rgba(255, 106, 0, 0.1);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.desktop-only-gate-tab {
+  margin: 6px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #888;
+}
+
+.desktop-only-gate-copy {
+  margin: 0;
+  max-width: 260px;
+  font-size: 16px;
+  line-height: 1.4;
+  font-weight: 500;
+  color: #fff;
+}
+
+.home-notif-popover .desktop-only-gate {
+  min-height: 160px;
+  padding: 20px 16px;
+}

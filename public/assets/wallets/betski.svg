@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="Betski wallet">
+  <rect width="64" height="64" rx="14" fill="#0b0b0c"/>
+  <path d="M19 18h18.5c6.2 0 10.5 3.5 10.5 8.7 0 3.4-1.8 5.9-4.9 7.2 3.9 1.1 6.2 4.1 6.2 8.2 0 5.9-4.8 9.9-12.1 9.9H19V18Zm17.1 13.4c3 0 4.8-1.4 4.8-3.8s-1.8-3.7-4.8-3.7h-9.5v7.5h9.5Zm.9 14.7c3.5 0 5.4-1.6 5.4-4.4s-2-4.4-5.5-4.4H26.6v8.8H37Z" fill="url(#betski-wallet-sunset)"/>
+  <defs>
+    <linearGradient id="betski-wallet-sunset" x1="19" y1="18" x2="50" y2="46" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#ff3d7f"/>
+      <stop offset="1" stop-color="#ff7c2e"/>
+    </linearGradient>
+  </defs>
+</svg>

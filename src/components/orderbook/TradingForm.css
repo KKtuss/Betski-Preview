@@ -1,0 +1,1533 @@
+.trading-form {
+  --tf-accent: var(--color-green);
+  --tf-accent-soft: rgba(45, 213, 110, 0.12);
+  --tf-accent-border: rgba(45, 213, 110, 0.32);
+  --tf-accent-ink: #07110b;
+  --tf-surface: rgba(255, 255, 255, 0.028);
+  --tf-surface-2: rgba(0, 0, 0, 0.32);
+  --tf-border: rgba(255, 255, 255, 0.07);
+  --tf-brand: var(--betski-orange, #ff9966);
+  --tf-radius: 8px;
+  --tf-radius-sm: 6px;
+  --tf-amount-size: 18px;
+  /* Fixed slot. A small figure keeps the extra padding; a large one grows inside it. */
+  --tf-amount-row: 40px;
+  /* Two preset rows, each the left ticket's 30px chip row plus its divider. */
+  --tf-amount-slot: 62px;
+  --tf-footer-ctrl: 48px;
+  position: relative;
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 11px 12px 12px;
+  box-sizing: border-box;
+  overflow: hidden;
+  background: transparent;
+  border-radius: inherit;
+}
+
+.trading-form--long {
+  --tf-accent: var(--color-green);
+  --tf-accent-soft: rgba(45, 213, 110, 0.12);
+  --tf-accent-border: rgba(45, 213, 110, 0.32);
+  --tf-accent-ink: #07110b;
+}
+
+.trading-form--short {
+  --tf-accent: var(--color-red);
+  --tf-accent-soft: rgba(255, 77, 77, 0.12);
+  --tf-accent-border: rgba(255, 77, 77, 0.34);
+  --tf-accent-ink: #fff;
+}
+
+.trading-form__glow,
+.trading-form__head,
+.trading-form__scroll,
+.trading-form__footer {
+  position: relative;
+  z-index: 1;
+}
+
+.trading-form__head {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 4px;
+  flex-shrink: 0;
+  padding-bottom: 2px;
+}
+
+.trading-form__back {
+  appearance: none;
+  grid-column: 1;
+  grid-row: 1;
+  width: 26px;
+  height: 26px;
+  border-radius: 0;
+  border: none;
+  background: none;
+  color: var(--tf-brand);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+  padding: 0;
+}
+
+.trading-form__back:hover {
+  background: none;
+  color: #ffb080;
+}
+
+.trading-form__back:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.trading-form__title {
+  margin: 0;
+  grid-column: 2;
+  grid-row: 1;
+  width: fit-content;
+  font-size: var(--type-body);
+  font-weight: 750;
+  letter-spacing: 0.1em;
+  line-height: 1;
+  text-transform: uppercase;
+  background: var(--gradient-card-header);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.trading-form__wallet {
+  appearance: none;
+  grid-column: 3;
+  grid-row: 1;
+  display: inline-flex;
+  align-items: center;
+  height: 26px;
+  padding: 0;
+  border-radius: 0;
+  border: none;
+  background: none;
+  flex-shrink: 0;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+}
+
+.trading-form__wallet.is-guest {
+  color: #ff9966;
+}
+
+.trading-form__wallet-defs {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+}
+
+.trading-form__wallet-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background-image: linear-gradient(135deg, #ff528c 0%, #ff8f32 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}
+
+.trading-form__wallet-icon {
+  flex-shrink: 0;
+  /* Stroke uses the shared SVG sunset gradient (same stops as the chip). */
+  color: transparent;
+  -webkit-text-fill-color: initial;
+}
+
+.trading-form__wallet strong {
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.trading-form__wallet.is-guest .trading-form__wallet-chip {
+  background-image: none;
+  color: #ff9966;
+  -webkit-text-fill-color: #ff9966;
+}
+
+.trading-form__wallet.is-guest .trading-form__wallet-icon {
+  color: #ff9966;
+  stroke: currentColor;
+}
+
+.trading-form__market-name {
+  margin: 0;
+  grid-column: 1 / -1;
+  grid-row: 2;
+  font-size: var(--type-stat-lg);
+  font-weight: var(--weight-semibold);
+  line-height: 1.25;
+  color: rgba(255, 255, 255, 0.72);
+  text-align: center;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.trading-form__scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding-right: 1px;
+  scrollbar-width: none;
+}
+
+.trading-form__scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.trading-form__identity {
+  display: grid;
+  grid-template-columns: 48px minmax(0, 1fr);
+  gap: 6px;
+  align-items: stretch;
+}
+
+.trading-form__side-mark {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  border-radius: var(--tf-radius);
+  border: none;
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px) saturate(1.15);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  color: var(--tf-accent);
+}
+
+.trading-form__side-mark-arrow {
+  width: 22px;
+  height: 22px;
+  color: inherit;
+}
+
+.trading-form__side-mark-label {
+  font-family: var(--font-ui);
+  font-size: var(--type-card-header);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  color: inherit;
+  -webkit-text-fill-color: currentColor;
+}
+
+.trading-form__side-mark--toggle {
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.trading-form__side-mark--toggle:hover:not(:disabled) {
+  filter: brightness(1.12);
+}
+
+.trading-form__side-mark--toggle:disabled {
+  cursor: default;
+}
+
+.trading-form__price-block {
+  min-width: 0;
+  padding: 5px 8px;
+  border-radius: var(--tf-radius);
+  border: none;
+  background: rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(12px) saturate(1.15);
+  -webkit-backdrop-filter: blur(12px) saturate(1.15);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  column-gap: 10px;
+  row-gap: 1px;
+  align-items: center;
+}
+
+.trading-form__price-eyebrow {
+  grid-column: 1;
+  grid-row: 1;
+  font-size: 10px;
+  font-weight: 560;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.trading-form__price-row {
+  grid-column: 1;
+  grid-row: 2;
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+
+.trading-form__price-hero {
+  font-size: clamp(20px, 3.2vw, 26px);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+
+.trading-form__change-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 0;
+  border: none;
+  background: transparent;
+  border-radius: 0;
+  font-size: 11px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.trading-form__change-arrow {
+  width: 11px;
+  height: 11px;
+  flex-shrink: 0;
+  color: inherit;
+}
+
+.trading-form__change-chip.is-up {
+  color: var(--color-green);
+}
+
+.trading-form__change-chip.is-down {
+  color: var(--color-red);
+}
+
+.trading-form__price-meta {
+  grid-column: 2;
+  grid-row: 1 / -1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 2px;
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.45);
+  font-weight: 560;
+  text-align: right;
+  line-height: 1.15;
+}
+
+.trading-form__price-meta strong {
+  color: rgba(255, 255, 255, 0.78);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.trading-form__impact.is-warn strong {
+  color: #ffb020;
+}
+
+.trading-form__impact.is-hot strong {
+  color: var(--color-red);
+}
+
+.trading-form__price-dot {
+  display: none;
+}
+
+.trading-form__mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  min-width: 96px;
+  padding: 1px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.04);
+  flex-shrink: 0;
+}
+
+.trading-form__mode-btn {
+  appearance: none;
+  height: 16px;
+  border-radius: 999px;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.trading-form__mode-btn.is-active {
+  color: #0b0b0c;
+  background: var(--betski-coral-gradient);
+  box-shadow: none;
+}
+
+.trading-form__mode-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.trading-form__bottom-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 7px;
+}
+
+.trading-form__ticket {
+  min-width: 0;
+  padding: 8px 9px;
+  border-radius: var(--tf-radius);
+  border: 1px solid var(--tf-border);
+  background: var(--tf-surface);
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.trading-form__ticket--amount {
+  padding: 4px 0 0;
+  gap: 0;
+  overflow: visible;
+}
+
+.trading-form__ticket--amount .trading-form__ticket-head {
+  padding: 0 8px;
+}
+
+.trading-form__ticket--gain {
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 10px 0 14px;
+  min-height: 0;
+  height: auto;
+  width: 100%;
+  text-align: center;
+  /* Visible so the payout scale-bounce can leave the line box for a frame. */
+  overflow: visible;
+  border: none;
+  border-radius: 0;
+  background: none;
+  flex-shrink: 0;
+  container-type: inline-size;
+}
+
+.trading-form__ticket--gain .trading-form__ticket-label {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: rgba(255, 255, 255, 0.5);
+  line-height: 1.1;
+  position: relative;
+  z-index: 1;
+}
+
+.trading-form__ticket-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.trading-form__ticket-label {
+  font-size: 11px;
+  font-weight: 560;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.trading-form__ticket-shell {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1 1 auto;
+  border-radius: var(--tf-radius-sm);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: var(--tf-surface-2);
+  overflow: hidden;
+}
+
+.trading-form__ticket--amount .trading-form__ticket-shell {
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+}
+
+.trading-form__ticket-input {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 6px;
+  position: relative;
+  flex: 0 0 var(--tf-amount-row);
+  height: var(--tf-amount-row);
+  min-height: var(--tf-amount-row);
+  max-height: var(--tf-amount-row);
+  padding: 0 8px;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  overflow: visible;
+  box-sizing: border-box;
+  transition: box-shadow 0.15s ease;
+}
+
+.trading-form__ticket-shell:focus-within {
+  border-color: rgba(255, 153, 102, 0.45);
+  box-shadow: 0 0 0 1px rgba(255, 153, 102, 0.14);
+}
+
+.trading-form__ticket--amount .trading-form__ticket-shell:focus-within {
+  box-shadow: none;
+}
+
+.trading-form__ticket-prefix {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  font-size: var(--tf-amount-size, 22px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: rgba(255, 255, 255, 0.42);
+  line-height: 1;
+  transform-origin: left center;
+  -webkit-font-smoothing: antialiased;
+}
+
+.trading-form__ticket-prefix--btn {
+  appearance: none;
+  margin: 0;
+  padding: 0;
+  min-width: 0.7em;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.42);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.trading-form__ticket-prefix--btn:hover:not(:disabled) {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.trading-form__ticket-prefix--btn.is-active {
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.trading-form__ticket-prefix--btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+/* Glow the glyphs, not the input box. text-shadow on an <input> clips to a rectangle,
+   and the label / preset rows paint over a shadow that stays in the field row. */
+.trading-form__ticket--amount.is-glowing .trading-form__ticket-input {
+  position: relative;
+  z-index: 2;
+}
+
+.trading-form__ticket--amount.is-glowing .trading-form__ticket-amount-hit {
+  filter: drop-shadow(0 0 var(--tf-glow-blur, 0px) rgb(255 255 255 / var(--tf-glow-alpha, 0)));
+}
+
+.trading-form__ticket-field {
+  flex: 0 0 auto;
+  width: auto;
+  min-width: 1ch;
+  max-width: 100%;
+  height: 1em;
+  margin: 0;
+  padding: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: #fff;
+  font-family: inherit;
+  font-size: var(--tf-amount-size, 22px);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  text-align: left;
+}
+
+.trading-form__ticket-amount-hit {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 100%;
+  position: relative;
+}
+
+.trading-form__ticket-amount-hit.is-bump-0 .trading-form__ticket-value {
+  animation: tf-amount-bump 0.34s cubic-bezier(0.22, 0.84, 0.32, 1);
+}
+
+.trading-form__ticket-amount-hit.is-bump-1 .trading-form__ticket-value {
+  animation: tf-amount-bump-alt 0.34s cubic-bezier(0.22, 0.84, 0.32, 1);
+}
+
+@keyframes tf-amount-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(var(--tf-bump, 1.08));
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes tf-amount-bump-alt {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(var(--tf-bump, 1.08));
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.trading-form__ticket-value {
+  position: relative;
+  flex: 0 1 auto;
+  width: max-content;
+  max-width: 100%;
+  display: flex;
+  align-items: center;
+  transform-origin: left center;
+}
+
+.trading-form__ticket-delta-anchor {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  align-items: center;
+  pointer-events: none;
+  font-size: var(--tf-amount-size, 18px);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.trading-form__ticket-delta-sizer {
+  visibility: hidden;
+  white-space: pre;
+}
+
+.trading-form__ticket-delta-stack {
+  position: relative;
+  z-index: 2;
+  flex: 0 0 auto;
+  width: 0;
+  height: 10px;
+  margin-left: 5px;
+}
+
+.trading-form__ticket-delta {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  white-space: nowrap;
+  background: var(--gradient-card-header);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  transform: translateY(calc(var(--tf-delta-rise, 0) * -100%));
+  transition: transform 0.12s ease-out;
+  animation: tf-amount-delta 1s ease forwards;
+}
+
+@keyframes tf-amount-delta {
+  0% {
+    opacity: 1;
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.trading-form__ticket-field::-webkit-inner-spin-button,
+.trading-form__ticket-field::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+.trading-form__ticket-slider-toggle {
+  appearance: none;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 22px;
+  margin-left: auto;
+  padding: 2px 4px;
+  border: none;
+  outline: none;
+  border-radius: 0;
+  background: transparent;
+  cursor: pointer;
+}
+
+.trading-form__ticket-slider-toggle:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.trading-form__ticket-slider-mini {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+
+.trading-form__ticket-slider-mini rect {
+  fill: rgba(255, 255, 255, 0.28);
+}
+
+.trading-form__ticket-slider-toggle:hover:not(:disabled) .trading-form__ticket-slider-mini rect,
+.trading-form__ticket-slider-toggle:focus-visible:not(:disabled) .trading-form__ticket-slider-mini rect,
+.trading-form__ticket-slider-toggle.is-active .trading-form__ticket-slider-mini rect {
+  fill: var(--tf-slider-icon-fill);
+}
+
+.trading-form__quick {
+  display: grid;
+  position: relative;
+  z-index: 0;
+  flex: 0 0 auto;
+  height: var(--tf-amount-slot);
+  min-height: var(--tf-amount-slot);
+  max-height: var(--tf-amount-slot);
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  box-sizing: border-box;
+  overflow: visible;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+}
+
+.trading-form__quick--buy {
+  /* 7 presets: row of 4, then a row of 3 that still fills the width. */
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.trading-form__quick--buy > :nth-child(-n + 4) {
+  grid-column: span 3;
+}
+
+.trading-form__quick--buy > :nth-child(n + 5) {
+  grid-column: span 4;
+}
+
+.trading-form__quick--buy > :last-child {
+  border-right: none;
+}
+
+.trading-form__ticket-edit {
+  appearance: none;
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  margin-left: 0;
+  padding: 0;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.42);
+  cursor: pointer;
+}
+
+.trading-form__ticket-edit:hover:not(:disabled) {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.trading-form__ticket-edit:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.trading-form__quick--sell {
+  grid-template-rows: 1fr;
+}
+
+.trading-form__quick-btn {
+  appearance: none;
+  position: relative;
+  overflow: visible;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: auto;
+  min-height: 22px;
+  padding: 0;
+  border: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: var(--type-meta);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  font-family: var(--font-ui);
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 0.28s ease, background 0.18s ease, text-shadow 0.28s ease;
+}
+
+.trading-form__quick--buy .trading-form__quick-btn:nth-child(n + 5) {
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.trading-form__quick-btn:nth-child(4n),
+.trading-form__quick--sell .trading-form__quick-btn:last-child {
+  border-right: none;
+}
+
+.trading-form__quick-btn:hover:not(:disabled) {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.trading-form__quick-btn.is-pulsing {
+  color: rgba(255, 255, 255, 0.72);
+  text-shadow: none;
+}
+
+.trading-form__quick-hit {
+  display: inline-block;
+  transform-origin: center;
+  animation: tf-quick-bump 0.32s cubic-bezier(0.2, 1.7, 0.32, 1);
+}
+
+@keyframes tf-quick-bump {
+  0% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.trading-form__quick-label {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  transform: scale(1);
+  transform-origin: center;
+  -webkit-text-fill-color: currentColor;
+}
+
+.trading-form__quick-btn.is-pulsing .trading-form__quick-label {
+  background-image: var(--betski-sunset-bright, var(--betski-sunset));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  animation: tf-quick-label 1.9s cubic-bezier(0.22, 0.64, 0.32, 1) both;
+}
+
+@keyframes tf-quick-label {
+  0% {
+    transform: scale(1);
+    filter: none;
+  }
+  6% {
+    transform: scale(1.03);
+    filter: none;
+  }
+  48% {
+    transform: scale(1.12);
+    filter: none;
+  }
+  100% {
+    transform: scale(1);
+    filter: grayscale(0.65) brightness(1.35);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trading-form__quick-btn.is-pulsing .trading-form__quick-label {
+    animation-duration: 0.28s;
+    transform: none;
+  }
+
+  .trading-form__quick-hit {
+    animation: none;
+  }
+}
+
+.trading-form__quick-btn:disabled {
+  color: rgba(255, 255, 255, 0.28);
+  cursor: not-allowed;
+}
+
+.trading-form__quick.is-dimmed {
+  opacity: 0.38;
+  pointer-events: none;
+}
+
+.trading-form__quick-btn--edit,
+.trading-form--compact .trading-form__quick-btn.trading-form__quick-btn--edit {
+  color: rgba(255, 255, 255, 0.45);
+  /* Match the left heatmap pencil (24×24), not the preset-cell stretch. */
+  width: 24px;
+  height: 24px;
+  min-height: 24px;
+  max-height: 24px;
+  justify-self: center;
+  align-self: center;
+  padding: 0;
+}
+
+.trading-form__quick-edit {
+  cursor: text;
+}
+
+.trading-form__quick-edit input {
+  width: 100%;
+  min-width: 0;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+  text-align: center;
+  padding: 0;
+}
+
+.trading-form__balance-slider {
+  display: flex;
+  flex-direction: column;
+  flex: 0 0 auto;
+  gap: 3px;
+  width: 100%;
+  height: var(--tf-amount-slot);
+  min-height: var(--tf-amount-slot);
+  max-height: var(--tf-amount-slot);
+  min-width: 0;
+  box-sizing: border-box;
+  justify-content: stretch;
+  overflow: hidden;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  padding: 6px 8px 6px;
+}
+
+.trading-form__balance-bars {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  padding: 2px 2px 0;
+  box-sizing: border-box;
+  touch-action: none;
+  cursor: ew-resize;
+  user-select: none;
+  -webkit-user-select: none;
+  outline: none;
+  border-radius: var(--tf-radius-sm);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.trading-form__balance-bars:focus-visible {
+  box-shadow: 0 0 0 2px rgba(255, 153, 102, 0.45);
+}
+
+.trading-form__balance-bars.is-disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  pointer-events: none;
+}
+
+.trading-form__balance-bars-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.trading-form__balance-bar {
+  transition: opacity 0.1s ease;
+}
+
+.trading-form__balance-bar.is-head {
+  opacity: 1;
+  filter: brightness(1.12);
+}
+
+.trading-form__balance-slider-meta {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: center;
+  flex: 0 0 14px;
+  height: 14px;
+  gap: 8px;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.4);
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+}
+
+.trading-form__balance-slider-meta strong {
+  color: rgba(255, 255, 255, 0.72);
+  font-weight: 750;
+  justify-self: center;
+  text-align: center;
+}
+
+.trading-form__balance-slider-edge {
+  display: inline-flex;
+  align-items: center;
+  min-width: 0;
+}
+
+.trading-form__balance-slider-edge--start {
+  justify-self: start;
+  justify-content: flex-start;
+}
+
+.trading-form__balance-slider-edge--end {
+  justify-self: end;
+  justify-content: flex-end;
+}
+
+@media (pointer: coarse) {
+  .trading-form__balance-bars {
+    padding: 4px 4px 0;
+  }
+}
+
+.trading-form__gain-value {
+  --tf-gain-floor: 52px;
+  --tf-gain-span: 24px;
+  --tf-gain-max: calc(var(--tf-gain-floor) + var(--tf-hype, 0) * var(--tf-gain-span));
+  /* Grow with the payout, but never shrink past the resting size or past the ticket. */
+  font-size: var(--tf-gain-max);
+  font-size: max(
+    var(--tf-gain-floor),
+    min(var(--tf-gain-max), calc((100cqi - 8px) / (var(--tf-gain-chars, 8) * 0.62)))
+  );
+  font-weight: 800;
+  letter-spacing: -0.04em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  max-width: 100%;
+  height: calc(var(--tf-gain-floor) + var(--tf-gain-span));
+  margin: 0;
+  box-sizing: border-box;
+}
+
+.trading-form__gain-value.is-bump-0,
+.trading-form__gain-value.is-bump-1 {
+  transform-origin: center center;
+}
+
+.trading-form__gain-value.is-bump-0 {
+  animation: tf-amount-bump 0.34s cubic-bezier(0.22, 0.84, 0.32, 1);
+}
+
+.trading-form__gain-value.is-bump-1 {
+  animation: tf-amount-bump-alt 0.34s cubic-bezier(0.22, 0.84, 0.32, 1);
+}
+
+.trading-form__gain-value.is-pos {
+  color: var(--color-green);
+  text-shadow: 0 0 var(--tf-glow-blur, 0px) rgb(45 213 110 / var(--tf-glow-alpha, 0));
+}
+
+.trading-form__gain-value.is-neg {
+  color: var(--color-red);
+  text-shadow: 0 0 var(--tf-glow-blur, 0px) rgb(255 77 77 / var(--tf-glow-alpha, 0));
+}
+
+.trading-form__gain-sub {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 16px;
+  font-size: 16px;
+  font-weight: 700;
+  font-style: normal;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.trading-form__gain-multiplier {
+  font-size: inherit;
+  font-weight: inherit;
+  letter-spacing: inherit;
+  text-transform: inherit;
+  color: inherit;
+}
+
+/* Editable slider max */
+.trading-form__max-btn {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 0;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.4);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  font-variant-numeric: tabular-nums;
+  transition: color 0.12s;
+  white-space: nowrap;
+}
+
+.trading-form__max-btn:hover {
+  color: rgba(255, 255, 255, 0.75);
+}
+
+.trading-form__max-btn--custom {
+  color: rgba(255, 185, 100, 0.8);
+}
+
+.trading-form__max-btn--custom:hover {
+  color: rgba(255, 185, 100, 1);
+}
+
+.trading-form__max-btn--picking {
+  color: rgba(255, 185, 100, 1);
+  animation: tf-max-picking-pulse 1.1s ease-in-out infinite;
+}
+
+@keyframes tf-max-picking-pulse {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.55;
+  }
+}
+
+.trading-form__balance-slider.is-picking-max .trading-form__balance-bars {
+  outline: 1px solid rgba(255, 185, 100, 0.35);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+.trading-form__max-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.trading-form__max-clear {
+  appearance: none;
+  border: none;
+  background: none;
+  padding: 0 1px;
+  cursor: pointer;
+  color: rgba(255, 255, 255, 0.3);
+  font-size: 12px;
+  line-height: 1;
+  transition: color 0.12s;
+}
+
+.trading-form__max-clear:hover {
+  color: rgba(255, 80, 80, 0.85);
+}
+
+.trading-form__gain-bar {
+  margin-top: 0;
+  width: min(180px, 56%);
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.06);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+
+.trading-form__gain-bar.is-idle {
+  visibility: hidden;
+}
+
+.trading-form__gain-bar i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--tf-accent);
+}
+
+.trading-form__sheet {
+  padding: 2px 2px 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.trading-form__sheet + .trading-form__sheet {
+  margin-top: 2px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.trading-form__sheet-head {
+  width: fit-content;
+  font-size: 11px;
+  font-weight: 560;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  margin-bottom: 1px;
+  background: var(--gradient-card-header);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.trading-form__sheet-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11px;
+  color: rgba(255, 255, 255, 0.45);
+  font-weight: 560;
+}
+
+.trading-form__sheet-row strong {
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.trading-form__sheet-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.trading-form__sheet-row--accent strong {
+  color: var(--tf-accent);
+}
+
+.trading-form__footer {
+  display: flex;
+  align-items: stretch;
+  gap: 7px;
+  flex-shrink: 0;
+  height: var(--tf-footer-ctrl);
+  min-height: var(--tf-footer-ctrl);
+}
+
+.trading-form__footer .slide-lock {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  border-radius: var(--tf-radius);
+  --sl-inset: 4px;
+  --sl-thumb: calc(var(--tf-footer-ctrl) - (2 * var(--sl-inset)));
+}
+
+.trading-form__submit {
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 100%;
+  border: none;
+  border-radius: var(--tf-radius);
+  background: var(--tf-accent);
+  color: var(--tf-accent-ink);
+  font-size: 13px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  box-shadow: none;
+  filter: none;
+}
+
+.trading-form__submit:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+
+.trading-form__submit.is-locking {
+  filter: none;
+}
+
+.trading-form__disclaimer svg {
+  color: rgba(255, 153, 102, 0.7);
+  flex-shrink: 0;
+}
+
+/* Compact — phone sheet */
+.trading-form--compact {
+  --tf-amount-row: 30px;
+  --tf-amount-slot: 44px;
+  --tf-amount-size: 16px;
+  --tf-footer-ctrl: 52px;
+  padding: 9px 10px 10px;
+  gap: 7px;
+}
+
+.trading-form--compact .trading-form__head {
+  row-gap: 8px;
+}
+
+.trading-form--compact .trading-form__title {
+  font-size: 14px;
+  line-height: 1.2;
+  letter-spacing: 0.08em;
+}
+
+.trading-form--compact .trading-form__market-name {
+  font-size: 13px;
+  line-height: 1.3;
+}
+
+.trading-form--compact .trading-form__scroll {
+  gap: 7px;
+}
+
+.trading-form--compact .trading-form__identity {
+  grid-template-columns: 44px minmax(0, 1fr);
+  gap: 5px;
+}
+
+.trading-form--compact .trading-form__side-mark {
+  border-radius: var(--tf-radius-sm);
+}
+
+.trading-form--compact .trading-form__side-mark-arrow {
+  width: 20px;
+  height: 20px;
+}
+
+.trading-form--compact .trading-form__side-mark-label {
+  font-family: var(--font-ui);
+  font-size: var(--type-card-header);
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  -webkit-text-fill-color: currentColor;
+}
+
+.trading-form--compact .trading-form__price-block {
+  padding: 4px 7px;
+  border-radius: var(--tf-radius-sm);
+}
+
+.trading-form--compact .trading-form__price-hero {
+  font-size: 20px;
+}
+
+.trading-form--compact .trading-form__ticket--amount {
+  padding: 2px 0 0;
+  gap: 2px;
+  border-radius: var(--tf-radius-sm);
+}
+
+.trading-form--compact .trading-form__ticket--amount .trading-form__ticket-head {
+  padding: 0 8px;
+}
+
+.trading-form--compact .trading-form__ticket--gain {
+  padding: 4px 0 8px;
+  min-height: 0;
+  border-radius: 0;
+  gap: 3px;
+}
+
+.trading-form--compact .trading-form__sheet {
+  padding: 2px 0 0;
+}
+
+.trading-form--compact .trading-form__sheet + .trading-form__sheet {
+  padding-top: 8px;
+}
+
+.trading-form--compact .trading-form__ticket-field,
+.trading-form--compact .trading-form__ticket-delta-anchor,
+.trading-form--compact .trading-form__ticket-prefix {
+  font-size: var(--tf-amount-size, 18px);
+}
+
+.trading-form--compact .trading-form__ticket-input {
+  height: var(--tf-amount-row);
+  min-height: var(--tf-amount-row);
+  max-height: var(--tf-amount-row);
+}
+
+.trading-form--compact .trading-form__gain-value {
+  --tf-gain-floor: 34px;
+  --tf-gain-span: 18px;
+}
+
+.trading-form--compact .trading-form__ticket--gain .trading-form__ticket-label {
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+
+.trading-form--compact .trading-form__gain-sub {
+  min-height: 12px;
+  font-size: 12px;
+}
+
+.trading-form--compact .trading-form__bottom-grid {
+  grid-template-columns: 1fr;
+  gap: 6px;
+}
+
+.trading-form--compact .trading-form__quick-btn {
+  height: auto;
+  min-height: 16px;
+  font-size: 10px;
+}
+
+.trading-form--compact .trading-form__balance-slider {
+  min-height: var(--tf-amount-slot);
+}
+
+.trading-form--compact .trading-form__footer .slide-lock {
+  border-radius: 12px;
+}
+
+@media (max-width: 900px) {
+  .trading-form__bottom-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Tinier phones / short viewports — keep trade panel usable */
+@media (max-width: 390px), (max-height: 740px) {
+  .trading-form--compact .trading-form__scroll {
+    gap: 5px;
+  }
+
+  .trading-form--compact .trading-form__ticket--gain {
+    padding: 2px 0 4px;
+    gap: 2px;
+  }
+
+  .trading-form--compact .trading-form__gain-value {
+    --tf-gain-floor: 26px;
+    --tf-gain-span: 12px;
+  }
+
+  .trading-form--compact .trading-form__ticket--gain .trading-form__ticket-label {
+    font-size: 10px;
+  }
+
+  .trading-form--compact .trading-form__gain-sub {
+    min-height: 10px;
+    font-size: 10px;
+  }
+
+  .trading-form--compact {
+    --tf-amount-row: 26px;
+    --tf-amount-slot: 38px;
+    --tf-amount-size: 15px;
+  }
+
+  .trading-form--compact .trading-form__market-name {
+    font-size: 12px;
+    line-height: 1.2;
+    -webkit-line-clamp: 1;
+  }
+
+  .trading-form--compact .trading-form__identity {
+    grid-template-columns: 36px minmax(0, 1fr);
+    gap: 4px;
+  }
+
+  .trading-form--compact .trading-form__side-mark-arrow {
+    width: 16px;
+    height: 16px;
+  }
+
+  .trading-form--compact .trading-form__price-hero {
+    font-size: 18px;
+  }
+
+  .trading-form--compact .trading-form__price-block {
+    padding: 3px 6px;
+  }
+
+  .trading-form--compact .trading-form__sheet {
+    font-size: 11px;
+  }
+
+  .trading-form--compact .trading-form__sheet + .trading-form__sheet {
+    padding-top: 5px;
+  }
+}

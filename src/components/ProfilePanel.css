@@ -1,0 +1,2852 @@
+/* Outer shell: slightly richer surface without changing layout */
+.panel.profile-panel {
+  background: #0B0B0C;
+  border: 1px solid rgba(255, 255, 255, 0.065);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.03) inset,
+    0 10px 44px rgba(0, 0, 0, 0.4);
+}
+
+.profile-panel {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  /* Inter — index.html */
+  --profile-font-ui: var(--font-ui);
+  --profile-label: rgba(255, 255, 255, 0.48);
+  --profile-label-soft: rgba(255, 255, 255, 0.42);
+  --profile-ink: rgba(255, 255, 255, 0.92);
+  --profile-border: rgba(255, 255, 255, 0.072);
+  --profile-border-soft: rgba(255, 255, 255, 0.05);
+  --profile-surface: rgba(255, 255, 255, 0.032);
+  --profile-surface-muted: rgba(255, 255, 255, 0.026);
+  --profile-inset-top: inset 0 1px 0 rgba(255, 255, 255, 0.055);
+  --profile-inset-hairline: inset 0 0 0 1px rgba(255, 255, 255, 0.04);
+  --profile-shadow-elevated:
+    var(--profile-inset-hairline),
+    var(--profile-inset-top),
+    0 4px 6px rgba(0, 0, 0, 0.12),
+    0 18px 44px rgba(0, 0, 0, 0.32);
+  --profile-row-gap: 14px;
+  --profile-left-col: clamp(156px, 13vw, 240px);
+  --profile-right-col: clamp(220px, 18vw, 420px);
+  --profile-highlights-col: 380px;
+  --profile-trading-max: 560px;
+  --profile-center-max: calc(var(--profile-highlights-col) + var(--profile-trading-max) + var(--profile-row-gap));
+  /* Room for card face + readable #1/#2/#3 podium silhouette */
+  --profile-highlights-band-h: clamp(112px, 12vh, 140px);
+  --profile-activity-min: clamp(176px, 20vh, 260px);
+}
+
+.profile-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+}
+
+.profile-header-left {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+/* Uses shared .betski-back (Discovery source of truth) */
+.profile-back-btn {
+  flex-shrink: 0;
+}
+
+.profile-header-right {
+  display: flex;
+  align-items: center;
+  gap: var(--space-sm);
+  flex-shrink: 0;
+}
+
+.profile-header-right .profile-header-wallet-btn {
+  appearance: none;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  color: rgba(255, 255, 255, 0.72);
+  padding: 6px 8px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.profile-header-right .profile-header-wallet-btn:hover,
+.profile-header-right .profile-header-wallet-btn.is-active {
+  background: transparent;
+  color: #fff;
+}
+
+.profile-notif-settings-icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+}
+
+.profile-notif-settings-gear {
+  position: absolute;
+  right: -5px;
+  bottom: -4px;
+  padding: 1px;
+  border-radius: var(--radius-pill);
+  background: rgba(10, 10, 11, 0.92);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+
+.profile-edit-btn:hover .profile-notif-settings-gear,
+.profile-edit-btn.is-active .profile-notif-settings-gear {
+  background: rgba(28, 16, 8, 0.96);
+  box-shadow: 0 0 0 1px rgba(255, 106, 0, 0.35);
+}
+
+.profile-notif-settings-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(10px);
+}
+
+.profile-notif-settings-popup {
+  width: min(440px, 100%);
+  max-height: min(560px, calc(100% - 24px));
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(12, 12, 16, 0.98);
+  box-shadow:
+    0 0 0 1px rgba(255, 255, 255, 0.04) inset,
+    0 24px 64px rgba(0, 0, 0, 0.62);
+}
+
+.profile-header .time-selector {
+  flex-shrink: 0;
+  gap: 0;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+}
+
+.profile-header .time-btn {
+  position: relative;
+  border-radius: 0;
+  background: transparent;
+  padding: 6px 8px;
+  font-size: var(--type-body);
+  font-weight: 700;
+}
+
+.profile-header .time-btn::before,
+.profile-header .time-btn:last-child::after {
+  content: '';
+  position: absolute;
+  top: 22%;
+  bottom: 22%;
+  width: 1px;
+  background: rgba(255, 255, 255, 0.16);
+  pointer-events: none;
+}
+
+.profile-header .time-btn::before {
+  left: 0;
+}
+
+.profile-header .time-btn:last-child::after {
+  right: 0;
+}
+
+.profile-header .time-btn:hover {
+  background: transparent;
+  color: #d0d0d0;
+}
+
+.profile-header .time-btn.active {
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+}
+
+.profile-title {
+  font-family: var(--profile-font-ui);
+  font-size: var(--type-title);
+  font-weight: var(--weight-bold);
+  letter-spacing: var(--tracking-card-header);
+  text-transform: uppercase;
+}
+
+.profile-content {
+  align-items: stretch;
+  justify-content: flex-start;
+  padding: var(--space-md);
+  overflow: hidden;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-peek-frame {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-panel :is(
+  .profile-mobile-section,
+  .profile-trades-list,
+  .profile-positions,
+  .profile-lootboxes-row
+) {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.profile-panel :is(
+  .profile-mobile-section,
+  .profile-trades-list,
+  .profile-positions,
+  .profile-lootboxes-row
+)::-webkit-scrollbar {
+  display: none;
+}
+
+.profile-mobile-nav {
+  display: none;
+}
+
+.profile-mobile-body {
+  display: none;
+}
+
+.profile-grid {
+  flex: 1;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  display: grid;
+  grid-template-columns: var(--profile-left-col) minmax(0, var(--profile-center-max)) minmax(var(--profile-right-col), 1fr);
+  grid-template-rows:
+    minmax(210px, 0.96fr)
+    var(--profile-highlights-band-h)
+    minmax(var(--profile-activity-min), 1.12fr);
+  gap: var(--profile-row-gap);
+}
+
+.profile-grid > .profile-card,
+.profile-grid > .profile-peek-motion--card {
+  grid-column: 1;
+  grid-row: 1 / span 2;
+  align-self: stretch;
+  min-height: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.profile-grid > .profile-peek-motion--card > .profile-card {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
+.profile-grid > .profile-center-stack {
+  grid-column: 2;
+  grid-row: 1 / span 2;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: var(--profile-row-gap);
+  overflow: hidden;
+}
+
+.profile-grid > .profile-center-stack:has(.profile-guest-cta--footer) {
+  overflow: visible;
+}
+
+.profile-grid > .profile-center-stack > * {
+  min-width: 0;
+  min-height: 0;
+}
+
+.profile-grid > .profile-center-stack > .profile-highlights-panel,
+.profile-grid > .profile-center-stack > .profile-peek-motion--highlights {
+  /* Fills leftover center space once analytics hits its max width. */
+  flex: 1 1 280px;
+  width: auto;
+  max-width: var(--profile-highlights-col);
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.profile-grid > .profile-center-stack > .profile-peek-motion--highlights > .profile-highlights-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
+.profile-grid > .profile-center-stack > .profile-center-main {
+  flex: 1.4 1 420px;
+  width: auto;
+  max-width: var(--profile-trading-max);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 8px;
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.profile-grid > .profile-center-stack > .profile-center-main:has(.is-trading-only) > .profile-peek-motion--trading {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  overflow: hidden;
+}
+
+.profile-grid > .profile-center-stack > .profile-center-main:has(.is-trading-only) .profile-trading {
+  min-height: 0;
+  height: 100%;
+  overflow: hidden;
+}
+
+.profile-grid > .profile-center-stack > .profile-center-main:has(.is-trading-only) .profile-lootboxes-panel {
+  flex: 0 0 84px;
+  min-height: 76px;
+  max-height: 92px;
+}
+
+.profile-grid > .profile-center-stack .profile-trading,
+.profile-grid > .profile-center-stack .profile-peek-motion--trading {
+  flex: 0 0 auto;
+  overflow: visible;
+  height: auto;
+  min-height: min-content;
+}
+
+.profile-grid > .profile-center-stack .profile-center-main:not(:has(.profile-lootboxes-panel)):not(:has(.profile-guest-cta--footer)) > .profile-trading,
+.profile-grid > .profile-center-stack .profile-center-main:not(:has(.profile-lootboxes-panel)):not(:has(.profile-guest-cta--footer)) > .profile-peek-motion--trading {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  overflow: auto;
+}
+
+.profile-grid > .profile-center-stack .profile-peek-motion--trading:has(.profile-analytics) {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.profile-grid > .profile-center-stack .profile-analytics {
+  flex: 1 1 auto;
+  height: 100%;
+  min-height: 0;
+}
+
+.profile-grid > .profile-center-stack .profile-trading .profile-trading-top,
+.profile-grid > .profile-center-stack .profile-trading .profile-trading-summary,
+.profile-grid > .profile-center-stack .profile-trading .profile-trading-details {
+  flex: 0 0 auto;
+}
+
+.profile-grid > .profile-center-stack .profile-trading-summary {
+  flex-direction: row;
+  flex-wrap: nowrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.profile-grid > .profile-center-stack .profile-summary-left {
+  flex: 0 1 auto;
+}
+
+.profile-grid > .profile-center-stack .profile-summary-right {
+  display: grid;
+  grid-template-columns: repeat(2, max-content);
+  width: auto;
+  flex: 0 0 auto;
+  gap: 8px 14px;
+  align-items: start;
+}
+
+.profile-grid > .profile-center-stack .profile-summary-kv {
+  align-items: flex-start;
+}
+
+.profile-grid > .profile-center-stack .profile-trading-details {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.profile-grid > .profile-center-stack .profile-guest-cta--footer {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: auto;
+  overflow: visible;
+}
+
+.profile-grid > .profile-center-stack .profile-lootboxes-panel,
+.profile-grid > .profile-center-stack .profile-social-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  max-height: 100%;
+  height: auto;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.profile-grid > .profile-center-stack .profile-social-panel {
+  gap: 10px;
+  padding: 12px 14px;
+}
+
+.profile-grid .profile-highlights-podium {
+  flex: 1 1 0;
+  min-height: 0;
+  align-items: stretch;
+  justify-content: center;
+}
+
+.profile-grid .profile-highlights-empty {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+}
+
+.profile-grid > .profile-charts,
+.profile-grid > .profile-peek-motion--charts {
+  grid-column: 3;
+  grid-row: 1 / span 2;
+  min-height: 0;
+  align-self: stretch;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-grid > .profile-peek-motion--charts > .profile-charts {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
+.profile-grid .profile-charts .profile-chart-head,
+.profile-grid .profile-charts .profile-chart-head-top,
+.profile-grid .profile-charts .profile-chart-legend {
+  flex: 0 0 auto;
+}
+
+.profile-grid .profile-charts .profile-chart-surface {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.profile-grid > .profile-last-trades,
+.profile-grid > .profile-peek-motion--tape {
+  grid-column: 1 / span 2;
+  grid-row: 3;
+  min-height: 0;
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-grid > .profile-peek-motion--tape > .profile-last-trades {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
+.profile-grid .profile-last-trades .profile-tape-head {
+  flex: 0 0 auto;
+}
+
+.profile-grid .profile-last-trades .profile-trades-list {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+.profile-grid > .profile-side-panel,
+.profile-grid > .profile-peek-motion--positions {
+  grid-column: 3;
+  grid-row: 3;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-grid > .profile-peek-motion--positions > .profile-side-panel {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+
+.profile-grid .profile-side-panel .profile-section-title {
+  flex: 0 0 auto;
+}
+
+.profile-grid .profile-side-panel .profile-positions {
+  flex: 1 1 0;
+  min-height: 0;
+}
+
+@media (min-width: 901px) {
+  .profile-panel {
+    --profile-row-gap: 11px;
+    --profile-left-col: clamp(156px, 13vw, 240px);
+    --profile-right-col: clamp(220px, 18vw, 420px);
+    --profile-highlights-band-h: clamp(112px, 12vh, 140px);
+    --profile-activity-min: clamp(176px, 20vh, 260px);
+  }
+
+  .profile-content {
+    padding: var(--space-sm);
+    width: 100%;
+  }
+
+  .profile-header {
+    gap: var(--space-sm);
+  }
+
+  .profile-title {
+    font-size: var(--type-title);
+  }
+
+  .profile-panel .time-btn {
+    font-size: var(--type-meta);
+    padding: 3px 8px;
+  }
+
+  .profile-header .time-btn {
+    font-size: var(--type-body);
+    padding: 6px 8px;
+  }
+
+  .profile-card,
+  .profile-trading,
+  .profile-charts,
+  .profile-last-trades,
+  .profile-side-panel,
+  .profile-lootboxes-panel,
+  .profile-highlights-panel {
+    border-radius: 11px;
+  }
+
+  .profile-card {
+    padding: 11px 10px 10px;
+    gap: var(--space-xs);
+  }
+
+  .profile-avatar {
+    max-width: min(128px, 88%);
+    border-radius: 10px;
+  }
+
+  .profile-card-name {
+    font-size: var(--type-body);
+  }
+
+  .profile-trader-badge {
+    font-size: var(--type-meta);
+    padding: 2px 6px;
+  }
+
+  .profile-level,
+  .profile-social-label {
+    font-size: var(--type-meta);
+  }
+
+  .profile-social-value {
+    font-size: var(--type-meta);
+  }
+
+  .profile-social-stats {
+    gap: var(--space-xs);
+    padding-top: 3px;
+  }
+
+  .profile-xp-track {
+    height: 4px;
+  }
+
+  .profile-xp-label {
+    font-size: var(--type-meta);
+  }
+
+  .profile-grid > .profile-center-stack .profile-trading {
+    padding: var(--space-sm);
+    gap: 8px;
+  }
+
+  .profile-section-title {
+    font-size: var(--type-card-header);
+  }
+
+  .profile-trading-summary {
+    padding: 9px 10px;
+    gap: 9px;
+    border-radius: 10px;
+  }
+
+  .profile-trading-summary .profile-summary-label,
+  .profile-trading-summary .profile-summary-k {
+    font-size: 9px;
+  }
+
+  .profile-summary-value {
+    font-size: var(--type-hero);
+  }
+
+  .profile-summary-right {
+    gap: 8px 11px;
+  }
+
+  .profile-trading-summary .profile-summary-k {
+    font-size: 9px;
+  }
+
+  .profile-summary-v {
+    font-size: var(--type-meta);
+  }
+
+  .profile-trading-details {
+    padding: 9px 10px;
+    gap: var(--space-xs) var(--space-xs);
+    border-radius: 10px;
+  }
+
+  .profile-detail-k {
+    font-size: var(--type-meta);
+  }
+
+  .profile-detail-v {
+    font-size: var(--type-meta);
+  }
+
+  .profile-grid .profile-last-trades,
+  .profile-grid .profile-side-panel {
+    padding: var(--space-sm);
+    gap: 9px;
+  }
+
+  .profile-edit-btn {
+    width: 24px;
+    height: 24px;
+    border-radius: 7px;
+  }
+}
+
+@media (min-width: 901px) and (max-height: 1080px) {
+  .profile-panel {
+    --profile-highlights-band-h: clamp(108px, 11vh, 132px);
+    --profile-activity-min: clamp(168px, 18vh, 240px);
+    --profile-right-col: clamp(220px, 18vw, 400px);
+    --profile-row-gap: 10px;
+  }
+}
+
+@media (min-width: 1400px) {
+  .profile-panel {
+    --profile-highlights-col: 420px;
+    --profile-right-col: clamp(240px, 20vw, 480px);
+  }
+}
+
+@media (min-width: 1600px) {
+  .profile-panel {
+    --profile-right-col: clamp(280px, 22vw, 560px);
+  }
+}
+
+@media (min-width: 1921px) {
+  .profile-panel {
+    --profile-row-gap: 14px;
+    --profile-highlights-col: 460px;
+    --profile-trading-max: 560px;
+    --profile-right-col: clamp(320px, 22vw, 640px);
+  }
+}
+
+@media (min-width: 2200px) {
+  .profile-panel {
+    /* Extra width goes to the podium and the chart, analytics stays capped. */
+    --profile-highlights-col: clamp(640px, 30vw, 820px);
+    --profile-right-col: clamp(420px, 22vw, 680px);
+  }
+}
+
+@media (max-width: 1399px) {
+  .profile-grid > .profile-center-stack > .profile-highlights-panel,
+  .profile-grid > .profile-center-stack > .profile-peek-motion--highlights {
+    flex: 1 1 220px;
+    max-width: min(360px, var(--profile-highlights-col));
+  }
+
+  .profile-grid > .profile-center-stack > .profile-center-main {
+    flex: 1.65 1 360px;
+  }
+}
+
+.profile-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  padding: var(--space-md) var(--space-sm) var(--space-sm);
+  gap: var(--space-sm);
+  width: 100%;
+  max-width: none;
+  flex: 0 0 auto;
+  background: linear-gradient(165deg, rgba(255, 255, 255, 0.04) 0%, var(--profile-surface) 48%);
+}
+
+.profile-card,
+.profile-trading,
+.profile-charts,
+.profile-last-trades,
+.profile-side-panel,
+.profile-lootboxes-panel,
+.profile-highlights-panel,
+.profile-analytics {
+  background: var(--profile-surface);
+  border: 1px solid var(--profile-border);
+  border-radius: 14px;
+  box-shadow: var(--profile-shadow-elevated);
+}
+
+.profile-card {
+  overflow: hidden;
+}
+
+.profile-trading {
+  overflow: hidden;
+  min-height: min-content;
+}
+
+.profile-charts,
+.profile-last-trades,
+.profile-side-panel {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.profile-lootboxes-panel,
+.profile-highlights-panel {
+  overflow: hidden;
+  min-height: 0;
+}
+
+.profile-card-actions {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.profile-edit-btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.72);
+  border-radius: 8px;
+  width: var(--icon-btn-xs);
+  height: var(--icon-btn-xs);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.profile-edit-btn:hover,
+.profile-edit-btn.is-active {
+  background: rgba(255, 255, 255, 0.08);
+  color: #fff;
+}
+
+.profile-card-name {
+  font-family: var(--profile-font-ui);
+  font-weight: var(--weight-semibold);
+  font-size: var(--type-body);
+  letter-spacing: -0.01em;
+  color: var(--profile-ink);
+  line-height: 1.2;
+}
+
+.profile-card-name-input {
+  appearance: none;
+  width: min(100%, 200px);
+  min-width: 0;
+  border: none;
+  border-bottom: 1px solid rgba(255, 153, 102, 0.5);
+  border-radius: 0;
+  background: transparent;
+  padding: 0 0 2px;
+  font-family: var(--profile-font-ui);
+  font-weight: var(--weight-semibold);
+  font-size: var(--type-body);
+  letter-spacing: -0.01em;
+  color: var(--profile-ink);
+  line-height: 1.2;
+  outline: none;
+}
+
+.profile-card-name-input:focus {
+  border-bottom-color: #ff9966;
+}
+
+.profile-avatar--editable {
+  appearance: none;
+  padding: 0;
+  cursor: pointer;
+}
+
+.profile-avatar-edit-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(11, 11, 12, 0.5);
+  color: #fff;
+  pointer-events: none;
+}
+
+.profile-identity-name-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2xs);
+  width: 100%;
+}
+
+.profile-verified-icon {
+  flex-shrink: 0;
+  color: #ff9966;
+  fill: rgba(255, 153, 102, 0.18);
+}
+
+.profile-identity-meta {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  width: 100%;
+}
+
+.profile-trader-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 8px;
+  border-radius: var(--radius-pill);
+  font-family: var(--profile-font-ui);
+  font-size: var(--type-meta);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: #ff9966;
+  background: rgba(255, 153, 102, 0.1);
+  border: 1px solid rgba(255, 153, 102, 0.22);
+}
+
+.profile-level {
+  font-family: var(--profile-font-ui);
+  font-size: var(--type-meta);
+  font-weight: 500;
+  color: var(--profile-label);
+}
+
+.profile-xp-block {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.profile-xp-track {
+  width: 100%;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.profile-xp-fill {
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--betski-chart-from) 0%, var(--betski-chart-to) 100%);
+}
+
+.profile-xp-label {
+  text-align: center;
+  font-family: var(--profile-font-ui);
+  font-size: var(--type-meta);
+  font-weight: 500;
+  color: var(--profile-label);
+  font-variant-numeric: tabular-nums;
+}
+
+.profile-social-stats {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  padding: 8px 0 4px;
+  border-top: 1px solid var(--profile-border-soft);
+}
+
+.profile-social-stat {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  flex: 0 1 auto;
+  min-width: 0;
+  padding: 0 10px;
+  overflow: visible;
+  text-align: center;
+}
+
+.profile-social-sep {
+  flex: 0 0 1px;
+  align-self: center;
+  width: 1px;
+  height: 28px;
+  background: rgba(255, 255, 255, 0.14);
+  pointer-events: none;
+}
+
+.profile-social-stat-ico {
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  color: rgba(255, 255, 255, 0.5);
+}
+
+.profile-social-stat-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+  overflow: hidden;
+  text-align: center;
+}
+
+.profile-social-label {
+  color: var(--profile-label);
+  font-family: var(--profile-font-ui);
+  font-weight: 600;
+  font-size: 10px;
+  letter-spacing: 0.02em;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.profile-social-value {
+  font-family: var(--profile-font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--profile-ink);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  white-space: nowrap;
+}
+
+.profile-card-social-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: var(--space-2xs);
+  margin-top: auto;
+}
+
+.profile-social-action {
+  appearance: none;
+  width: 100%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: 10px;
+  padding: 9px 12px;
+  font-family: var(--profile-font-ui);
+  font-size: var(--type-card-header);
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+}
+
+.profile-social-action:active {
+  transform: scale(0.98);
+}
+
+.profile-social-action--follow {
+  border: 1px solid transparent;
+  color: #1a0b08;
+  background: var(--gradient-card-header, linear-gradient(135deg, #ff9966 0%, #ff5e62 100%));
+  box-shadow: 0 6px 16px rgba(255, 94, 98, 0.22);
+}
+
+.profile-social-action--follow:hover {
+  filter: brightness(1.06);
+}
+
+.profile-social-action--follow.is-on {
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(255, 153, 102, 0.12);
+  border-color: rgba(255, 153, 102, 0.38);
+  box-shadow: none;
+}
+
+.profile-social-action--follow.is-on:hover {
+  background: rgba(255, 153, 102, 0.18);
+  filter: none;
+}
+
+.profile-social-action--follow.is-friendski {
+  color: #ffffff;
+  background: #c96b5a;
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(201, 107, 90, 0.3);
+}
+
+.profile-social-action--follow.is-friendski:hover {
+  background: #d67a68;
+  filter: none;
+}
+
+.profile-social-action--message {
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.04);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.profile-social-action--message:hover {
+  background: rgba(255, 255, 255, 0.08);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.profile-social-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.profile-social-panel-metrics {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+  gap: 0;
+  padding: var(--space-sm) var(--space-sm);
+  border-radius: 12px;
+  border: 1px solid var(--profile-border);
+  background: radial-gradient(circle at 18% 30%, rgba(255, 106, 0, 0.12), transparent 55%),
+    radial-gradient(circle at 80% 70%, rgba(255, 94, 98, 0.1), transparent 60%),
+    rgba(0, 0, 0, 0.38);
+  box-shadow: var(--profile-inset-top), 0 8px 28px rgba(0, 0, 0, 0.22);
+}
+
+.profile-social-metric {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  min-width: 0;
+  padding: 0 8px;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+
+.profile-social-metric-v {
+  color: var(--profile-ink);
+  font-family: var(--profile-font-ui);
+  font-size: var(--type-stat-lg);
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.03em;
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.profile-social-metric-k {
+  color: var(--profile-label-soft);
+  font-size: var(--type-label);
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.profile-avatar {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1;
+  max-width: min(160px, 88%);
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid var(--profile-border);
+  box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+  background:
+    radial-gradient(circle at 20% 10%, rgba(255, 106, 0, 0.12), transparent 60%),
+    radial-gradient(circle at 80% 90%, rgba(255, 94, 98, 0.12), transparent 60%),
+    radial-gradient(circle at 18% 30%, rgba(255, 106, 0, 0.1), transparent 55%),
+    radial-gradient(circle at 80% 70%, rgba(255, 94, 98, 0.1), transparent 60%),
+    rgba(0, 0, 0, 0.35);
+  flex-shrink: 0;
+}
+
+.profile-avatar-img {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  display: block;
+  transform: none;
+  z-index: 1;
+}
+
+.profile-grid .profile-card .profile-identity-name-row,
+.profile-grid .profile-card .profile-identity-meta,
+.profile-grid .profile-card .profile-xp-block {
+  flex: 0 0 auto;
+}
+
+.profile-grid .profile-card .profile-avatar {
+  flex: 1 1 0;
+  min-height: 84px;
+  width: auto;
+  max-width: min(148px, 88%);
+  height: auto;
+  max-height: 100%;
+  aspect-ratio: 1;
+  align-self: center;
+}
+
+.profile-grid .profile-card .profile-social-stats {
+  flex: 0 0 auto;
+  min-height: 0;
+  margin-top: auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+}
+
+.profile-grid .profile-card .profile-social-label {
+  font-size: 10px;
+}
+
+.profile-grid .profile-card .profile-social-value {
+  font-size: 14px;
+}
+
+.profile-grid .profile-card .profile-card-social-actions {
+  flex: 0 0 auto;
+  min-height: 0;
+  margin-top: auto;
+  justify-content: flex-end;
+}
+
+.profile-trading {
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  width: 100%;
+}
+
+.profile-trading .profile-analytics {
+  width: 100%;
+  min-width: 0;
+}
+
+.profile-trading-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+}
+
+.profile-trading-tabs {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 0;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  height: 22px;
+  isolation: isolate;
+  flex-shrink: 0;
+}
+
+.profile-trading-tabs-thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc(50% - 2px);
+  border-radius: var(--radius-pill);
+  background: var(--betski-coral-gradient);
+  box-shadow: 0 4px 12px rgba(255, 94, 98, 0.28);
+  z-index: 0;
+}
+
+.profile-trading-tab {
+  position: relative;
+  z-index: 1;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 10px;
+  font-weight: var(--weight-bold);
+  font-family: var(--profile-font-ui);
+  padding: 0 10px;
+  border-radius: var(--radius-pill);
+  cursor: pointer;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  transition: color 0.18s ease;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  line-height: 1;
+}
+
+.profile-trading-tab:hover {
+  color: rgba(255, 255, 255, 0.88);
+  background: transparent;
+}
+
+.profile-trading-tab.active {
+  background: transparent;
+  color: #0B0B0C;
+}
+
+.profile-trading-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  min-height: 0;
+  flex: 1 1 auto;
+}
+
+.profile-trading-summary {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  padding: var(--space-sm) var(--space-sm);
+  border-radius: 12px;
+  border: 1px solid var(--profile-border);
+  background: radial-gradient(circle at 18% 30%, rgba(255, 106, 0, 0.12), transparent 55%),
+    radial-gradient(circle at 80% 70%, rgba(255, 94, 98, 0.1), transparent 60%),
+    rgba(0, 0, 0, 0.38);
+  box-shadow: var(--profile-inset-top), 0 8px 28px rgba(0, 0, 0, 0.22);
+}
+
+.profile-summary-left {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  min-width: 0;
+}
+
+.profile-summary-label {
+  color: var(--profile-label);
+  font-size: 9px;
+  font-weight: var(--weight-semibold);
+  letter-spacing: var(--tracking-widest);
+  text-transform: uppercase;
+}
+
+.profile-summary-value {
+  font-family: var(--profile-font-ui);
+  font-variant-numeric: tabular-nums;
+  font-weight: var(--weight-bold);
+  font-size: var(--type-display-lg);
+  line-height: var(--leading-tight);
+  letter-spacing: var(--tracking-tight);
+}
+
+.profile-summary-value.pos {
+  color: #2DD56E;
+}
+
+.profile-summary-value.neg {
+  color: #FF4D4D;
+}
+
+.profile-summary-right {
+  display: grid;
+  grid-template-columns: repeat(4, auto);
+  gap: var(--space-sm) var(--space-md);
+  align-items: end;
+}
+
+.profile-summary-kv {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-xs);
+  align-items: flex-end;
+}
+
+.profile-summary-k {
+  color: var(--profile-label-soft);
+  font-size: 9px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+
+.profile-summary-v {
+  font-family: var(--profile-font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--profile-ink);
+  font-weight: 600;
+  font-size: var(--type-card-header);
+  letter-spacing: -0.02em;
+}
+
+.profile-trading-details {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-xs) var(--space-sm);
+  padding: var(--space-sm) var(--space-sm);
+  border-radius: 12px;
+  border: 1px solid var(--profile-border-soft);
+  background: rgba(0, 0, 0, 0.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
+}
+
+.profile-detail-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  min-width: 0;
+}
+
+.profile-detail-k {
+  color: var(--profile-label);
+  font-size: var(--type-meta);
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.profile-detail-v {
+  font-family: var(--profile-font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--profile-ink);
+  font-weight: 600;
+  font-size: var(--type-card-header);
+  letter-spacing: -0.015em;
+  white-space: nowrap;
+}
+
+.profile-detail-v.pos {
+  color: var(--color-green);
+}
+
+.profile-detail-v.neg {
+  color: var(--color-red);
+}
+
+.profile-last-trades {
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  overflow: hidden;
+}
+
+.profile-side-panel {
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  overflow: hidden;
+}
+
+.profile-section-title {
+  filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.35));
+}
+
+.profile-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+}
+
+.profile-metric {
+  background: rgba(0, 0, 0, 0.38);
+  border: 1px solid var(--profile-border-soft);
+  border-radius: 12px;
+  padding: var(--space-sm) var(--space-sm);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.035);
+  display: flex;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.profile-metric-icon {
+  width: var(--icon-btn-sm);
+  height: var(--icon-btn-sm);
+  border-radius: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #FF5E62;
+  background: rgba(255, 94, 98, 0.08);
+  border: 1px solid rgba(255, 94, 98, 0.18);
+  flex: 0 0 auto;
+}
+
+.profile-metric-stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.profile-metric-value {
+  font-family: var(--profile-font-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--profile-ink);
+  font-weight: 600;
+  font-size: var(--type-card-header);
+  letter-spacing: -0.015em;
+}
+
+.profile-metric-label {
+  color: var(--profile-label);
+  font-weight: 600;
+  font-size: var(--type-meta);
+  margin-top: var(--space-2xs);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+@media (min-width: 901px) {
+  .profile-summary-value {
+    font-size: var(--type-hero);
+  }
+
+  .profile-summary-v {
+    font-size: var(--type-card-header);
+  }
+
+  .profile-detail-k {
+    font-size: var(--type-meta);
+  }
+
+  .profile-detail-v {
+    font-size: var(--type-meta);
+  }
+
+  .profile-section-title {
+    font-size: var(--type-card-header);
+  }
+
+  .profile-card-name {
+    font-size: var(--type-body);
+  }
+
+  .profile-trader-badge {
+    font-size: var(--type-meta);
+    padding: 2px 6px;
+  }
+
+  .profile-level,
+  .profile-social-label {
+    font-size: var(--type-meta);
+  }
+
+  .profile-social-value {
+    font-size: var(--type-meta);
+  }
+}
+
+@media (max-width: 1200px) {
+  .profile-summary-right {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .profile-trading-summary {
+    flex-wrap: wrap;
+  }
+
+  .profile-grid > .profile-center-stack .profile-trading-summary {
+    flex-wrap: nowrap;
+  }
+
+  .profile-grid > .profile-center-stack .profile-summary-right {
+    width: auto;
+    grid-template-columns: repeat(2, max-content);
+  }
+}
+
+@media (max-width: 900px) {
+  .profile-panel {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .profile-header {
+    flex-shrink: 0;
+    padding-inline: 10px;
+    padding-block: clamp(4px, 0.9vh, 10px);
+    gap: clamp(6px, 1.2vw, 10px);
+  }
+
+  .profile-header .profile-title,
+  .profile-header .panel-tab {
+    font-size: var(--type-title);
+  }
+
+  .profile-content {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    align-items: stretch;
+    justify-content: flex-start;
+    padding: clamp(4px, 0.9vh, 8px) 8px clamp(6px, 1.1vh, 10px);
+    overflow: hidden;
+    gap: 0;
+  }
+
+  .profile-grid {
+    display: none !important;
+  }
+
+  .profile-mobile-nav {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    flex-shrink: 0;
+    align-items: stretch;
+    padding: 2px;
+    margin-bottom: clamp(4px, 0.9vh, 8px);
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.06);
+    height: clamp(24px, 3.6vh, 28px);
+    isolation: isolate;
+  }
+
+  .profile-mobile-nav-thumb {
+    position: absolute;
+    top: 2px;
+    bottom: 2px;
+    left: 2px;
+    width: calc(50% - 2px);
+    border-radius: var(--radius-pill);
+    background: var(--betski-coral-gradient);
+    box-shadow: 0 4px 12px rgba(255, 94, 98, 0.28);
+    z-index: 0;
+    pointer-events: none;
+  }
+
+  .profile-mobile-nav-btn {
+    position: relative;
+    z-index: 1;
+    appearance: none;
+    border: none;
+    border-radius: var(--radius-pill);
+    background: transparent;
+    color: rgba(255, 255, 255, 0.58);
+    font-family: var(--profile-font-ui);
+    font-size: var(--type-body);
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+    padding: 0 8px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    transition: color 0.18s ease;
+    white-space: nowrap;
+    line-height: 1;
+    width: 100%;
+    min-width: 0;
+  }
+
+  .profile-mobile-nav-btn:hover {
+    color: rgba(255, 255, 255, 0.88);
+    background: transparent;
+  }
+
+  .profile-mobile-nav-btn.active {
+    background: transparent;
+    color: #0B0B0C;
+  }
+
+  .profile-mobile-body {
+    display: flex;
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    overflow: hidden;
+    flex-direction: column;
+  }
+
+  .profile-mobile-section {
+    display: none;
+    flex-direction: column;
+    gap: 8px;
+    width: 100%;
+    min-height: 0;
+    overflow-y: auto;
+    overflow-x: hidden;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .profile-mobile-section.is-active {
+    display: flex;
+    flex: 1 1 0;
+    min-height: 0;
+  }
+
+  /* Default: content-sized. Profile overview overrides with shared flex shrink. */
+  .profile-mobile-section > * {
+    flex: 0 0 auto;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+    height: auto;
+    max-height: none;
+    grid-column: auto;
+    grid-row: auto;
+    align-self: stretch;
+  }
+
+  /*
+   * Profile overview — all blocks share vertical pressure on short phones.
+   * Trading still gets the leftover space; card / lootboxes / highlights can shrink.
+   */
+  .profile-mobile-section--profile {
+    overflow-x: hidden;
+    overflow-y: auto;
+    gap: clamp(4px, 0.9vh, 8px);
+  }
+
+  /* Invisible on taller phones so card / trading stay direct flex items. */
+  .profile-mobile-section-scroll {
+    display: contents;
+  }
+
+  .profile-mobile-section--profile > .profile-card,
+  .profile-mobile-section-scroll > .profile-card {
+    flex: 0 0 auto;
+    min-height: 0;
+    max-height: clamp(168px, 32vh, 240px);
+    overflow: hidden;
+  }
+
+  .profile-mobile-section--profile > .profile-lootboxes-panel,
+  .profile-mobile-section-scroll > .profile-lootboxes-panel {
+    flex: 0 0 auto;
+    min-height: 72px;
+    max-height: none;
+    overflow: visible;
+  }
+
+  /* Fixed band so chips never collapse to zero on short phones. */
+  .profile-mobile-section--profile > .profile-lootboxes-panel.profile-lootboxes-panel--half,
+  .profile-mobile-section-scroll > .profile-lootboxes-panel.profile-lootboxes-panel--half {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 72px;
+    max-height: none;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .profile-mobile-section--profile > .profile-lootboxes-panel.profile-social-panel,
+  .profile-mobile-section-scroll > .profile-lootboxes-panel.profile-social-panel {
+    flex: 0 0 auto;
+    min-height: clamp(72px, 12vh, 96px);
+    max-height: clamp(88px, 16vh, 118px);
+    padding: 8px;
+    gap: 6px;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .profile-mobile-section--profile > .profile-trading--combined,
+  .profile-mobile-section-scroll > .profile-trading--combined {
+    /* Grow into leftover space on tall phones; never shrink below the stats, so a short phone scrolls. */
+    flex: 1 0 auto;
+    min-height: clamp(100px, 18vh, 160px);
+    height: auto;
+    max-height: none;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    transition: flex 0.28s ease, max-height 0.28s ease, min-height 0.28s ease, padding 0.22s ease;
+  }
+
+  .profile-mobile-section--profile > .profile-highlights-sheet {
+    flex: 0 0 auto;
+    min-height: 0;
+    max-height: none;
+    height: auto;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    width: 100%;
+    border-radius: 12px;
+    border: 1px solid var(--profile-border);
+    background: var(--profile-surface-muted);
+    box-sizing: border-box;
+    transition: flex 0.28s ease, max-height 0.28s ease, min-height 0.28s ease;
+  }
+
+  /* Shared swipe chrome */
+  .profile-panel-grab {
+    width: 36px;
+    height: 4px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.28);
+    box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.06);
+    flex-shrink: 0;
+  }
+
+  .profile-panel-swipe-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: rgba(255, 255, 255, 0.72);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    padding: 0;
+    cursor: pointer;
+    font-family: var(--profile-font-ui);
+    font-size: 10px;
+    font-weight: var(--weight-bold);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    line-height: 1;
+  }
+
+  .profile-panel-swipe-chevron {
+    color: rgba(255, 158, 110, 0.95);
+    transition: transform 0.22s ease;
+    flex-shrink: 0;
+  }
+
+  .profile-panel-swipe-chevron.points-down {
+    transform: rotate(180deg);
+  }
+
+  .profile-panel-swipe-chevron.points-up {
+    animation: profile-highlights-nudge 1.6s ease-in-out infinite;
+  }
+
+  @keyframes profile-highlights-nudge {
+    0%,
+    100% {
+      transform: translateY(0);
+    }
+    50% {
+      transform: translateY(-3px);
+    }
+  }
+
+  .profile-panel-swipe-bar {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    padding: 6px 10px 8px;
+  }
+
+  /* Default: trading owns the slot; highlights is bar-only. */
+  .profile-mobile-section--profile > .profile-highlights-sheet.is-collapsed {
+    flex: 0 0 auto;
+    min-height: 0;
+    max-height: none;
+  }
+
+  .profile-mobile-section--profile > .profile-highlights-sheet.is-collapsed > .profile-highlights-panel {
+    display: none;
+  }
+
+  .profile-highlights-handle {
+    flex: 0 0 auto;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    width: 100%;
+    padding: 8px 10px;
+    font-family: var(--profile-font-ui);
+  }
+
+  /* Highlights open: trading compresses to a tight, evenly padded header. */
+  .profile-mobile-section--profile.is-highlights-expanded > .profile-trading--combined.is-collapsed,
+  .profile-mobile-section--profile.is-highlights-expanded .profile-mobile-section-scroll > .profile-trading--combined.is-collapsed {
+    flex: 0 0 auto;
+    min-height: 0 !important;
+    max-height: none;
+    height: auto;
+    padding: 6px 10px;
+    gap: 0;
+    margin: 0;
+  }
+
+  .profile-mobile-section--profile.is-highlights-expanded > .profile-trading--combined.is-collapsed .profile-trading-body,
+  .profile-mobile-section--profile.is-highlights-expanded .profile-mobile-section-scroll > .profile-trading--combined.is-collapsed .profile-trading-body {
+    display: none;
+  }
+
+  .profile-mobile-section--profile.is-highlights-expanded > .profile-trading--combined.is-collapsed .profile-trading-top,
+  .profile-mobile-section--profile.is-highlights-expanded .profile-mobile-section-scroll > .profile-trading--combined.is-collapsed .profile-trading-top {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    width: 100%;
+    margin: 0;
+    min-height: 22px;
+  }
+
+  .profile-mobile-section--profile.is-highlights-expanded > .profile-trading--combined.is-collapsed .profile-section-title,
+  .profile-mobile-section--profile.is-highlights-expanded .profile-mobile-section-scroll > .profile-trading--combined.is-collapsed .profile-section-title {
+    line-height: 1;
+    margin: 0;
+    padding: 0;
+    filter: none;
+  }
+
+  /* Expanded other-profile stats already title themselves; keep the label for the collapsed bar. */
+  .profile-trading--analytics.is-expanded > .profile-trading-top .profile-section-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    padding: 0;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .profile-trading--analytics.is-expanded > .profile-trading-top {
+    justify-content: flex-end;
+  }
+
+  .profile-mobile-section--profile.is-highlights-expanded > .profile-highlights-sheet {
+    flex: 1 1 0;
+    min-height: 0;
+    max-height: none;
+    margin: 0;
+  }
+
+  /*
+   * Short phones only: the open podium covers social data and trading up to the profile card.
+   * Taller phones keep those sections in flow, collapsed to a header, under the card.
+   */
+  @media (max-height: 780px) {
+    .profile-mobile-section--profile {
+      position: relative;
+      overflow: hidden;
+    }
+
+    .profile-mobile-section-scroll {
+      display: flex;
+      flex-direction: column;
+      flex: 1 1 auto;
+      min-height: 0;
+      width: 100%;
+      gap: inherit;
+      overflow-x: hidden;
+      overflow-y: auto;
+      /* Bar plus the same gap the in-flow card gets on taller phones. */
+      padding-bottom: calc(var(--highlights-bar, 48px) + clamp(4px, 0.9vh, 8px));
+    }
+
+    .profile-mobile-section--profile.is-highlights-expanded > .profile-mobile-section-scroll {
+      padding-bottom: 0;
+      overflow: hidden;
+    }
+
+    .profile-mobile-section--profile > .profile-highlights-sheet {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      top: calc(100% - var(--highlights-bar, 48px));
+      z-index: 4;
+      height: auto;
+      max-height: none;
+      margin: 0;
+      flex: none;
+      /* Same card fill as the in-flow sheet, painted over the panel so it still covers. */
+      background-color: #0b0b0c;
+      background-image: linear-gradient(var(--profile-surface-muted), var(--profile-surface-muted));
+      transform: none;
+      transition: top 0.36s cubic-bezier(0.22, 0.9, 0.28, 1);
+    }
+
+    .profile-mobile-section--profile.is-highlights-expanded > .profile-highlights-sheet {
+      flex: none;
+      top: var(--highlights-cover-top, 180px);
+    }
+
+    .profile-mobile-section--profile.is-highlights-expanded .profile-mobile-section-scroll > .profile-lootboxes-panel,
+    .profile-mobile-section--profile.is-highlights-expanded .profile-mobile-section-scroll > .profile-trading--combined {
+      display: none;
+    }
+
+    /* Keep the podium mounted and full size so the rise still carries the cards. */
+    .profile-mobile-section--profile > .profile-highlights-sheet.is-collapsed > .profile-highlights-panel {
+      display: flex;
+      flex: 0 0 auto;
+      min-height: min-content;
+      height: auto;
+    }
+  }
+
+  .profile-highlights-sheet > .profile-highlights-panel {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    max-height: none;
+    border: none;
+    background: transparent;
+    border-radius: 0;
+    padding: 0 8px 0;
+  }
+
+  .profile-highlights-sheet.is-expanded > .profile-highlights-panel {
+    padding: 10px 12px 0;
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+    flex: 1 1 auto;
+    justify-content: stretch;
+    overflow: hidden;
+  }
+
+  .profile-highlights-sheet.is-expanded .profile-highlights-handle {
+    padding-bottom: 10px;
+  }
+
+  .profile-highlights-sheet.is-expanded .profile-highlights-podium {
+    flex: 1 1 auto;
+    min-height: 0;
+    width: 100%;
+    height: 100%;
+    max-height: none;
+    align-items: stretch;
+    align-self: stretch;
+  }
+
+  .profile-highlights-sheet.is-expanded .profile-highlight-podium-base {
+    margin-bottom: 0;
+    /* Prefer giving height to the card stacks */
+    flex: 0 1 auto;
+  }
+
+  .profile-highlights-sheet.is-expanded .profile-highlight-stage {
+    height: 100%;
+    max-height: none;
+    max-width: clamp(108px, 27vw, 140px);
+    /* Clearance under HIGHLIGHTS — cards grow into the rest */
+    padding-top: 16px;
+  }
+
+  .profile-highlights-sheet.is-expanded .profile-highlight-stage--place-1 {
+    max-width: clamp(122px, 31vw, 158px);
+    /* Crown sits above the stack */
+    padding-top: 26px;
+  }
+
+  .profile-highlights-sheet.is-expanded .profile-highlight-stage--place-2 {
+    padding-top: 30px;
+  }
+
+  .profile-highlights-sheet.is-expanded .profile-highlight-stage--place-3 {
+    max-width: clamp(98px, 24vw, 128px);
+    padding-top: 36px;
+  }
+
+  .profile-highlights-sheet.is-expanded .profile-highlight-card {
+    width: 100%;
+    /* Fill leftover stage height (adaptive to phone) */
+    flex: 1 1 0;
+    height: auto;
+    min-height: 96px;
+    max-height: none;
+    align-self: stretch;
+  }
+
+  .profile-highlights-sheet.is-expanded .profile-highlight-card--place-1 {
+    transform: scale(1.03);
+    transform-origin: bottom center;
+  }
+
+  .profile-highlights-sheet.is-expanded .profile-highlight-card--place-1:hover {
+    transform: scale(1.03) translateY(-2px);
+  }
+
+  .profile-highlights-sheet.is-expanded .profile-highlights-empty {
+    min-height: 96px;
+  }
+
+  /* Shared body slot — stats blocks share the panel height; chart fills leftover. */
+  .profile-mobile-section--profile .profile-trading-body {
+    flex: 1 0 auto;
+    min-height: min-content;
+    overflow: visible;
+    display: flex;
+    flex-direction: column;
+    justify-content: stretch;
+    gap: 6px;
+  }
+
+  .profile-mobile-section--profile .profile-trading-body > .profile-trading-summary,
+  .profile-mobile-section--profile .profile-trading-body > .profile-trading-details {
+    flex: 1 0 auto;
+    min-height: min-content;
+  }
+
+  .profile-mobile-section--profile .profile-trading-body > .profile-charts {
+    flex: 1 1 auto;
+    min-height: 150px;
+    width: 100%;
+    height: auto;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /*
+   * Other profiles open on the growth chart with the top PnL podium already
+   * in the scroll, instead of a stats tab and a collapsed highlights bar.
+   */
+  .profile-mobile-section--profile.is-other-open {
+    overflow-x: hidden;
+    overflow-y: auto;
+  }
+
+  .profile-mobile-section--profile.is-other-open .profile-card {
+    max-height: clamp(112px, 20vh, 156px);
+  }
+
+  .profile-mobile-section--profile.is-other-open .profile-mobile-section-scroll {
+    display: contents;
+  }
+
+  .profile-mobile-section--profile.is-other-open > .profile-trading--combined,
+  .profile-mobile-section--profile.is-other-open .profile-mobile-section-scroll > .profile-trading--combined {
+    flex: 0 0 auto;
+    min-height: 0;
+  }
+
+  .profile-mobile-section--profile.is-other-open .profile-trading-body > .profile-charts {
+    flex: 0 0 188px;
+    height: 188px;
+    min-height: 188px;
+  }
+
+  .profile-mobile-section--profile.is-other-open > .profile-highlights-sheet,
+  .profile-mobile-section--profile.is-other-open > .profile-highlights-sheet.is-collapsed,
+  .profile-mobile-section--profile.is-other-open.is-highlights-expanded > .profile-highlights-sheet {
+    position: relative;
+    top: auto;
+    left: auto;
+    right: auto;
+    bottom: auto;
+    z-index: auto;
+    flex: 0 0 auto;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    overflow: visible;
+  }
+
+  .profile-mobile-section--profile.is-other-open .profile-highlights-sheet > .profile-highlights-panel,
+  .profile-mobile-section--profile.is-other-open .profile-highlights-sheet.is-collapsed > .profile-highlights-panel {
+    display: flex;
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 220px;
+    overflow: visible;
+  }
+
+  .profile-mobile-section--profile.is-other-open .profile-highlights-podium {
+    height: auto;
+    min-height: 196px;
+  }
+
+  .profile-mobile-section--profile.is-other-open .profile-panel-grab {
+    display: none;
+  }
+
+  .profile-mobile-section--profile.is-other-open.is-highlights-expanded .profile-trading--combined.is-collapsed,
+  .profile-mobile-section--profile.is-other-open.is-highlights-expanded .profile-mobile-section-scroll > .profile-trading--combined.is-collapsed,
+  .profile-mobile-section--profile.is-other-open.is-highlights-expanded .profile-trading--combined.is-collapsed .profile-trading-body,
+  .profile-mobile-section--profile.is-other-open.is-highlights-expanded .profile-mobile-section-scroll > .profile-trading--combined.is-collapsed .profile-trading-body {
+    display: flex;
+  }
+
+  .profile-mobile-section--profile .profile-chart-head,
+  .profile-mobile-section--profile .profile-chart-head-top,
+  .profile-mobile-section--profile .profile-chart-legend {
+    flex: 0 0 auto;
+  }
+
+  .profile-mobile-section--profile .profile-chart-surface {
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .profile-mobile-section--profile .profile-chart-surface > .chart-container,
+  .profile-mobile-section--profile .profile-chart-surface > .chart-state-view {
+    flex: 1 1 0;
+    min-height: 0;
+    width: 100%;
+    height: auto;
+  }
+
+  .profile-mobile-section--profile .profile-lootboxes-panel--half .profile-lootboxes-strip {
+    display: block;
+    flex: 0 0 auto;
+    min-height: 0;
+    height: auto;
+    overflow-x: auto;
+    overflow-y: visible;
+  }
+
+  .profile-mobile-section--profile .profile-lootboxes-panel--half .profile-lootboxes-row {
+    flex: 0 0 auto;
+    min-height: var(--lootbox-size, 48px);
+    height: auto;
+  }
+
+  /* Identity card — sized to hold weight next to Trading Data */
+  .profile-mobile-section .profile-card {
+    width: 100%;
+    max-width: none;
+    display: grid;
+    grid-template-columns: clamp(72px, 13vh, 96px) minmax(0, 1fr);
+    grid-template-areas:
+      'avatar name'
+      'avatar meta'
+      'avatar xp'
+      'stats stats';
+    column-gap: clamp(10px, 2vw, 14px);
+    row-gap: clamp(4px, 0.9vh, 8px);
+    align-items: center;
+    justify-items: stretch;
+    padding: clamp(12px, 1.9vh, 18px) clamp(12px, 2.4vw, 16px) clamp(10px, 1.6vh, 14px);
+  }
+
+  .profile-mobile-section .profile-card-actions {
+    top: 10px;
+    right: 10px;
+  }
+
+  .profile-mobile-section .profile-edit-btn {
+    width: clamp(24px, 3.6vh, 28px);
+    height: clamp(24px, 3.6vh, 28px);
+  }
+
+  .profile-mobile-section .profile-avatar {
+    grid-area: avatar;
+    width: clamp(72px, 13vh, 96px);
+    max-width: clamp(72px, 13vh, 96px);
+    aspect-ratio: 1;
+    border-radius: 12px;
+    align-self: start;
+  }
+
+  .profile-mobile-section .profile-identity-name-row {
+    grid-area: name;
+    justify-content: flex-start;
+    padding-right: 96px;
+  }
+
+  .profile-mobile-section .profile-card-name,
+  .profile-mobile-section .profile-card-name-input {
+    font-size: clamp(15px, 2.4vh, var(--type-title));
+  }
+
+  .profile-mobile-section .profile-card-name-input {
+    width: 100%;
+  }
+
+  .profile-mobile-section .profile-identity-meta {
+    grid-area: meta;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: clamp(5px, 1vh, 8px);
+  }
+
+  .profile-mobile-section .profile-trader-badge,
+  .profile-mobile-section .profile-level {
+    font-size: clamp(10px, 1.55vh, var(--type-meta));
+  }
+
+  .profile-mobile-section .profile-xp-block {
+    grid-area: xp;
+    gap: 4px;
+  }
+
+  .profile-mobile-section .profile-xp-label {
+    text-align: left;
+    font-size: clamp(9px, 1.4vh, var(--type-meta));
+  }
+
+  .profile-mobile-section .profile-xp-track {
+    height: clamp(4px, 0.75vh, 6px);
+  }
+
+  .profile-mobile-section .profile-social-stats {
+    grid-area: stats;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px;
+    margin-top: clamp(4px, 0.9vh, 8px);
+    padding: clamp(6px, 1vh, 10px) clamp(6px, 1.2vw, 10px);
+    border: 1px solid var(--profile-border);
+    border-radius: 12px;
+    background: radial-gradient(circle at 18% 30%, rgba(255, 106, 0, 0.12), transparent 55%),
+      radial-gradient(circle at 80% 70%, rgba(255, 94, 98, 0.1), transparent 60%),
+      rgba(0, 0, 0, 0.38);
+    box-shadow: var(--profile-inset-top), 0 8px 28px rgba(0, 0, 0, 0.22);
+  }
+
+  .profile-mobile-section .profile-social-stat {
+    flex: 1 1 0;
+    justify-content: center;
+    min-width: 0;
+    padding: 0 2px;
+  }
+
+  .profile-mobile-section .profile-social-label {
+    font-size: clamp(9px, 1.35vh, var(--type-meta));
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+  }
+
+  .profile-mobile-section .profile-social-value {
+    font-size: clamp(13px, 2.1vh, var(--type-stat-lg));
+    color: var(--profile-ink);
+    font-weight: var(--weight-semibold, 600);
+    line-height: 1.1;
+  }
+
+  .profile-mobile-section .profile-card-social-actions {
+    grid-area: stats;
+    flex-direction: row;
+    align-items: stretch;
+    gap: 8px;
+    margin-top: clamp(4px, 0.9vh, 8px);
+    padding-top: clamp(8px, 1.3vh, 12px);
+    border-top: 1px solid var(--profile-border-soft);
+  }
+
+  .profile-mobile-section .profile-social-action {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 8px 10px;
+    font-size: clamp(10px, 1.5vh, 11px);
+    gap: 6px;
+  }
+
+  .profile-mobile-section .profile-social-panel {
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .profile-mobile-section .profile-social-panel-metrics {
+    gap: 0;
+    align-items: center;
+    justify-content: space-around;
+    min-height: 56px;
+    padding: clamp(8px, 1.2vh, 14px) clamp(10px, 2vw, 14px);
+    border-radius: 12px;
+    border: 1px solid var(--profile-border);
+    background: radial-gradient(circle at 18% 30%, rgba(255, 106, 0, 0.12), transparent 55%),
+      radial-gradient(circle at 80% 70%, rgba(255, 94, 98, 0.1), transparent 60%),
+      rgba(0, 0, 0, 0.38);
+    box-shadow: var(--profile-inset-top), 0 8px 28px rgba(0, 0, 0, 0.22);
+  }
+
+  .profile-mobile-section .profile-social-metric {
+    padding: 0 6px;
+    gap: 1px;
+    justify-content: center;
+  }
+
+  .profile-mobile-section .profile-social-metric-v {
+    font-size: clamp(12px, 2vh, 16px);
+    font-weight: var(--weight-semibold, 600);
+    line-height: 1.1;
+    color: var(--profile-ink);
+  }
+
+  .profile-mobile-section .profile-social-metric-k {
+    font-size: clamp(8px, 1.3vh, 11px);
+    letter-spacing: 0.06em;
+    color: var(--profile-label-soft);
+  }
+
+  .profile-mobile-section .profile-trading {
+    min-height: 0;
+    padding: 8px;
+    gap: 6px;
+  }
+
+  .profile-mobile-section .profile-trading-top {
+    margin-bottom: 0;
+    flex-shrink: 0;
+  }
+
+  .profile-mobile-section .profile-trading--combined .profile-trading-top {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+
+  .profile-mobile-section .profile-trading-tabs {
+    height: 22px;
+  }
+
+  .profile-mobile-section .profile-trading-tab {
+    font-size: 10px;
+    padding: 0 10px;
+  }
+
+  /* Stats blocks — scale type up on taller phones; stay compact on short ones. */
+  .profile-mobile-section .profile-trading-summary {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 56px;
+    padding: clamp(8px, 1.2vh, 14px) clamp(10px, 2vw, 14px);
+    gap: clamp(10px, 1.8vw, 16px);
+  }
+
+  .profile-mobile-section .profile-summary-left {
+    flex: 0 0 auto;
+    justify-content: center;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .profile-mobile-section .profile-summary-label {
+    font-size: clamp(8px, 1.35vh, 11px);
+    letter-spacing: 0.08em;
+  }
+
+  .profile-mobile-section .profile-summary-value {
+    /* Height grows the figure; width caps it so a narrow phone still fits Net PnL beside the grid. */
+    font-size: clamp(15px, min(3vh, 6.4vw), 26px);
+    line-height: 1.05;
+    font-weight: var(--weight-bold);
+  }
+
+  .profile-mobile-section .profile-summary-right {
+    flex: 1 1 auto;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: auto;
+    min-width: 0;
+    gap: clamp(8px, 1.6vh, 14px) clamp(12px, 2vw, 18px);
+    align-content: center;
+    align-items: start;
+  }
+
+  .profile-mobile-section .profile-summary-kv {
+    align-items: flex-end;
+    gap: 1px;
+  }
+
+  .profile-mobile-section .profile-summary-k {
+    font-size: clamp(8px, 1.3vh, 11px);
+    letter-spacing: 0.06em;
+  }
+
+  .profile-mobile-section .profile-summary-v {
+    font-size: clamp(12px, 2vh, 16px);
+    font-weight: var(--weight-semibold, 600);
+    line-height: 1.1;
+  }
+
+  .profile-mobile-section .profile-trading-details {
+    display: grid;
+    padding: clamp(8px, 1.2vh, 14px) clamp(10px, 2vw, 14px);
+    gap: clamp(6px, 1.2vh, 12px) clamp(12px, 2vw, 16px);
+    align-content: center;
+  }
+
+  .profile-mobile-section .profile-detail-k {
+    font-size: clamp(9px, 1.4vh, 12px);
+  }
+
+  .profile-mobile-section .profile-detail-v {
+    font-size: clamp(12px, 2vh, 16px);
+    font-weight: var(--weight-semibold, 600);
+    line-height: 1.1;
+  }
+
+  .profile-mobile-section .profile-trading-body {
+    gap: clamp(6px, 1vh, 10px);
+  }
+
+  .profile-mobile-section .profile-charts {
+    padding: 0;
+    gap: 6px;
+  }
+
+  .profile-mobile-section .profile-charts--embedded {
+    padding: 0;
+    background: transparent;
+    border: none;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .profile-mobile-section .profile-highlights-panel {
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
+    padding: clamp(4px, 0.8vh, 8px) clamp(4px, 0.8vh, 8px) 0;
+  }
+
+  .profile-mobile-section .profile-highlights-sheet > .profile-highlights-panel {
+    padding: 0 8px 0;
+  }
+
+  .profile-mobile-section .profile-highlights-empty {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: clamp(8px, 1.4vh, 14px) 10px;
+  }
+
+  .profile-mobile-section .profile-highlights-podium {
+    flex: 1 1 auto;
+    justify-content: center;
+    align-items: stretch;
+    min-height: 0;
+    height: 100%;
+  }
+
+  .profile-mobile-section .profile-highlight-stage {
+    height: 100%;
+    max-height: none;
+    max-width: clamp(108px, 27vw, 140px);
+    padding-top: 16px;
+  }
+
+  .profile-mobile-section .profile-highlight-stage--place-1 {
+    max-width: clamp(122px, 31vw, 158px);
+    padding-top: 26px;
+  }
+
+  .profile-mobile-section .profile-highlight-stage--place-2 {
+    padding-top: 30px;
+  }
+
+  .profile-mobile-section .profile-highlight-stage--place-3 {
+    max-width: clamp(98px, 24vw, 128px);
+    padding-top: 36px;
+  }
+
+  .profile-mobile-section .profile-highlight-podium-base {
+    flex: 0 1 auto;
+  }
+
+  .profile-mobile-section .profile-highlight-card {
+    min-height: 96px;
+    width: 100%;
+    flex: 1 1 0;
+    height: auto;
+    max-height: none;
+    align-self: stretch;
+    max-width: none;
+  }
+
+  /* Fixed lootbox band — chips keep a real size on short phones. */
+  .profile-mobile-section .profile-lootboxes-panel {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 72px;
+    max-height: none;
+  }
+
+  .profile-mobile-section .profile-lootboxes-panel--half {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 72px;
+    max-height: none;
+  }
+
+  .profile-mobile-section .profile-lootboxes-panel--half .profile-lootboxes-strip {
+    display: block;
+    flex: 0 0 auto;
+    min-height: 0;
+    height: auto;
+    overflow-x: auto;
+    overflow-y: visible;
+  }
+
+  .profile-mobile-section .profile-lootboxes-panel {
+    padding: clamp(4px, 0.8vh, 8px);
+    gap: clamp(2px, 0.5vh, 6px);
+  }
+
+  .profile-mobile-section .profile-lootboxes-panel.profile-social-panel {
+    padding: 8px;
+    gap: 6px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  .profile-mobile-section .profile-last-trades,
+  .profile-mobile-section .profile-side-panel {
+    height: auto;
+    min-height: 0;
+    overflow: visible;
+    padding: 8px 10px;
+    gap: 6px;
+  }
+
+  /* Trades: positions on top, activity tape below — each lock to half the page. */
+  .profile-mobile-section--activity {
+    overflow: hidden;
+    gap: 8px;
+  }
+
+  .profile-mobile-section--activity > .profile-last-trades,
+  .profile-mobile-section--activity > .profile-side-panel {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 0;
+    max-height: none;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .profile-mobile-section--activity .profile-tape-head {
+    flex: 0 0 auto;
+    min-height: 0;
+    align-items: center;
+  }
+
+  .profile-mobile-section--activity .profile-section-title {
+    flex: 0 0 auto;
+    line-height: 1;
+  }
+
+  .profile-mobile-section--activity .profile-positions-head {
+    flex: 0 0 auto;
+    min-height: 0;
+    align-items: center;
+  }
+
+  .profile-mobile-section--activity .profile-trades-list,
+  .profile-mobile-section--activity .profile-positions {
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: none;
+    overflow: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+}
+
+.profile-guest-peek-dots {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-guest-peek-dot {
+  appearance: none;
+  position: relative;
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.04);
+  opacity: 0.42;
+  cursor: pointer;
+}
+
+.profile-guest-peek-dot.is-active {
+  opacity: 1;
+  border-color: transparent;
+  box-shadow: 0 0 0 2px #ff9966;
+}
+
+.profile-guest-peek-dot img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 50%;
+}
+
+.profile-guest-peek-dot span {
+  position: absolute;
+  right: -4px;
+  bottom: -4px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 3px;
+  border-radius: 999px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8px;
+  font-weight: 800;
+  color: #1a0b08;
+  background: #c5c7ce;
+}
+
+.profile-guest-peek-dot.is-active span {
+  background: #ffb347;
+}
+
+.profile-guest-rank-chip {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  z-index: 2;
+  padding: 3px 7px;
+  border-radius: 999px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1a0b08;
+  background: var(--gradient-card-header, linear-gradient(135deg, #ff9966 0%, #ff5e62 100%));
+}
+
+.profile-guest-cta {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+}
+
+.profile-guest-cta--footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 0;
+  padding: 0 var(--space-md);
+  border-radius: 0;
+  border: none;
+  background: transparent;
+  overflow: visible;
+}
+
+.profile-guest-cta--footer .profile-guest-cta-body {
+  display: none;
+}
+
+.profile-guest-cta--footer .profile-guest-cta-hook {
+  padding-right: 56px;
+}
+
+.profile-guest-cta--footer .profile-guest-cta-btn-wrap {
+  position: relative;
+  align-self: stretch;
+  isolation: isolate;
+  overflow: visible;
+}
+
+.profile-guest-cta--footer .profile-guest-cta-btn {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  margin-top: 0;
+  text-align: center;
+  overflow: hidden;
+}
+
+.profile-guest-cta-mascot {
+  position: absolute;
+  z-index: 0;
+  right: 6px;
+  bottom: 34px;
+  height: 54px;
+  width: auto;
+  pointer-events: none;
+  user-select: none;
+}
+
+.profile-guest-cta-hook {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--type-card-header);
+  font-weight: 800;
+  color: #fff;
+  line-height: 1.3;
+}
+
+.profile-guest-cta-body {
+  margin: 0;
+  font-size: var(--type-meta, 11px);
+  font-weight: 500;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.profile-guest-cta-btn {
+  appearance: none;
+  position: relative;
+  align-self: flex-start;
+  margin-top: 2px;
+  border: none;
+  border-radius: 10px;
+  padding: 8px 12px;
+  font-size: var(--type-card-header);
+  font-weight: 800;
+  color: #1a0b08;
+  background: var(--gradient-card-header, linear-gradient(135deg, #ff9966 0%, #ff5e62 100%));
+  cursor: pointer;
+  overflow: visible;
+}
+
+@media (max-width: 900px) {
+  .profile-guest-cta--banner {
+    flex-shrink: 0;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin: 0 0 clamp(6px, 1vh, 8px);
+    padding: 8px 10px;
+    border-radius: 12px;
+    border: 1px solid rgba(255, 153, 102, 0.28);
+    background:
+      linear-gradient(180deg, rgba(255, 153, 102, 0.12) 0%, rgba(255, 255, 255, 0.03) 100%);
+  }
+
+  .profile-guest-cta--banner .chart-eyebrow {
+    display: none;
+  }
+
+  .profile-guest-cta--banner .profile-guest-cta-hook {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 11px;
+    line-height: 1.25;
+  }
+
+  .profile-guest-cta--banner .profile-guest-cta-body {
+    display: none;
+  }
+
+  .profile-guest-cta--banner .profile-guest-cta-btn-wrap {
+    flex: 0 0 auto;
+    align-self: center;
+  }
+
+  .profile-guest-cta--banner .profile-guest-cta-btn {
+    flex: 0 0 auto;
+    align-self: center;
+    width: auto;
+    margin-top: 0;
+    padding: 7px 10px;
+    font-size: 11px;
+  }
+
+  .profile-guest-cta--banner .profile-guest-cta-mascot {
+    display: none;
+  }
+}
+
+.profile-avatar-img--empty {
+  background: rgba(255, 255, 255, 0.06);
+}

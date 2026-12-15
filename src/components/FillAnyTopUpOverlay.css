@@ -1,0 +1,165 @@
+.fill-any-topup-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 8200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px 12px calc(20px + env(safe-area-inset-bottom, 0px));
+  background: rgba(0, 0, 0, 0.62);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.fill-any-topup-sheet {
+  width: min(360px, 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 153, 102, 0.28);
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.004)),
+    #0c0c0e;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.05),
+    0 16px 36px rgba(0, 0, 0, 0.55);
+}
+
+.fill-any-topup-sheet--inline {
+  position: static;
+  width: 100%;
+  min-width: 0;
+  transform: none;
+  padding: 0;
+  gap: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+}
+
+.fill-any-topup-head {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.fill-any-topup-sheet--inline .fill-any-topup-head {
+  justify-content: center;
+  min-height: 40px;
+  padding: 8px 10px 7px;
+}
+
+.fill-any-topup-kicker {
+  font-size: var(--type-meta);
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #ff9966;
+}
+
+.fill-any-topup-sheet--inline .fill-any-topup-kicker {
+  color: rgba(255, 255, 255, 0.42);
+  letter-spacing: 0.08em;
+}
+
+.fill-any-topup-title {
+  margin: 0;
+  font-size: var(--type-body);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #fff;
+  line-height: 1.3;
+}
+
+.fill-any-topup-sheet--inline .fill-any-topup-title {
+  font-size: var(--type-card-header, var(--type-body));
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.fill-any-topup-copy {
+  margin: 0;
+  font-size: var(--type-meta);
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.58);
+}
+
+.fill-any-topup-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.fill-any-topup-sheet--inline .fill-any-topup-actions {
+  margin: 0;
+  gap: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.fill-any-topup-btn {
+  appearance: none;
+  min-height: 32px;
+  padding: 0 8px;
+  border-radius: 8px;
+  font: inherit;
+  font-size: var(--type-meta);
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.fill-any-topup-sheet--inline .fill-any-topup-btn {
+  border-radius: 0;
+  padding: 8px 8px;
+}
+
+.fill-any-topup-btn--keep {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.72);
+}
+
+.fill-any-topup-sheet--inline .fill-any-topup-btn--keep {
+  border: none;
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.035);
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.fill-any-topup-btn--bump {
+  border: 1px solid rgba(255, 153, 102, 0.4);
+  background: rgba(255, 153, 102, 0.16);
+  color: #ffb38a;
+}
+
+.fill-any-topup-sheet--inline .fill-any-topup-btn--bump {
+  border: none;
+}
+
+.fill-any-topup-sheet--inline.fill-any-topup-sheet--no .fill-any-topup-btn--bump {
+  background: rgba(255, 77, 77, 0.1);
+  color: #ff8a8a;
+}
+
+.fill-any-topup-sheet--inline.fill-any-topup-sheet--yes .fill-any-topup-btn--bump {
+  background: rgba(45, 213, 110, 0.1);
+  color: #6ee7a0;
+}
+
+.fill-any-topup-btn--keep:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.fill-any-topup-btn--bump:hover {
+  background: rgba(255, 153, 102, 0.24);
+}
+
+.fill-any-topup-sheet--inline.fill-any-topup-sheet--no .fill-any-topup-btn--bump:hover,
+.fill-any-topup-sheet--inline.fill-any-topup-sheet--yes .fill-any-topup-btn--bump:hover,
+.fill-any-topup-sheet--inline .fill-any-topup-btn--keep:hover {
+  color: #fff;
+}

@@ -1,0 +1,280 @@
+.profile-charts {
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+}
+
+.profile-chart-head-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  min-width: 0;
+}
+
+.profile-chart-time-selector {
+  flex-shrink: 0;
+}
+
+.profile-chart-time-selector .time-btn {
+  font-weight: 700;
+}
+
+.profile-chart-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.profile-chart-surface {
+  flex: 1;
+  min-height: 0;
+  border-radius: 12px;
+  background: rgba(0, 0, 0, 0.32);
+  border: 1px solid var(--profile-border-soft);
+  overflow: hidden;
+  display: flex;
+  align-items: stretch;
+  justify-content: stretch;
+  position: relative;
+}
+
+.profile-chart-tooltip {
+  position: absolute;
+  top: 10px;
+  pointer-events: none;
+  z-index: 10;
+  background: rgba(14, 14, 16, 0.96);
+  border: 1px solid var(--profile-border);
+  border-radius: 8px;
+  padding: 8px 11px;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  white-space: nowrap;
+  box-shadow:
+    0 0 0 1px rgba(0, 0, 0, 0.35) inset,
+    0 12px 32px rgba(0, 0, 0, 0.48);
+}
+
+.pct-tip-label {
+  font-size: var(--type-meta);
+  font-family: var(--profile-font-ui);
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.78);
+  margin-bottom: 1px;
+  text-transform: none;
+}
+
+.profile-chart-scrub-time {
+  position: absolute;
+  bottom: 6px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  z-index: 11;
+  padding: 2px 7px;
+  border-radius: 6px;
+  background: rgba(14, 14, 16, 0.92);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  font-family: var(--font-mono, var(--profile-font-ui));
+  font-size: var(--type-label);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.88);
+  white-space: nowrap;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+  max-width: calc(100% - 12px);
+}
+
+.profile-chart-empty-hint {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 2;
+  font-family: var(--profile-font-ui);
+  font-size: var(--type-meta);
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.profile-chart-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+  justify-content: flex-start;
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+
+.profile-charts--embedded {
+  flex: 1 1 0;
+  min-height: 0;
+  height: 100%;
+  width: 100%;
+  padding: 0;
+  gap: 6px;
+  /* Sit flush in the Trading Data panel — no nested card around legend+chart. */
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.profile-charts--embedded .profile-chart-head {
+  gap: 4px;
+}
+
+.profile-charts--embedded .profile-chart-legend {
+  gap: 10px;
+}
+
+.profile-charts--embedded .profile-chart-surface {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.profile-charts--embedded .profile-chart-surface > .chart-container,
+.profile-charts--embedded .profile-chart-surface > .chart-state-view {
+  flex: 1 1 0;
+  min-height: 0;
+  width: 100%;
+  height: auto;
+}
+
+.profile-chart-legend .chart-legend-item {
+  gap: 7px;
+  font-size: var(--type-meta);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.profile-chart-legend .chart-legend-swatch {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: none;
+}
+
+.profile-chart-svg {
+  width: 100%;
+  height: 100%;
+}
+
+/* Quiet min/max scale hints so the plot has a readable magnitude */
+.profile-chart-scale {
+  position: absolute;
+  left: 8px;
+  pointer-events: none;
+  font-family: var(--font-mono);
+  font-size: var(--type-label);
+  font-weight: var(--weight-semibold);
+  font-variant-numeric: tabular-nums;
+  color: rgba(255, 255, 255, 0.35);
+  line-height: 1;
+}
+
+.profile-chart-scale--max {
+  top: 6px;
+}
+
+/* A big peak should read like a result, not a quiet axis tick. */
+.profile-chart-scale--max.is-hype {
+  font-family: var(--font-ui, 'Inter', sans-serif);
+  font-size: 18px;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  color: #ff8f32;
+  text-shadow:
+    0 0 16px rgba(255, 143, 50, 0.55),
+    0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.profile-chart-scale--max.is-hype.is-neg {
+  color: var(--chart-loss, #ff4d4d);
+  text-shadow:
+    0 0 16px rgba(255, 77, 77, 0.45),
+    0 1px 0 rgba(0, 0, 0, 0.35);
+}
+
+.profile-chart-scale--min {
+  bottom: 6px;
+}
+
+@media (min-width: 901px) {
+  .profile-panel .profile-charts {
+    padding: 12px;
+    gap: 8px;
+    min-height: 0;
+  }
+
+  .profile-panel .profile-chart-head-top {
+    gap: 8px;
+  }
+
+  .profile-panel .profile-chart-time-selector .time-btn {
+    font-size: var(--type-meta);
+    padding: 3px 8px;
+  }
+
+  .profile-panel .profile-chart-head {
+    gap: 6px;
+  }
+
+  .profile-panel .profile-chart-surface {
+    border-radius: 10px;
+    min-height: 0;
+  }
+
+  .profile-panel .profile-chart-legend {
+    gap: 11px;
+  }
+
+  .profile-panel .profile-chart-legend .chart-legend-item {
+    font-size: var(--type-meta);
+    gap: 6px;
+  }
+
+  .profile-panel .profile-chart-legend .chart-legend-swatch {
+    width: 7px;
+    height: 7px;
+  }
+}
+
+@media (max-width: 900px) {
+  .profile-charts {
+    min-height: 0;
+  }
+
+  .profile-chart-legend {
+    flex-wrap: wrap;
+    row-gap: 6px;
+  }
+
+  .profile-chart-surface {
+    flex: 0 0 auto;
+    min-height: clamp(132px, 36vw, 170px);
+    height: clamp(132px, 36vw, 170px);
+  }
+
+  .profile-mobile-section--profile .profile-chart-surface {
+    flex: 1 1 0;
+    min-height: 0;
+    height: auto;
+  }
+}

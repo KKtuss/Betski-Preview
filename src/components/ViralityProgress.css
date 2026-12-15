@@ -1,0 +1,412 @@
+.chart-panel .virality-progress {
+  flex: 0 0 auto;
+  width: 100%;
+  min-width: 0;
+  margin-top: 10px;
+  padding: 10px 0 0;
+  box-sizing: border-box;
+  background: transparent;
+  border: none;
+  border-top: 1px solid rgba(255, 255, 255, 0.07);
+}
+
+.virality-progress__head {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  margin-bottom: 8px;
+}
+
+.virality-progress__kicker {
+  justify-self: start;
+  line-height: 1;
+}
+
+.virality-progress__metrics {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  justify-self: center;
+  width: 100%;
+  gap: 8px;
+}
+
+.virality-progress__metric-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.38);
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+/* Four samples of the same card-header sweep, left to right. */
+.virality-progress__metric-btn--views {
+  --vp-metric: #ff9966;
+}
+.virality-progress__metric-btn--likes {
+  --vp-metric: #ff8664;
+}
+.virality-progress__metric-btn--shares {
+  --vp-metric: #ff7263;
+}
+.virality-progress__metric-btn--comments {
+  --vp-metric: #ff5e62;
+}
+
+/* Selected metric → its betski color */
+.virality-progress__metric-btn.is-on {
+  color: var(--vp-metric);
+}
+
+/* Available metrics on combined → each keeps its betski color */
+.virality-progress__metric-btn.is-mixed {
+  color: var(--vp-metric);
+}
+
+.virality-progress__metric-btn:not(:disabled):hover {
+  color: var(--vp-metric, rgba(255, 255, 255, 0.92));
+  filter: brightness(1.12);
+}
+
+.virality-progress__metric-btn.is-off,
+.virality-progress__metric-btn:disabled {
+  color: rgba(255, 255, 255, 0.16);
+  cursor: default;
+  opacity: 1;
+  filter: none;
+}
+
+.virality-progress__metric-btn:focus-visible {
+  outline: 1px solid color-mix(in srgb, var(--vp-metric, #fff) 55%, transparent);
+  outline-offset: 1px;
+}
+
+.virality-progress--weights .virality-progress__metrics {
+  gap: 10px;
+  align-items: center;
+}
+
+.virality-progress--weights .virality-progress__metric-btn {
+  --vp-icon: 14px;
+  --vp-pct: 9px;
+  --vp-gap: 2px;
+  flex-direction: column;
+  justify-content: flex-start;
+  width: auto;
+  min-width: 22px;
+  /* Icon + gap + % — fixed so the panel never jumps. */
+  height: calc(var(--vp-icon) + var(--vp-gap) + var(--vp-pct));
+  gap: var(--vp-gap);
+}
+
+/* Sit level with VIRALITY / mult until the % lands, then raise.
+   Transition lives on the resting styles so hop-out is as smooth as hop-in. */
+.virality-progress--weights .virality-progress__metric-btn > svg {
+  flex: 0 0 auto;
+  transform: translateY(calc((var(--vp-gap) + var(--vp-pct)) / 2));
+  transition: transform 0.34s cubic-bezier(0.22, 0.9, 0.28, 1);
+}
+
+.virality-progress__metric-pct {
+  display: block;
+  flex: 0 0 auto;
+  height: var(--vp-pct, 1em);
+  overflow: hidden;
+  opacity: 0;
+  font-size: var(--vp-pct, 9px);
+  font-weight: 800;
+  letter-spacing: 0;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: inherit;
+  transition: opacity 0.28s ease;
+}
+
+.virality-progress__metric-pct-inner {
+  display: block;
+  transform: translateY(100%);
+  transition: transform 0.34s cubic-bezier(0.22, 0.9, 0.28, 1);
+}
+
+/* Hop: lit icons only while Start / Now / Goal reel. */
+.virality-progress.is-metric-lit .virality-progress__metric-btn.is-mixed,
+.virality-progress.is-metric-lit .virality-progress__metric-btn.is-on {
+  filter: brightness(1.18);
+}
+
+/* After the other figures land — weighted icons raise; off ones stay centered. */
+.virality-progress.is-weights-in .virality-progress__metric-btn:not(.is-off) > svg {
+  transform: translateY(0);
+}
+
+.virality-progress.is-weights-in .virality-progress__metric-pct {
+  opacity: 1;
+}
+
+.virality-progress.is-weights-in .virality-progress__metric-pct-inner {
+  transform: translateY(0);
+}
+
+/* Phone chart/heatmap bars use a fixed icon box; let the percent sit under the icon. */
+@media (max-width: 900px) {
+  .chart-panel .virality-progress--weights .virality-progress__metrics {
+    gap: 6px;
+    align-items: center;
+  }
+
+  .chart-panel .virality-progress--weights .virality-progress__metric-btn {
+    --vp-icon: 14px;
+    --vp-pct: 8px;
+    --vp-gap: 1px;
+    flex-direction: column;
+    width: auto;
+    min-width: 18px;
+    height: calc(var(--vp-icon) + var(--vp-gap) + var(--vp-pct));
+    gap: var(--vp-gap);
+  }
+}
+
+.virality-progress {
+  /* Same pair as --gradient-card-header, run along the track so the bar,
+     the icons, and the live figures are one material. */
+  --vp-grad: linear-gradient(90deg, #ff9966 0%, #ff5e62 100%);
+  --vp-fill: var(--vp-grad);
+}
+
+.virality-progress__mult {
+  justify-self: end;
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.28em;
+  font-size: var(--type-meta);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--gradient-card-header);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.virality-progress__mult-sep,
+.virality-progress__stat.is-now strong {
+  background: var(--gradient-card-header);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* Digits paint their own fill. The wrapper clip made the reel glyphs vanish. */
+.virality-progress__stat.is-now .roulette-digit,
+.virality-progress__stat.is-now .roulette-digit-item,
+.virality-progress__stat.is-now .roulette-stat-item,
+.virality-progress__stat.is-now .roulette-stat-fade-from,
+.virality-progress__stat.is-now .roulette-stat-fade-to,
+.virality-progress__mult .roulette-digit,
+.virality-progress__mult .roulette-digit-item,
+.virality-progress__mult .roulette-stat-item,
+.virality-progress__mult .roulette-stat-fade-from,
+.virality-progress__mult .roulette-stat-fade-to {
+  background-image: var(--gradient-card-header);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.virality-progress.is-hit .virality-progress__mult,
+.virality-progress.is-hit .virality-progress__mult-sep,
+.virality-progress.is-hit .virality-progress__stat.is-now strong,
+.virality-progress.is-hit .virality-progress__stat.is-now .roulette-digit,
+.virality-progress.is-hit .virality-progress__stat.is-now .roulette-digit-item,
+.virality-progress.is-hit .virality-progress__stat.is-now .roulette-stat-item,
+.virality-progress.is-hit .virality-progress__mult .roulette-digit,
+.virality-progress.is-hit .virality-progress__mult .roulette-digit-item,
+.virality-progress.is-hit .virality-progress__mult .roulette-stat-item {
+  background: none;
+  -webkit-text-fill-color: var(--color-green, #2dd56e);
+  color: var(--color-green, #2dd56e);
+}
+
+.virality-progress.is-hit .virality-progress__metric-btn.is-mixed,
+.virality-progress.is-hit .virality-progress__metric-btn.is-on {
+  color: var(--color-green, #2dd56e);
+  filter: none;
+}
+
+.virality-progress__bar {
+  position: relative;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.08);
+  container-type: inline-size;
+}
+
+.virality-progress__fill {
+  height: 100%;
+  border-radius: inherit;
+  background-image: var(--vp-fill);
+  background-repeat: no-repeat;
+  background-size: 100cqi 100%;
+  background-position: left center;
+  /* Framer Motion owns width (same as .wager-heatmap-pool-fill). */
+  width: 0;
+  min-width: 0;
+}
+
+.virality-progress.is-hit .virality-progress__fill {
+  background-image: linear-gradient(90deg, rgba(45, 213, 110, 0.55), #2dd56e);
+}
+
+.virality-progress__mark {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 100%;
+  background: rgba(255, 255, 255, 0.85);
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+.virality-progress__mark--start {
+  width: 1px;
+  background: rgba(255, 255, 255, 0.7);
+  box-shadow: 0 0 0 0.5px rgba(0, 0, 0, 0.45);
+}
+
+.virality-progress__mark--goal {
+  left: auto;
+  right: 0;
+  transform: none;
+  background: rgba(255, 255, 255, 0.28);
+}
+
+.virality-progress__nums {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.virality-progress__stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.virality-progress__stat:nth-child(2) {
+  align-items: center;
+  text-align: center;
+}
+
+.virality-progress__stat:nth-child(3) {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.virality-progress__stat > span {
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.virality-progress__stat strong {
+  font-size: var(--type-stat-lg);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: #f5f5f5;
+  line-height: 1.05;
+}
+
+.virality-progress__stat strong {
+  overflow: visible;
+}
+
+.virality-progress--compact .virality-progress__head {
+  display: flex;
+  justify-content: center;
+  grid-area: head;
+  margin-bottom: 0;
+}
+
+.virality-progress--compact .virality-progress__kicker,
+.virality-progress--compact .virality-progress__mult {
+  display: none;
+}
+
+.virality-progress--compact {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto auto;
+  grid-template-areas:
+    'head head head head'
+    'start bar now goal';
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 6px;
+}
+
+.virality-progress--compact .virality-progress__metrics {
+  width: auto;
+  gap: 12px;
+}
+
+.virality-progress--compact .virality-progress__metric-btn {
+  width: 28px;
+  height: 28px;
+}
+
+.virality-progress--compact .virality-progress__bar {
+  grid-area: bar;
+  height: 5px;
+}
+
+.virality-progress--compact .virality-progress__nums {
+  display: contents;
+  margin-top: 0;
+}
+
+.virality-progress--compact .virality-progress__stat {
+  gap: 0;
+}
+
+.virality-progress--compact .virality-progress__stat > span {
+  display: none;
+}
+
+.virality-progress--compact .virality-progress__stat strong {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  line-height: 1;
+}
+
+.virality-progress--compact .virality-progress__stat:nth-child(1) {
+  grid-area: start;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.virality-progress--compact .virality-progress__stat.is-now,
+.virality-progress--compact .virality-progress__stat:nth-child(2) {
+  grid-area: now;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.virality-progress--compact .virality-progress__stat:nth-child(3) {
+  grid-area: goal;
+  align-items: flex-end;
+  text-align: right;
+}

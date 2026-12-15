@@ -1,0 +1,395 @@
+.trades-tab {
+  display: flex;
+  flex-direction: column;
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  min-height: 0;
+  width: 100%;
+}
+
+.trades-tab-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px 10px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+}
+
+.trades-toolbar-end {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.trades-friendskis-btn {
+  appearance: none;
+  height: 24px;
+  padding: 0 9px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  font-family: var(--font-ui, inherit);
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.trades-friendskis-btn:hover {
+  color: rgba(255, 255, 255, 0.88);
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.trades-friendskis-btn.is-active {
+  color: var(--betski-friendski-bright, #d4b09a);
+  border-color: var(--betski-friendski-border, rgba(196, 154, 130, 0.32));
+  background: var(--betski-friendski-soft, rgba(196, 154, 130, 0.12));
+}
+
+.trades-filter-slider {
+  position: relative;
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+  padding: 1px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  height: 24px;
+  min-width: 132px;
+  isolation: isolate;
+  flex-shrink: 0;
+}
+
+.trades-filter-thumb {
+  position: absolute;
+  top: 1px;
+  bottom: 1px;
+  left: 1px;
+  width: calc(50% - 1px);
+  border-radius: 999px;
+  background: rgba(255, 153, 102, 0.22);
+  border: 1px solid rgba(255, 153, 102, 0.35);
+  box-shadow: 0 2px 10px rgba(255, 153, 102, 0.16);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.trades-filter-option {
+  position: relative;
+  z-index: 1;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  padding: 0 8px;
+  cursor: pointer;
+  border-radius: 999px;
+  font-family: var(--font-ui, inherit);
+  transition: color 0.18s ease;
+  white-space: nowrap;
+}
+
+.trades-filter-option:hover {
+  color: rgba(255, 255, 255, 0.85);
+}
+
+.trades-filter-option.is-active {
+  color: var(--betski-orange, #ff9966);
+}
+
+.trades-size-filter {
+  position: relative;
+  flex-shrink: 0;
+}
+
+.trades-size-filter-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.5);
+  cursor: pointer;
+  transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+}
+
+.trades-size-filter-btn:hover,
+.trades-size-filter-btn.is-open {
+  color: rgba(255, 255, 255, 0.88);
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.07);
+}
+
+.trades-size-filter-btn.is-active {
+  color: var(--betski-orange, #ff9966);
+  border-color: rgba(255, 153, 102, 0.4);
+  background: rgba(255, 153, 102, 0.12);
+}
+
+.trades-size-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  z-index: 8;
+  min-width: 108px;
+  padding: 4px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #141416;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
+.trades-size-menu-item {
+  display: block;
+  width: 100%;
+  padding: 6px 8px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 11px;
+  font-weight: 650;
+  text-align: left;
+  cursor: pointer;
+  font-variant-numeric: tabular-nums;
+}
+
+.trades-size-menu-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+  color: #fff;
+}
+
+.trades-size-menu-item.is-active {
+  color: var(--betski-orange, #ff9966);
+  background: rgba(255, 153, 102, 0.12);
+}
+
+.trades-list {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 0 0 10px;
+}
+
+.trades-virtual-body {
+  position: relative;
+}
+
+.trades-cols {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12.5rem, 1.2fr);
+  column-gap: 18px;
+  align-items: center;
+  padding: 6px 5px 5px 12px;
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: rgba(8, 8, 10, 0.92);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.trades-cols span {
+  font-size: 9.5px;
+  font-weight: 750;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.38);
+  line-height: 1;
+}
+
+.trades-empty {
+  padding: 28px 16px;
+  text-align: center;
+  color: rgba(255, 255, 255, 0.45);
+  font-size: 13px;
+}
+
+.trades-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(12.5rem, 1.2fr);
+  align-items: center;
+  column-gap: 18px;
+  padding: 10px 5px 8px 12px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+}
+
+.trades-metrics {
+  display: grid;
+  grid-template-columns: minmax(3.2rem, 1.05fr) minmax(0, 1fr) minmax(0, 1fr) 2.75rem;
+  align-items: center;
+  column-gap: 10px;
+  min-width: 0;
+  width: 100%;
+}
+
+.trades-metrics--header .trades-cols-action,
+.trades-metrics--header .trades-cols-size,
+.trades-metrics--header .trades-cols-price,
+.trades-metrics--header .trades-cols-age {
+  text-align: left;
+  justify-self: start;
+}
+
+.trades-identity {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  text-align: left;
+}
+
+.trades-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 0;
+  object-fit: contain;
+  flex-shrink: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  -webkit-mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 52%,
+    rgba(0, 0, 0, 0.55) 78%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    180deg,
+    #000 0%,
+    #000 52%,
+    rgba(0, 0, 0, 0.55) 78%,
+    transparent 100%
+  );
+}
+
+.trades-identity-text {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+
+.trades-handle {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 700;
+  color: #fff;
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.trades-friend-badge {
+  color: var(--betski-friendski, #c49a82);
+  font-size: 10px;
+  line-height: 1;
+  flex-shrink: 0;
+}
+
+.trades-meta {
+  font-size: 11px;
+  font-weight: 560;
+  color: rgba(255, 255, 255, 0.45);
+  line-height: 1.25;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.trades-action,
+.trades-size,
+.trades-price {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.01em;
+  line-height: 1.15;
+  text-align: left;
+  justify-self: start;
+  white-space: nowrap;
+}
+
+.trades-action {
+  font-size: 11px;
+  font-weight: 560;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.trades-size,
+.trades-price {
+  font-size: 13px;
+  font-weight: 750;
+}
+
+.trades-size {
+  color: #fff;
+}
+
+.trades-price.is-yes {
+  color: var(--color-green, #2dd56e);
+}
+
+.trades-price.is-no {
+  color: var(--color-red, #ff5e62);
+}
+
+.trades-age {
+  width: 100%;
+  font-size: 11px;
+  font-weight: 560;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.45);
+  line-height: 1.15;
+  text-align: left;
+  justify-self: start;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.trades-tab--compact .trades-tab-toolbar,
+.trades-tab--compact .trades-cols,
+.trades-tab--compact .trades-row {
+  padding-left: 8px;
+}
+
+.trades-tab--compact .trades-cols,
+.trades-tab--compact .trades-row {
+  padding-right: 5px;
+}
+
+.trades-tab--compact .trades-avatar {
+  width: 30px;
+  height: 30px;
+}
+
+.trades-tab--compact .trades-row {
+  padding-top: 8px;
+  padding-bottom: 6px;
+}

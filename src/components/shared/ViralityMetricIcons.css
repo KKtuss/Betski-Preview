@@ -1,0 +1,45 @@
+.virality-metric-icons {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+  line-height: 0;
+  vertical-align: middle;
+}
+
+.virality-metric-icons__item {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 14px;
+  height: 14px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.virality-metric-icons__item--views {
+  color: #ff9966;
+}
+
+.virality-metric-icons__item--likes {
+  color: #ff8664;
+}
+
+.virality-metric-icons__item--shares {
+  color: #ff7263;
+}
+
+.virality-metric-icons__item--comments {
+  color: #ff5e62;
+}
+
+.virality-metric-icons--compact .virality-metric-icons__item {
+  width: 12px;
+  height: 12px;
+  border-radius: 3px;
+  background: transparent;
+}
+
+.virality-metric-icons--compact {
+  gap: 2px;
+}

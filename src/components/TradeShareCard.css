@@ -1,0 +1,323 @@
+.trade-share-card {
+  width: 100%;
+  max-width: var(--size-420);
+  min-width: 0;
+  box-sizing: border-box;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.03);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+  color: #fff;
+  display: flex;
+  flex-direction: column;
+}
+
+.trade-share-card--clickable {
+  padding: 0;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.trade-share-head {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-xs);
+  padding: var(--space-sm) var(--space-sm) var(--space-xs);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+.trade-share-head-icon {
+  flex-shrink: 0;
+  margin-top: 2px;
+  color: #ff9966;
+}
+
+.trade-share-card--loss .trade-share-head-icon {
+  color: #ff6b6b;
+}
+
+.trade-share-title {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+  font-size: 13px;
+  line-height: 1.35;
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.trade-share-side-badge {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.08em;
+  padding: var(--space-2xs) var(--space-xs);
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.trade-share-side-badge--yes {
+  border-color: rgba(45, 213, 110, 0.28);
+  color: #2dd56e;
+  background: rgba(45, 213, 110, 0.08);
+}
+
+.trade-share-side-badge--no {
+  border-color: rgba(255, 107, 107, 0.28);
+  color: #ff6b6b;
+  background: rgba(255, 107, 107, 0.08);
+}
+
+.trade-share-main {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr);
+  gap: 10px;
+  padding: var(--space-sm) var(--space-sm) var(--space-sm) 10px;
+  align-items: center;
+}
+
+.trade-share-thumbs {
+  position: relative;
+  width: 84px;
+  height: 112px;
+  align-self: center;
+  flex-shrink: 0;
+  overflow: hidden;
+}
+
+.trade-share-thumb-item {
+  position: absolute;
+  top: 50%;
+  height: 96px;
+  width: auto;
+  aspect-ratio: 9 / 16;
+  border-radius: 7px;
+  object-fit: cover;
+  display: block;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(0, 0, 0, 0.35);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.38);
+}
+
+.trade-share-thumbs.is-count-1 .trade-share-thumb-item--1 {
+  left: 50%;
+  height: 108px;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+}
+
+.trade-share-thumbs.is-count-2 .trade-share-thumb-item--1 {
+  left: 4px;
+  height: 92px;
+  transform: translateY(-50%) rotate(-7deg);
+  z-index: 1;
+}
+
+.trade-share-thumbs.is-count-2 .trade-share-thumb-item--2 {
+  right: 2px;
+  height: 104px;
+  transform: translateY(-50%) rotate(6deg);
+  z-index: 2;
+}
+
+.trade-share-thumbs.is-count-3 .trade-share-thumb-item--1 {
+  left: 0;
+  height: 86px;
+  transform: translateY(-50%) rotate(-8deg);
+  z-index: 1;
+}
+
+.trade-share-thumbs.is-count-3 .trade-share-thumb-item--2 {
+  left: 50%;
+  height: 108px;
+  transform: translate(-50%, -50%);
+  z-index: 3;
+}
+
+.trade-share-thumbs.is-count-3 .trade-share-thumb-item--3 {
+  right: 0;
+  height: 86px;
+  transform: translateY(-50%) rotate(8deg);
+  z-index: 2;
+}
+
+.trade-share-content {
+  min-width: 0;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.trade-share-edge {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+  flex-shrink: 0;
+}
+
+.trade-share-edge--entry {
+  grid-column: 1;
+  grid-row: 1;
+  align-self: center;
+  align-items: flex-start;
+  text-align: left;
+}
+
+.trade-share-edge--exit {
+  grid-column: 3;
+  grid-row: 1;
+  align-self: center;
+  align-items: flex-end;
+  text-align: right;
+}
+
+.trade-share-edge-label {
+  font-size: 11px;
+  font-weight: var(--weight-bold);
+  letter-spacing: 0.08em;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.trade-share-edge-price {
+  font-size: 14px;
+  font-weight: var(--weight-bold);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
+  color: rgba(255, 255, 255, 0.88);
+}
+
+.trade-share-stats {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  width: 100%;
+  gap: var(--space-xs);
+}
+
+.trade-share-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.trade-share-stat:first-child {
+  align-items: flex-start;
+  text-align: left;
+}
+
+.trade-share-stat:nth-child(2) {
+  align-items: center;
+  text-align: center;
+}
+
+.trade-share-stat:last-child {
+  align-items: flex-end;
+  text-align: right;
+}
+
+.trade-share-stat-label {
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.trade-share-stat-value {
+  font-size: 11px;
+  font-weight: var(--weight-bold);
+  color: rgba(255, 255, 255, 0.88);
+  font-variant-numeric: tabular-nums;
+}
+
+.trade-share-stat-value--pos {
+  color: #2dd56e;
+}
+
+.trade-share-stat-value--neg {
+  color: #ff6b6b;
+}
+
+@media (max-width: 900px) {
+  .trade-share-card {
+    max-width: 100%;
+    border-radius: 10px;
+  }
+
+  .trade-share-head {
+    padding: 7px 9px 6px;
+    gap: var(--space-xs);
+  }
+
+  .trade-share-head-icon {
+    width: 12px;
+    height: 12px;
+  }
+
+  .trade-share-title {
+    font-size: 11px;
+    line-height: 1.3;
+  }
+
+  .trade-share-side-badge {
+    font-size: 11px;
+    padding: 3px 7px;
+  }
+
+  .trade-share-main {
+    grid-template-columns: 76px minmax(0, 1fr);
+    gap: 8px;
+    padding: var(--space-xs) var(--space-sm) var(--space-sm);
+  }
+
+  .trade-share-thumbs {
+    width: 76px;
+    height: 104px;
+  }
+
+  .trade-share-thumbs.is-count-1 .trade-share-thumb-item--1,
+  .trade-share-thumbs.is-count-3 .trade-share-thumb-item--2,
+  .trade-share-thumbs.is-count-2 .trade-share-thumb-item--2 {
+    height: 100px;
+  }
+
+  .trade-share-chart-band {
+    column-gap: 8px;
+    row-gap: 7px;
+  }
+
+  .trade-share-chart {
+    width: calc(100% - 12px);
+    max-width: calc(100% - 12px);
+    height: var(--size-40);
+    border-radius: 6px;
+  }
+
+  .trade-share-chart .discovery-sparkline {
+    height: var(--size-34);
+  }
+
+  .trade-share-edge-label {
+    font-size: 11px;
+  }
+
+  .trade-share-edge-price {
+    font-size: 11px;
+  }
+
+  .trade-share-stat-label {
+    font-size: 11px;
+  }
+
+  .trade-share-stat-value {
+    font-size: 11px;
+  }
+}

@@ -1,0 +1,755 @@
+.profile-wallet-popup {
+  width: min(440px, 100%);
+  max-height: min(640px, calc(100% - 24px));
+  padding: var(--space-md);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.profile-wallet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs);
+  color: #fff;
+}
+
+.profile-wallet-header-main {
+  display: flex;
+  align-items: center;
+  gap: var(--space-xs);
+}
+
+.profile-wallet-header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.profile-wallet-logout {
+  appearance: none;
+  border: none;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.72);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 2px;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+}
+
+.profile-wallet-logout:hover {
+  color: #fff;
+}
+
+.profile-wallet-header h3 {
+  margin: 0;
+  font-family: var(--profile-font-ui);
+  font-size: var(--type-card-header);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.profile-wallet-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.profile-wallet-provider {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: var(--type-body);
+  font-weight: 700;
+  color: #fff;
+}
+
+.profile-wallet-provider em {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+.profile-wallet-balance {
+  font-size: var(--type-meta);
+  font-weight: 700;
+  color: #ff9966;
+}
+
+.profile-wallet-tabs {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  align-items: stretch;
+  gap: 0;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  height: 28px;
+  isolation: isolate;
+}
+
+.profile-wallet-tabs-thumb {
+  position: absolute;
+  top: 2px;
+  bottom: 2px;
+  left: 2px;
+  width: calc(25% - 2px);
+  border-radius: var(--radius-pill);
+  background: var(--betski-coral-gradient);
+  box-shadow: 0 4px 12px rgba(255, 94, 98, 0.28);
+  z-index: 0;
+  pointer-events: none;
+}
+
+.profile-wallet-tab {
+  position: relative;
+  z-index: 1;
+  appearance: none;
+  height: auto;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.58);
+  font-size: 10px;
+  font-weight: var(--weight-bold);
+  font-family: var(--profile-font-ui, inherit);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  white-space: nowrap;
+  line-height: 1;
+  transition: color 0.18s ease;
+}
+
+.profile-wallet-tab:hover {
+  color: rgba(255, 255, 255, 0.88);
+  background: transparent;
+}
+
+.profile-wallet-tab.active {
+  background: transparent;
+  color: #0B0B0C;
+}
+
+.profile-wallet-body {
+  height: 288px;
+  min-height: 288px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.profile-wallet-body-onramp {
+  height: 400px;
+  min-height: 400px;
+}
+
+.profile-wallet-section {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-height: 0;
+  min-width: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+
+.profile-wallet-actions {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.profile-wallet-topup-hero {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  min-height: 0;
+  padding: 8px 16px;
+  text-align: center;
+}
+
+.profile-wallet-moonpay-logo {
+  display: block;
+  height: 52px;
+  width: auto;
+  max-width: 100%;
+}
+
+.profile-wallet-topup-hero .profile-wallet-note {
+  max-width: 28em;
+  text-align: center;
+}
+
+.profile-wallet-moonpay {
+  flex: 1;
+  min-height: 0;
+  border-radius: 10px;
+  overflow: hidden;
+  background: rgba(0, 0, 0, 0.28);
+}
+
+.profile-wallet-moonpay-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: var(--type-meta);
+  font-weight: 700;
+}
+
+.profile-wallet-moonpay-widget,
+.profile-wallet-moonpay iframe,
+.profile-wallet-moonpay > div {
+  display: block;
+  width: 100%;
+  height: 100%;
+  min-height: 280px;
+  border: 0;
+}
+
+.profile-wallet-onramp-fallback {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-shrink: 0;
+}
+
+.profile-wallet-onramp-fallback a,
+.profile-wallet-onramp-fallback button {
+  appearance: none;
+  border: 0;
+  padding: 0;
+  background: none;
+  color: rgba(255, 255, 255, 0.48);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.profile-wallet-onramp-fallback a:hover,
+.profile-wallet-onramp-fallback button:hover {
+  color: #fff;
+}
+
+.profile-wallet-qr {
+  align-self: center;
+  width: 168px;
+  height: 168px;
+  padding: 0;
+  background: transparent;
+}
+
+.profile-wallet-qr svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.profile-wallet-note,
+.profile-wallet-footnote {
+  margin: 0;
+  font-size: var(--type-meta);
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.55);
+}
+
+.profile-wallet-footnote {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  color: rgba(255, 255, 255, 0.38);
+}
+
+.profile-wallet-address-row,
+.profile-wallet-key-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.profile-wallet-secret-well {
+  flex: 1;
+  min-height: 88px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 8px;
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.32);
+}
+
+.profile-wallet-secret-well .profile-wallet-note {
+  text-align: center;
+}
+
+.profile-wallet-secret-well .profile-wallet-secret {
+  flex: 1;
+  margin: 0;
+  overflow-y: auto;
+  border: none;
+  background: transparent;
+  padding: 0;
+}
+
+.profile-wallet-secret-well .profile-wallet-secondary {
+  align-self: stretch;
+}
+
+.profile-wallet-address-row {
+  align-items: stretch;
+}
+
+.profile-wallet-address-row code,
+.profile-wallet-secret {
+  display: block;
+  width: 100%;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 11px;
+  line-height: 1.4;
+  word-break: break-all;
+}
+
+.profile-wallet-address-row code {
+  flex: 1;
+  min-width: 0;
+}
+
+.profile-wallet-address-row button,
+.profile-wallet-secondary,
+.profile-wallet-format {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  min-height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.86);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+  flex-shrink: 0;
+}
+
+.profile-wallet-format.is-active {
+  border-color: rgba(255, 153, 102, 0.45);
+  color: #fff;
+}
+
+.profile-wallet-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.48);
+}
+
+.profile-wallet-field-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.profile-wallet-mode {
+  display: inline-grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 2px;
+  border-radius: var(--radius-pill);
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.profile-wallet-mode button {
+  appearance: none;
+  height: 20px;
+  padding: 0 8px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.profile-wallet-mode button.is-active {
+  background: var(--betski-coral-gradient);
+  color: #0B0B0C;
+}
+
+.profile-wallet-friends {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1;
+  min-height: 0;
+  margin-top: -4px;
+  overflow-y: auto;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.32);
+}
+
+.profile-wallet-friends .profile-wallet-note {
+  padding: 10px;
+}
+
+.profile-wallet-friend {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  height: 38px;
+  padding: 0 10px;
+  border: none;
+  border-radius: 0;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+  background: transparent;
+  color: rgba(255, 255, 255, 0.92);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.profile-wallet-friend:first-child {
+  border-top: none;
+}
+
+.profile-wallet-friend:hover {
+  background: rgba(255, 255, 255, 0.04);
+}
+
+.profile-wallet-friend img {
+  width: 24px;
+  height: 24px;
+  border-radius: 0;
+  object-fit: contain;
+  background: none;
+  flex-shrink: 0;
+}
+
+.profile-wallet-friend.is-selected {
+  color: #fff;
+  background: rgba(255, 153, 102, 0.12);
+}
+
+.profile-wallet-section-send {
+  overflow: hidden;
+}
+
+.profile-wallet-recents {
+  position: relative;
+  z-index: 3;
+  flex-shrink: 0;
+}
+
+.profile-wallet-recents-btn {
+  appearance: none;
+  width: 100%;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.72);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.profile-wallet-recents-btn svg {
+  flex-shrink: 0;
+  transition: transform 0.16s ease;
+}
+
+.profile-wallet-recents-btn svg.is-open {
+  transform: rotate(180deg);
+}
+
+.profile-wallet-recents-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 6px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #16161a;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.45);
+  max-height: 148px;
+  overflow-y: auto;
+}
+
+.profile-wallet-recents-menu .profile-wallet-note {
+  padding: 8px 6px;
+}
+
+.profile-wallet-recents-item {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  width: 100%;
+  padding: 8px 10px;
+  border: none;
+  border-radius: 8px;
+  background: transparent;
+  color: #fff;
+  text-align: left;
+  cursor: pointer;
+}
+
+.profile-wallet-recents-item:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.profile-wallet-recents-item span {
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.profile-wallet-recents-item em {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.45);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.profile-wallet-send-foot {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.profile-wallet-send-bar {
+  margin-top: 0;
+  display: flex;
+  align-items: stretch;
+  min-height: 42px;
+  border-radius: 10px;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.32);
+  flex-shrink: 0;
+}
+
+.profile-wallet-send-amount {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.profile-wallet-send-amount input {
+  flex: 1;
+  min-width: 0;
+  height: 42px;
+  border: none;
+  background: transparent;
+  color: #fff;
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0;
+  text-transform: none;
+  outline: none;
+  padding: 0;
+}
+
+.profile-wallet-send-amount em {
+  font-style: normal;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+}
+
+.profile-wallet-send-bar .profile-wallet-primary {
+  height: auto;
+  min-width: 108px;
+  border-radius: 0;
+  padding: 0 16px;
+  flex-shrink: 0;
+}
+
+.profile-wallet-field input {
+  appearance: none;
+  height: 38px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.32);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  outline: none;
+}
+
+.profile-wallet-field input:focus {
+  border-color: rgba(255, 153, 102, 0.55);
+}
+
+.profile-wallet-totp {
+  letter-spacing: 0.28em !important;
+  text-align: center;
+}
+
+.profile-wallet-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--type-meta);
+  font-weight: 600;
+  line-height: 1.4;
+  color: rgba(255, 255, 255, 0.78);
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.profile-wallet-check input {
+  margin-top: 2px;
+  accent-color: #ff9966;
+}
+
+.profile-wallet-danger {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 138, 138, 0.35);
+  background: rgba(255, 80, 80, 0.1);
+  color: #ffb4b4;
+  font-size: var(--type-meta);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.profile-wallet-danger svg {
+  flex-shrink: 0;
+}
+
+.profile-wallet-error {
+  margin: 0;
+  color: #ff8a8a;
+  font-size: var(--type-meta);
+  font-weight: 700;
+}
+
+.profile-wallet-primary,
+.profile-wallet-primary-link {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 38px;
+  border: none;
+  border-radius: 10px;
+  color: #1a0b08;
+  font-size: var(--type-meta);
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+  text-decoration: none;
+  background: var(--gradient-card-header, linear-gradient(135deg, #ff9966 0%, #ff5e62 100%));
+}
+
+.profile-wallet-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.profile-wallet-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  color: #ff9966;
+  font-size: var(--type-meta);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.profile-wallet-link:hover,
+.profile-wallet-secondary:hover,
+.profile-wallet-address-row button:hover {
+  color: #fff;
+}
+
+@media (max-width: 640px) {
+  .profile-wallet-popup {
+    max-height: min(88dvh, calc(100% - 16px));
+  }
+
+  .profile-wallet-qr {
+    width: 148px;
+    height: 148px;
+  }
+}

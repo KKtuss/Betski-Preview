@@ -1,0 +1,110 @@
+.authenticator-setup {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.authenticator-setup-qr {
+  align-self: center;
+  width: 168px;
+  height: 168px;
+  padding: 8px;
+  border-radius: 12px;
+  background: #111214;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.authenticator-setup-qr svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.authenticator-setup-secret {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.authenticator-setup-secret code {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.authenticator-setup-secret button,
+.authenticator-setup-actions button {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(255, 255, 255, 0.04);
+  color: rgba(255, 255, 255, 0.82);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.authenticator-setup-code {
+  width: 100%;
+  height: 40px;
+  padding: 0 12px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: rgba(0, 0, 0, 0.35);
+  color: #fff;
+  font-size: 18px;
+  font-weight: 700;
+  letter-spacing: 0.28em;
+  text-align: center;
+}
+
+.authenticator-setup-code:focus {
+  outline: none;
+  border-color: rgba(255, 153, 102, 0.55);
+}
+
+.authenticator-setup-actions {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.authenticator-setup-actions .is-primary {
+  border: none;
+  height: 36px;
+  padding: 0 14px;
+  color: #1a0b08;
+  background: var(--gradient-card-header, linear-gradient(135deg, #ff9966 0%, #ff5e62 100%));
+}
+
+.authenticator-setup-actions .is-primary:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.authenticator-setup-error {
+  margin: 0;
+  font-size: var(--type-meta);
+  font-weight: 700;
+  color: #ff8a8a;
+}

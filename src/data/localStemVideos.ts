@@ -52,10 +52,21 @@ export function resolveLocalClip(sourceUrl?: string | null, videoUrl?: string | 
   return videoUrl
 }
 
-/** First-party file URL. Remote pages and the video proxy stay on the embed path. */
+/**
+ * First-party file URL. Dev serves `/Stems/Videos/…`. The production build uses
+ * `base: './'`, so Vite turns those into `new URL('…mp4', import.meta.url).href`
+ * — an absolute URL on this site. Remote pages and the video proxy stay embeds.
+ */
 export function isBundledClipUrl(url?: string | null): boolean {
   if (!url) return false
-  if (url.startsWith('/api/')) return false
-  if (/^https?:\/\//i.test(url)) return false
-  return true
+  let parsed: URL
+  try {
+    parsed = new URL(url, typeof window !== 'undefined' ? window.location.href : 'http://localhost/')
+  } catch {
+    return false
+  }
+  if (parsed.pathname.startsWith('/api/')) return false
+  if (!/^https?:\/\//i.test(url)) return true
+  if (typeof window === 'undefined') return false
+  return parsed.origin === window.location.origin
 }

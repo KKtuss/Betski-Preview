@@ -22,16 +22,17 @@ export default async function handler(req, res) {
       return
     }
 
-    res.status(200)
-    res.setHeader('Content-Type', fetched.contentType)
+    const body = Buffer.from(fetched.buffer)
+    const contentType = fetched.contentType?.startsWith('image/') ? fetched.contentType : 'image/jpeg'
+    res.statusCode = 200
+    res.setHeader('Content-Type', contentType)
+    res.setHeader('Content-Length', String(body.length))
     res.setHeader('Cache-Control', 'public, max-age=86400, stale-while-revalidate=604800')
-    // Client hydrate uses HEAD to verify proxy URLs — return headers only.
     if (method === 'HEAD') {
-      res.setHeader('Content-Length', String(fetched.buffer.length))
       res.end()
       return
     }
-    res.send(fetched.buffer)
+    res.end(body)
   } catch {
     res.status(502).end('Thumbnail proxy error')
   }

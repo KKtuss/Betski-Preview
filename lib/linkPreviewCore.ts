@@ -528,11 +528,17 @@ export async function fetchThumbnailBuffer(imgUrl: string): Promise<{ buffer: Bu
   const parsed = new URL(cleaned)
   if (!['http:', 'https:'].includes(parsed.protocol)) return null
 
+  const host = parsed.hostname.toLowerCase()
+  const instagramCdn = host.includes('cdninstagram') || host.includes('fbcdn') || host.includes('instagram')
   const upstream = await fetch(cleaned, {
     headers: {
-      'User-Agent': BROWSER_UA,
-      Referer: imgUrl.includes('tiktok') ? 'https://www.tiktok.com/' : parsed.origin + '/',
-      Accept: 'image/*,*/*'
+      'User-Agent': instagramCdn ? UNFURL_UA : BROWSER_UA,
+      Referer: host.includes('tiktok')
+        ? 'https://www.tiktok.com/'
+        : instagramCdn
+          ? 'https://www.instagram.com/'
+          : parsed.origin + '/',
+      Accept: 'image/avif,image/webp,image/apng,image/*,*/*;q=0.8'
     },
     redirect: 'follow',
     signal: AbortSignal.timeout(12000)
@@ -541,6 +547,7 @@ export async function fetchThumbnailBuffer(imgUrl: string): Promise<{ buffer: Bu
   if (!upstream.ok) return null
 
   const contentType = upstream.headers.get('content-type') ?? 'image/jpeg'
+  if (!contentType.startsWith('image/')) return null
   const buffer = Buffer.from(await upstream.arrayBuffer())
   return { buffer, contentType }
 }

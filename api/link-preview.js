@@ -28,8 +28,12 @@ export default async function handler(req, res) {
       likes: data.likes ?? null,
       saves: data.saves ?? null,
       shares: data.shares ?? null,
+      comments: data.comments ?? null,
       videoUrl: data.videoUrl ?? null,
-      embedUrl: data.embedUrl ?? null
+      embedUrl: data.embedUrl ?? null,
+      authorName: data.authorName ?? null,
+      authorHandle: data.authorHandle ?? null,
+      authorAvatarUrl: data.authorAvatarUrl ?? null
     })
   } catch {
     res.status(500).json({ error: 'Failed to resolve link preview' })

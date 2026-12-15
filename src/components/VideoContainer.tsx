@@ -669,13 +669,21 @@ const VideoContainer = ({
   const prevEngageKeyRef = useRef(engageKey)
   const sawVerticalLockRef = useRef(false)
   const engageFadingRef = useRef(false)
+  const engageTimerRef = useRef<number | null>(null)
   const [shownEngageRows, setShownEngageRows] = useState(liveEngageRows)
   const [engageIn, setEngageIn] = useState(true)
+
+  useEffect(() => {
+    return () => {
+      if (engageTimerRef.current != null) window.clearTimeout(engageTimerRef.current)
+    }
+  }, [])
 
   useEffect(() => {
     if (overlayLocked) {
       sawVerticalLockRef.current = true
       engageFadingRef.current = false
+      if (engageTimerRef.current != null) window.clearTimeout(engageTimerRef.current)
       setEngageIn(false)
       return
     }
@@ -690,12 +698,14 @@ const VideoContainer = ({
       prevEngageKeyRef.current = engageKey
       engageFadingRef.current = true
       setEngageIn(false)
-      const timer = window.setTimeout(() => {
+      if (engageTimerRef.current != null) window.clearTimeout(engageTimerRef.current)
+      engageTimerRef.current = window.setTimeout(() => {
+        engageTimerRef.current = null
         engageFadingRef.current = false
         setShownEngageRows(liveEngageRowsRef.current)
         setEngageIn(true)
       }, 180)
-      return () => window.clearTimeout(timer)
+      return
     }
     if (engageFadingRef.current) return
     setShownEngageRows(liveEngageRowsRef.current)

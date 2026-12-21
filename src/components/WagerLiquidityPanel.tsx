@@ -1383,7 +1383,7 @@ const WagerLiquidityPanel = ({
             (fillMode === 'specific' && !isFillingExisting) ||
             (isFillingExisting && (!selectedOpponent || remainingToComplete <= 0))
           }
-          onConfirm={() => handleCustomBuy(undefined, undefined, true)}
+          onConfirm={() => handleCustomBuy()}
         />
 
         {shareInvite ? (

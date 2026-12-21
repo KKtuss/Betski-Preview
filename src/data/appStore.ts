@@ -478,7 +478,7 @@ export type ExecuteTradeParams = {
   usdAmount: number
   price: number
   source?: TradeRecord['source']
-  /** Skip buy/sell fill SFX when slide-to-lock already played `tradeLock`. */
+  /** Skip buy/sell fill SFX when the caller already played a fill sound. */
   skipFillSfx?: boolean
 }
 

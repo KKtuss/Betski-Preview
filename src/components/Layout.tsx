@@ -815,8 +815,7 @@ const Layout = () => {
               action: trade.action,
               usdAmount: trade.usdAmount,
               price: trade.price,
-              source: isWager ? 'wager' : 'main',
-              skipFillSfx: true
+              source: isWager ? 'wager' : 'main'
             })
             if (result.ok && isWager && trade.action === 'buy') {
               const sideCents = Math.round(trade.price * 100)

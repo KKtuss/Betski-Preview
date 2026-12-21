@@ -1,0 +1,239 @@
+.roulette-lab {
+  height: 100%;
+  overflow: auto;
+  box-sizing: border-box;
+  padding: 22px 28px 40px;
+  color: #fff;
+  font-family: Inter, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  background:
+    radial-gradient(circle at 50% -10%, rgba(120, 24, 24, 0.35), transparent 42%),
+    #070707;
+}
+
+.roulette-lab-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 22px;
+}
+
+.roulette-lab h1 {
+  margin: 0 0 6px;
+  font-size: 18px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+}
+
+.roulette-lab-lead {
+  margin: 0;
+  max-width: 62ch;
+  color: rgba(255, 255, 255, 0.62);
+  font-size: 13px;
+  line-height: 1.45;
+}
+
+.roulette-lab-back {
+  flex: 0 0 auto;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: transparent;
+  color: #fff;
+  border-radius: 999px;
+  padding: 7px 12px;
+  font: inherit;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.roulette-lab-stage {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 14px;
+}
+
+.roulette-lab-card {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  background: rgba(255, 255, 255, 0.03);
+  border-radius: 16px;
+  padding: 18px 18px 20px;
+  min-height: 168px;
+}
+
+.roulette-lab-card header {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+  color: rgba(255, 255, 255, 0.5);
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.roulette-lab-figure {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 92px;
+  font-size: 64px;
+  font-weight: 650;
+  letter-spacing: -0.045em;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.roulette-lab-figure.is-market {
+  font-size: 29px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  min-height: 40px;
+}
+
+.roulette-lab-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.roulette-lab-stats {
+  display: flex;
+  justify-content: space-between;
+  gap: 18px;
+  margin-top: 8px;
+}
+
+.roulette-lab-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.roulette-lab-stat span {
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.roulette-lab-stat b {
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+}
+
+.roulette-lab-controls {
+  display: grid;
+  grid-template-columns: 1.3fr 0.7fr;
+  gap: 14px;
+}
+
+.roulette-lab-panel {
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 16px;
+  padding: 14px 16px 16px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.roulette-lab-presets,
+.roulette-lab-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.roulette-lab button {
+  font: inherit;
+}
+
+.roulette-lab-presets button,
+.roulette-lab-actions button,
+.roulette-lab-toggle {
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.04);
+  color: #fff;
+  border-radius: 999px;
+  padding: 6px 11px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.roulette-lab-presets button.is-on,
+.roulette-lab-toggle.is-on,
+.roulette-lab-actions button.is-primary {
+  background: #fff;
+  color: #111;
+  border-color: #fff;
+}
+
+.roulette-lab-fields {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 4px;
+}
+
+.roulette-lab label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  color: rgba(255, 255, 255, 0.55);
+  font-size: 11px;
+}
+
+.roulette-lab input[type='number'] {
+  width: 120px;
+  background: #111;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 8px;
+  padding: 7px 8px;
+  font: inherit;
+  font-variant-numeric: tabular-nums;
+}
+
+.roulette-lab-sliders {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px 16px;
+}
+
+.roulette-lab-sliders label input[type='range'] {
+  width: 100%;
+  accent-color: #fff;
+}
+
+.roulette-lab-ease {
+  width: 100%;
+  height: 88px;
+  margin-top: 8px;
+}
+
+.roulette-lab-ease polyline {
+  fill: none;
+  stroke: #fff;
+  stroke-width: 1.6;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.roulette-lab-note {
+  margin: 8px 0 0;
+  color: rgba(255, 255, 255, 0.48);
+  font-size: 12px;
+  line-height: 1.4;
+}
+
+@media (max-width: 860px) {
+  .roulette-lab-stage,
+  .roulette-lab-row,
+  .roulette-lab-controls,
+  .roulette-lab-sliders {
+    grid-template-columns: 1fr;
+  }
+}

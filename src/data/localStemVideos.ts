@@ -1,7 +1,8 @@
 /**
  * Preset clips live in Stems/Videos/<bundle>/.
  * One folder per content bundle. Drop a new folder in to add a bundle.
- * Filenames end with the platform video id (`…_<id>.mp4`); playback matches on that id.
+ * Playback matches a TikTok id (`…_<id>.mp4`), an Instagram shortcode (`<code>.mp4`),
+ * or a numbered slot (`1.mp4`, `2.mp4`, …).
  */
 const stemUrls = import.meta.glob('../../Stems/Videos/**/*.mp4', {
   eager: true,
@@ -18,6 +19,8 @@ function freshClipUrl(url: string): string {
 }
 
 const byVideoId = new Map<string, string>()
+/** Instagram reel file named with the shortcode: `Crane/DaYHuCoq6qB.mp4`. */
+const byShortcode = new Map<string, string>()
 /** Numbered files in a bundle folder: `Pord/1.mp4` is slot 1. */
 const bySlot = new Map<string, string>()
 for (const [path, url] of Object.entries(stemUrls)) {
@@ -26,6 +29,8 @@ for (const [path, url] of Object.entries(stemUrls)) {
   const normalized = path.replace(/\\/g, '/')
   const id = normalized.match(/_(\d+)\.mp4$/)?.[1]
   if (id) byVideoId.set(id, served)
+  const stem = normalized.match(/\/([^/]+)\.mp4$/)?.[1]
+  if (stem && !/^\d+$/.test(stem)) byShortcode.set(stem, served)
   const slot = normalized.match(/\/Videos\/([^/]+)\/(\d+)\.mp4$/)
   if (slot) bySlot.set(`${slot[1]}/${Number(slot[2])}`, served)
 }
@@ -38,8 +43,13 @@ export function localBundleClipUrl(folder: string, index: number): string | unde
 export function localStemVideoUrl(sourceUrl?: string | null): string | undefined {
   if (!sourceUrl) return undefined
   const id = sourceUrl.match(/\/video\/(\d+)/)?.[1]
-  if (!id) return undefined
-  return byVideoId.get(id)
+  if (id) {
+    const byId = byVideoId.get(id)
+    if (byId) return byId
+  }
+  const shortcode = sourceUrl.match(/instagram\.com\/(?:reel|p)\/([^/?#]+)/i)?.[1]
+  if (shortcode) return byShortcode.get(shortcode)
+  return undefined
 }
 
 /** Prefer a fresh local file over a catalog URL that was saved before the mp4 was replaced. */

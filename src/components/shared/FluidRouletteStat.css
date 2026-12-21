@@ -1,0 +1,125 @@
+.fluid-roulette {
+  display: inline-grid;
+  position: relative;
+  vertical-align: baseline;
+  max-width: 100%;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0;
+  line-height: 1;
+  --fluid-bleed: calc(var(--roulette-item-h, 1em) * 0.5);
+}
+
+.fluid-roulette-sizer {
+  grid-area: 1 / 1;
+  visibility: hidden;
+  white-space: nowrap;
+  pointer-events: none;
+  line-height: inherit;
+}
+
+.fluid-roulette-window {
+  grid-area: 1 / 1;
+  position: relative;
+  overflow: hidden;
+  height: var(--roulette-item-h, 1em);
+  min-width: 0;
+  width: 100%;
+}
+
+.fluid-roulette.is-rolling .fluid-roulette-window {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: calc(var(--roulette-item-h, 1em) + 2 * var(--fluid-bleed));
+  transform: translateY(-50%);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  overflow: clip;
+}
+
+.fluid-digits {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  height: var(--roulette-item-h, 1em);
+  line-height: var(--roulette-item-h, 1em);
+}
+
+.fluid-digit {
+  display: inline-block;
+  height: var(--roulette-item-h, 1em);
+  flex: 0 0 auto;
+}
+
+.fluid-digit.is-num,
+.fluid-digit.is-spinning.is-num {
+  width: 1ch;
+  flex: 0 0 1ch;
+  text-align: center;
+}
+
+
+.fluid-digit.is-static {
+  line-height: var(--roulette-item-h, 1em);
+}
+
+.fluid-roulette.is-rolling .fluid-digit.is-spinning {
+  overflow: clip;
+  height: calc(var(--roulette-item-h, 1em) + 2 * var(--fluid-bleed));
+  margin-block: calc(-1 * var(--fluid-bleed));
+  /* Soft cut on both edges. The reel never slices a digit off with a hard line. */
+  --fluid-mask: linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent 6px,
+    rgb(0 0 0 / 0.35) calc(var(--fluid-bleed) * 0.5),
+    #000 var(--fluid-bleed),
+    #000 calc(100% - var(--fluid-bleed)),
+    rgb(0 0 0 / 0.35) calc(100% - var(--fluid-bleed) * 0.5),
+    transparent calc(100% - 6px),
+    transparent 100%
+  );
+  -webkit-mask-image: var(--fluid-mask);
+  mask-image: var(--fluid-mask);
+  -webkit-mask-size: 100% 100%;
+  mask-size: 100% 100%;
+  -webkit-mask-repeat: no-repeat;
+  mask-repeat: no-repeat;
+}
+
+.fluid-digit-reel {
+  display: block;
+  position: relative;
+  height: 100%;
+}
+
+.fluid-roulette.is-rolling .fluid-digit-reel {
+  margin-top: var(--fluid-bleed);
+}
+
+.fluid-digit-strip {
+  display: flex;
+  flex-direction: column;
+  /* Transformed type on Windows draws a bright ClearType fringe under the
+     baseline. Grayscale smoothing keeps that line from appearing while the
+     reel is moving. */
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+.fluid-digit-item {
+  display: block;
+  height: var(--roulette-item-h, 1em);
+  flex: 0 0 var(--roulette-item-h, 1em);
+  line-height: var(--roulette-item-h, 1em);
+}
+
+.fluid-roulette-fx {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}

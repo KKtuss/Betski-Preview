@@ -205,14 +205,16 @@
   color: transparent;
 }
 
-/* Digits paint their own fill. The wrapper clip made the reel glyphs vanish. */
+/* Digits paint their own fill. A clip on the wrapper made the reel glyphs vanish. */
 .virality-progress__stat.is-now .roulette-digit,
 .virality-progress__stat.is-now .roulette-digit-item,
+.virality-progress__stat.is-now .roulette-digit-strip,
 .virality-progress__stat.is-now .roulette-stat-item,
 .virality-progress__stat.is-now .roulette-stat-fade-from,
 .virality-progress__stat.is-now .roulette-stat-fade-to,
 .virality-progress__mult .roulette-digit,
 .virality-progress__mult .roulette-digit-item,
+.virality-progress__mult .roulette-digit-strip,
 .virality-progress__mult .roulette-stat-item,
 .virality-progress__mult .roulette-stat-fade-from,
 .virality-progress__mult .roulette-stat-fade-to {
@@ -223,14 +225,42 @@
   color: transparent;
 }
 
+/* Clipped gradient text disappears under the strip's blur filter, and
+   turning the filter off left the traveling digits sharp. A flat fill
+   while the column moves lets that same blur smear them. */
+.virality-progress:not(.is-hit) .virality-progress__stat.is-now:has(.roulette-digit.is-spinning) strong,
+.virality-progress:not(.is-hit) .virality-progress__mult:has(.roulette-digit.is-spinning) {
+  background: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: currentColor;
+  color: inherit;
+}
+
+.virality-progress:not(.is-hit) .virality-progress__stat.is-now:has(.roulette-digit.is-spinning) .roulette-digit,
+.virality-progress:not(.is-hit) .virality-progress__stat.is-now:has(.roulette-digit.is-spinning) .roulette-digit-strip,
+.virality-progress:not(.is-hit) .virality-progress__stat.is-now:has(.roulette-digit.is-spinning) .roulette-digit-item,
+.virality-progress:not(.is-hit) .virality-progress__mult:has(.roulette-digit.is-spinning) .roulette-digit,
+.virality-progress:not(.is-hit) .virality-progress__mult:has(.roulette-digit.is-spinning) .roulette-digit-strip,
+.virality-progress:not(.is-hit) .virality-progress__mult:has(.roulette-digit.is-spinning) .roulette-digit-item {
+  background: none;
+  background-image: none;
+  -webkit-background-clip: border-box;
+  background-clip: border-box;
+  -webkit-text-fill-color: #ff7b64;
+  color: #ff7b64;
+}
+
 .virality-progress.is-hit .virality-progress__mult,
 .virality-progress.is-hit .virality-progress__mult-sep,
 .virality-progress.is-hit .virality-progress__stat.is-now strong,
 .virality-progress.is-hit .virality-progress__stat.is-now .roulette-digit,
 .virality-progress.is-hit .virality-progress__stat.is-now .roulette-digit-item,
+.virality-progress.is-hit .virality-progress__stat.is-now .roulette-digit-strip,
 .virality-progress.is-hit .virality-progress__stat.is-now .roulette-stat-item,
 .virality-progress.is-hit .virality-progress__mult .roulette-digit,
 .virality-progress.is-hit .virality-progress__mult .roulette-digit-item,
+.virality-progress.is-hit .virality-progress__mult .roulette-digit-strip,
 .virality-progress.is-hit .virality-progress__mult .roulette-stat-item {
   background: none;
   -webkit-text-fill-color: var(--color-green, #2dd56e);

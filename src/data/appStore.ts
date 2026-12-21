@@ -84,14 +84,17 @@ const LEGACY_STORAGE_KEY = 'betski-app-state-v2-profiles-2026-06-29'
 const CURRENT_USER = 'BenBetski'
 
 const WAGER_MARKETS = [
-  'Merlin the Duck 5x virality before end of World Cup ?',
-  'Toy Story 10x virality before EOM ?'
+  'Doomsday going 3x virality before EOW ?'
 ]
 
-const RETIRED_WAGER_NAME = 'Blue Bands / Larp going 3x virality in 2 months ?'
+const RETIRED_WAGER_NAMES = new Set([
+  'Blue Bands / Larp going 3x virality in 2 months ?',
+  'Merlin the Duck 5x virality before end of World Cup ?',
+  'Toy Story 10x virality before EOM ?'
+])
 
 const scrubMarketLabel = (name: string) =>
-  name === RETIRED_WAGER_NAME ? WAGER_MARKETS[WAGER_MARKETS.length - 1] : name
+  RETIRED_WAGER_NAMES.has(name) ? WAGER_MARKETS[WAGER_MARKETS.length - 1] : name
 
 /** Every third seed pair is a wager. PnL stays on the pair; only the market changes. */
 const marketForSeedIndex = (i: number, poolMarkets: string[]) =>
@@ -311,10 +314,10 @@ const mergeStoredUsers = (
     const nextHandle = remapRetiredHandle(handle)
     const trades = (nextHandle === CURRENT_USER ? base.trades : splitPoolOnlyTrades(base.trades ?? [])).map(
       (trade) =>
-        trade.market === RETIRED_WAGER_NAME ? { ...trade, market: scrubMarketLabel(trade.market) } : trade
+        trade.market && RETIRED_WAGER_NAMES.has(trade.market) ? { ...trade, market: scrubMarketLabel(trade.market) } : trade
     )
     const positions = (base.positions ?? []).map((position) =>
-      position.marketName === RETIRED_WAGER_NAME
+      position.marketName && RETIRED_WAGER_NAMES.has(position.marketName)
         ? { ...position, marketName: scrubMarketLabel(position.marketName) }
         : position
     )
@@ -370,13 +373,13 @@ const hydrateFromStorage = (): AppState => {
       positions: Object.fromEntries(
         Object.entries(parsed.positions ?? {}).map(([id, position]) => [
           id,
-          position.marketName === RETIRED_WAGER_NAME
+          RETIRED_WAGER_NAMES.has(position.marketName)
             ? { ...position, marketName: scrubMarketLabel(position.marketName) }
             : position
         ])
       ),
       trades: (parsed.trades ?? []).map((trade) =>
-        trade.marketName === RETIRED_WAGER_NAME
+        RETIRED_WAGER_NAMES.has(trade.marketName)
           ? { ...trade, marketName: scrubMarketLabel(trade.marketName) }
           : trade
       ),
@@ -388,7 +391,7 @@ const hydrateFromStorage = (): AppState => {
     const needsRewrite =
       storedHandles.some((handle) => remapRetiredHandle(handle) !== handle) ||
       JSON.stringify(parsed.users ?? {}).includes('betskuu.png') ||
-      raw.includes(RETIRED_WAGER_NAME)
+      [...RETIRED_WAGER_NAMES].some((name) => raw.includes(name))
     if (needsRewrite) {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(synced))
     }

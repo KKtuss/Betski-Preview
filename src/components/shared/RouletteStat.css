@@ -9,15 +9,16 @@
   letter-spacing: 0;
   /* Neighbor glyphs show in this pad, then the mask fades them out. */
   --roulette-digit-bleed: calc(var(--roulette-item-h, 1em) * 0.48);
-  /* Drop to transparent quickly once a glyph leaves the center, so the
-     pushed-out number fades instead of sitting solid until unmount. */
+  /* Soft cut. A zero bleed (the countdown) stays fully opaque. */
   --roulette-fade-mask: linear-gradient(
     to bottom,
     transparent 0,
-    rgb(0 0 0 / 0.2) calc(var(--roulette-digit-bleed) * 0.55),
+    transparent max(0px, calc(var(--roulette-digit-bleed) * 0.12)),
+    rgb(0 0 0 / 0.35) calc(var(--roulette-digit-bleed) * 0.5),
     #000 var(--roulette-digit-bleed),
     #000 calc(100% - var(--roulette-digit-bleed)),
-    rgb(0 0 0 / 0.2) calc(100% - var(--roulette-digit-bleed) * 0.55),
+    rgb(0 0 0 / 0.35) calc(100% - var(--roulette-digit-bleed) * 0.5),
+    transparent calc(100% - max(0px, var(--roulette-digit-bleed) * 0.12)),
     transparent 100%
   );
 }
@@ -162,6 +163,7 @@
   flex-direction: column;
   justify-content: center;
   overflow: visible;
+  min-width: 0;
 }
 
 .roulette-stat.is-ticking .roulette-digits,
@@ -171,8 +173,7 @@
 
 .roulette-stat.is-ticking .roulette-digit.is-spinning,
 .roulette-stat.is-hopping .roulette-digit.is-spinning {
-  overflow: hidden;
-  clip-path: inset(0);
+  overflow: clip;
   height: calc(var(--roulette-item-h, 1em) + 2 * var(--roulette-digit-bleed));
   margin-block: calc(-1 * var(--roulette-digit-bleed));
   -webkit-mask-image: var(--roulette-fade-mask);
@@ -186,6 +187,41 @@
 .roulette-stat.is-ticking .roulette-digit-reel,
 .roulette-stat.is-hopping .roulette-digit-reel {
   margin-top: var(--roulette-digit-bleed);
+}
+
+/* Places that are not in the settled figure paint beside it and roll away.
+   They must not sit in the row, or the gap before the dot and the unit
+   opens and closes while they leave. */
+.roulette-digit-slot {
+  position: relative;
+  display: flex;
+  height: 100%;
+  flex: 0 0 auto;
+}
+
+.roulette-digit-ghosts {
+  position: absolute;
+  top: 0;
+  right: 100%;
+  display: flex;
+  height: 100%;
+  pointer-events: none;
+}
+
+.roulette-digit.is-mark {
+  position: relative;
+}
+
+.roulette-digit-lock {
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.roulette-digit.is-mark .roulette-digit-reel {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
 }
 
 .roulette-digits {
@@ -317,7 +353,7 @@
 }
 
 .roulette-digit.is-num,
-.roulette-digit.is-spinning {
+.roulette-digit.is-spinning.is-num {
   width: 1ch;
   flex: 0 0 1ch;
   text-align: center;
@@ -338,6 +374,15 @@
   flex-direction: column;
   animation: roulette-digit-roll var(--digit-ms, 220ms) var(--digit-delay, 0ms)
     cubic-bezier(0.22, 0.68, 0.28, 1) forwards;
+}
+
+.roulette-stat.is-ticking .roulette-digit-strip.is-fluid,
+.roulette-stat.is-hopping .roulette-digit-strip.is-fluid,
+.roulette-stat.is-ticking .roulette-digit-strip.is-fluid .roulette-digit-item,
+.roulette-stat.is-hopping .roulette-digit-strip.is-fluid .roulette-digit-item {
+  animation: none;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 .roulette-digit-item {

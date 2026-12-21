@@ -1,11 +1,12 @@
 import type { Batch, OpenBet, Wager, WagerFill } from '../types/discovery'
 import type { BatchPreviewItem } from '../types/discovery'
-import { buildBatches, buildWagers, formatTimeLeftFromTimestamp } from './discoveryMock'
+import { buildBatches, buildWagers, formatResolutionDate, formatTimeLeftFromTimestamp } from './discoveryMock'
 import { CURRENT_USER_HANDLE } from './appStore'
 import { getHolderThesis } from './holdersNotesStore'
 import { resolveContentLink } from '../utils/resolveContentLink'
 import { isPlaceholderThumbnail, needsThumbnailProxy, proxiedThumbnailUrl } from '../utils/thumbnailProxy'
 import { clamp } from '../utils/math'
+import { seedViralityTrack } from '../utils/viralityTrack'
 import { getWindowStartValue } from '../utils/marketHistory'
 import { coverStake, mergeWagerLedger, oddsForSide } from '../utils/wagerFills'
 import { remapRetiredHandle } from './retiredHandles'
@@ -111,9 +112,10 @@ const hydrateFromStorage = async (): Promise<DiscoveryCatalog> => {
         const data = await res.text()
         const parsed = parseDiscoveryCatalog(data)
         if (parsed) {
-          // Also save to localStorage as backup
-          localStorage.setItem(STORAGE_KEY, data)
-          return parsed
+          const merged = withSeededBatches(withSeededWagers(demoteSeededWagerBatches(tuneSavedCatalog(parsed))))
+          if (merged !== parsed) saveDiscoveryCatalog(merged)
+          else localStorage.setItem(STORAGE_KEY, data)
+          return merged
         }
       }
     } catch (err) {
@@ -133,7 +135,9 @@ const hydrateFromStorage = async (): Promise<DiscoveryCatalog> => {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(catalog))
       return catalog
     }
-    return parsed
+    const merged = withSeededBatches(withSeededWagers(demoteSeededWagerBatches(tuneSavedCatalog(parsed))))
+    if (merged !== parsed) saveDiscoveryCatalog(merged)
+    return merged
   } catch {
     const catalog = seedDiscoveryCatalog()
     if (typeof window !== 'undefined') {
@@ -155,6 +159,215 @@ export const seedDiscoveryCatalog = (): DiscoveryCatalog => ({
   batches: buildBatches(),
   wagers: buildWagers()
 })
+
+/** Latest bundles stay in a small 2x–4x band, whatever multiplier they were saved with. */
+const RECENT_VIRALITY: { prefix: string; to: string; seed: string }[] = [
+  { prefix: 'Pord going ', to: 'Pord going 2x virality before EOW ?', seed: 'pord' },
+  { prefix: 'Learning Chinese going ', to: 'Learning Chinese going 3x virality before EOW ?', seed: 'learning-chinese' },
+  { prefix: 'Clavicular going ', to: 'Clavicular going 3x virality in 48 hours ?', seed: 'clavicular' },
+  { prefix: 'Please Sir a Hamburger going ', to: 'Please Sir a Hamburger going 2x virality before EOW ?', seed: 'please-sir-a-hamburger' },
+  { prefix: 'Crane Climbing going ', to: 'Crane Climbing going 4x virality before EOW ?', seed: 'crane-climbing' },
+  { prefix: '3dDamien going ', to: '3dDamien going 3x virality before EOW ?', seed: '3ddamien' },
+  { prefix: 'Ruff House going ', to: 'Ruff House going 2x virality before EOW ?', seed: 'ruff-house' },
+  { prefix: 'Robrun going ', to: 'Robrun going 3x virality before EOW ?', seed: 'wager-3' },
+  { prefix: 'One more lawn going ', to: 'One more lawn going 4x virality before EOW ?', seed: 'wager-5' }
+]
+
+const randomizeRecentVirality = (catalog: DiscoveryCatalog): DiscoveryCatalog => {
+  let changed = false
+  const retitle = <T extends { name: string; question?: string }>(entry: T): T => {
+    const next = RECENT_VIRALITY.find((row) => entry.name.startsWith(row.prefix))
+    if (!next || entry.name === next.to) return entry
+    changed = true
+    return {
+      ...entry,
+      name: next.to,
+      ...(entry.question ? { question: next.to } : {}),
+      virality: seedViralityTrack(next.seed, next.to)
+    }
+  }
+  const next = {
+    ...catalog,
+    batches: catalog.batches.map(retitle),
+    wagers: catalog.wagers.map(retitle)
+  }
+  return changed ? next : catalog
+}
+
+const DROOLING_NAME = 'Drooling cat going 2x virality before EOM ?'
+const CLAVICULAR_WINDOW_MS = 48 * 60 * 60 * 1000
+
+const scaleViralityTo = (
+  track: ReturnType<typeof seedViralityTrack> | undefined,
+  multiplier: number,
+  seed: string,
+  name: string
+) => {
+  if (!track) return seedViralityTrack(seed, name)
+  const byMetric = track.byMetric
+    ? Object.fromEntries(
+        Object.entries(track.byMetric).flatMap(([key, row]) =>
+          row
+            ? [[key, { start: row.start, goal: Math.max(row.start + 1, Math.round(row.start * multiplier)) }]]
+            : []
+        )
+      )
+    : undefined
+  return {
+    ...track,
+    goal: Math.max(track.start + 1, Math.round(track.start * multiplier)),
+    ...(byMetric ? { byMetric } : {})
+  }
+}
+
+/** Drop removed bundles and apply one-off title / clock edits on the saved catalog. */
+const tuneSavedCatalog = (catalog: DiscoveryCatalog): DiscoveryCatalog => {
+  const named = randomizeRecentVirality(catalog)
+  let changed = named !== catalog
+  const isRemoved = (name: string) =>
+    name.startsWith('Merlin the Duck') || name.startsWith('Toy Story')
+  const tune = <T extends {
+    name: string
+    question?: string
+    resolutionTimestamp: number
+    resolutionDateLabel: string
+    timeLeftLabel: string
+    virality?: ReturnType<typeof seedViralityTrack>
+  }>(entry: T): T => {
+    let next = entry
+    if (next.name.startsWith('Drooling cat going ') && next.name !== DROOLING_NAME) {
+      changed = true
+      next = {
+        ...next,
+        name: DROOLING_NAME,
+        ...(next.question ? { question: DROOLING_NAME } : {}),
+        virality: scaleViralityTo(next.virality, 2, 'drooling-cat', DROOLING_NAME)
+      }
+    }
+    if (next.name.startsWith('Clavicular going ')) {
+      const hoursLeft = (next.resolutionTimestamp - Date.now()) / (60 * 60 * 1000)
+      if (hoursLeft > 60) {
+        changed = true
+        const resolutionTimestamp = Date.now() + CLAVICULAR_WINDOW_MS
+        next = {
+          ...next,
+          resolutionTimestamp,
+          resolutionDateLabel: formatResolutionDate(resolutionTimestamp),
+          timeLeftLabel: formatTimeLeftFromTimestamp(resolutionTimestamp)
+        }
+      } else if (hoursLeft > 0) {
+        const timeLeftLabel = formatTimeLeftFromTimestamp(next.resolutionTimestamp)
+        if (timeLeftLabel !== next.timeLeftLabel) {
+          changed = true
+          next = { ...next, timeLeftLabel }
+        }
+      }
+    }
+    return next
+  }
+  const batches = named.batches.filter((batch) => !isRemoved(batch.name)).map(tune)
+  const wagers = named.wagers.filter((wager) => !isRemoved(wager.name)).map(tune)
+  if (batches.length !== named.batches.length || wagers.length !== named.wagers.length) changed = true
+  if (!changed) return catalog
+  return { ...named, batches, wagers }
+}
+
+/**
+ * A bundle that moved from the market list to the wager list keeps its clips
+ * and clock, and leaves the market list.
+ */
+const demoteSeededWagerBatches = (catalog: DiscoveryCatalog): DiscoveryCatalog => {
+  const seeded = buildWagers()
+  const wagerNames = new Set(seeded.map((wager) => wager.name))
+  const existing = new Set(catalog.wagers.map((wager) => wager.name))
+  const moving = catalog.batches.filter((batch) => wagerNames.has(batch.name) && !existing.has(batch.name))
+  if (!moving.length) return catalog
+  const ids = new Set(catalog.wagers.map((wager) => wager.id))
+  const converted = moving.map((batch) => {
+    let n = catalog.wagers.length + 1
+    while (ids.has(`wager-${n}`)) n += 1
+    const id = `wager-${n}`
+    ids.add(id)
+    const fresh = seeded.find((wager) => wager.name === batch.name) ?? seeded[0]
+    return {
+      ...fresh,
+      id,
+      previews: batch.previews.map((preview, index) => ({
+        ...preview,
+        id: `${id}-vid-${index + 1}`
+      })),
+      resolutionTimestamp: batch.resolutionTimestamp,
+      resolutionDateLabel: batch.resolutionDateLabel,
+      timeLeftLabel: batch.timeLeftLabel,
+      createdAtTimestamp: batch.createdAtTimestamp ?? fresh.createdAtTimestamp,
+      friendBuys: batch.friendBuys?.length ? batch.friendBuys : fresh.friendBuys,
+      virality: batch.virality ?? fresh.virality
+    }
+  })
+  const moved = new Set(moving.map((batch) => batch.name))
+  return {
+    ...catalog,
+    batches: catalog.batches.filter((batch) => !moved.has(batch.name)),
+    wagers: [...catalog.wagers, ...converted]
+  }
+}
+
+/** Add content bundles that landed in code after this catalog was saved. */
+const withSeededBatches = (catalog: DiscoveryCatalog): DiscoveryCatalog => {
+  const seeded = buildBatches()
+  const names = new Set(catalog.batches.map((batch) => batch.name))
+  const ids = new Set(catalog.batches.map((batch) => batch.id))
+  const missing = seeded
+    .filter((batch) => !names.has(batch.name))
+    .map((batch) => {
+      if (!ids.has(batch.id)) {
+        ids.add(batch.id)
+        return batch
+      }
+      let n = catalog.batches.length + 1
+      while (ids.has(`batch-${n}`)) n += 1
+      const id = `batch-${n}`
+      ids.add(id)
+      return {
+        ...batch,
+        id,
+        previews: batch.previews.map((preview, index) => ({
+          ...preview,
+          id: `${id}-vid-${index + 1}`
+        }))
+      }
+    })
+  if (!missing.length) return catalog
+  return { ...catalog, batches: [...catalog.batches, ...missing] }
+}
+
+const withSeededWagers = (catalog: DiscoveryCatalog): DiscoveryCatalog => {
+  const seeded = buildWagers()
+  const names = new Set(catalog.wagers.map((wager) => wager.name))
+  const ids = new Set(catalog.wagers.map((wager) => wager.id))
+  const missing = seeded
+    .filter((wager) => !names.has(wager.name))
+    .map((wager) => {
+      if (!ids.has(wager.id)) {
+        ids.add(wager.id)
+        return wager
+      }
+      let n = catalog.wagers.length + 1
+      while (ids.has(`wager-${n}`)) n += 1
+      const id = `wager-${n}`
+      ids.add(id)
+      return {
+        ...wager,
+        id,
+        previews: wager.previews.map((preview, index) => ({
+          ...preview,
+          id: `${id}-vid-${index + 1}`
+        }))
+      }
+    })
+  if (!missing.length) return catalog
+  return { ...catalog, wagers: [...catalog.wagers, ...missing] }
+}
 
 export const loadDiscoveryCatalog = (): DiscoveryCatalog => {
   attachStorageListener()

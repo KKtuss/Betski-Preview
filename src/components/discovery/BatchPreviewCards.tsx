@@ -1,6 +1,9 @@
 import { useEffect, useRef, useState, type PointerEvent, type SyntheticEvent } from 'react'
 import { getDisplayThumbnailUrl } from '../../utils/thumbnailProxy'
 import { repairPreviewThumbnail } from '../../data/discoveryStore'
+import { isBundledClipUrl } from '../../data/localStemVideos'
+import { detectContentPlatform } from '../../utils/resolveContentLink'
+import { useReelStill } from '../../utils/reelStill'
 import type { BatchPreviewItem } from '../../types/discovery'
 import { clamp } from '../../utils/math'
 import './BatchPreviewCards.css'
@@ -9,6 +12,13 @@ export type { BatchPreviewItem } from '../../types/discovery'
 
 const PreviewCardImage = ({ item }: { item: BatchPreviewItem }) => {
   const repairingRef = useRef(false)
+  const displayThumb = getDisplayThumbnailUrl(item.thumbnailUrl)
+  const bundledClip = item.videoUrl && isBundledClipUrl(item.videoUrl) ? item.videoUrl : null
+  const instagram = Boolean(item.sourceUrl && detectContentPlatform(item.sourceUrl) === 'instagram')
+  // Instagram previews have a play glyph baked in. A placeholder thumb has no
+  // image at all. Either way, use a frame from the local clip.
+  const reelSrc = bundledClip && (instagram || !displayThumb) ? bundledClip : null
+  const reelStill = useReelStill(reelSrc)
 
   const handleError = (e: SyntheticEvent<HTMLImageElement>) => {
     const img = e.currentTarget
@@ -17,14 +27,14 @@ const PreviewCardImage = ({ item }: { item: BatchPreviewItem }) => {
     img.style.visibility = 'hidden'
 
     const sourceUrl = item.sourceUrl?.trim()
-    if (!sourceUrl || repairingRef.current) return
+    if (!sourceUrl || repairingRef.current || reelSrc) return
     repairingRef.current = true
     void repairPreviewThumbnail(item.id, sourceUrl).finally(() => {
       repairingRef.current = false
     })
   }
 
-  const src = getDisplayThumbnailUrl(item.thumbnailUrl)
+  const src = reelSrc ? reelStill : displayThumb
   if (!src) return null
 
   return (

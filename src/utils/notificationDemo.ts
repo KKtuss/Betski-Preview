@@ -52,8 +52,8 @@ const demoScenarios = [
     }),
   () =>
     notifyWagerFillFromOther({
-      wagerId: 'wager-2',
-      wagerName: 'Toy Story 10x virality before EOM ?',
+      wagerId: 'wager-1',
+      wagerName: 'Doomsday going 3x virality before EOW ?',
       fillId: `demo-${Date.now()}`,
       handle: 'moggorrr',
       side: 'NO',

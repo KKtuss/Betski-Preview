@@ -59,5 +59,5 @@ export const TREND_MARKETS = [
   'French protests going 3x virality in 36 hours ?',
   'Fiona the hippo going 5x virality in 2 months ?',
   'Huang EDITS going 2x virality before EOW ?',
-  'Drooling cat going 10x virality before EOM ?'
+  'Drooling cat going 2x virality before EOM ?'
 ]

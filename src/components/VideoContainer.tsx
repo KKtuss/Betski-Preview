@@ -605,6 +605,7 @@ const VideoContainer = ({
   const sourceHandleRaw = activeEngage?.authorHandle || handleFromSourceUrl(activeSlide?.sourceUrl)
   const sourceHandle = sourceHandleRaw ? `@${sourceHandleRaw.replace(/^@/, '')}` : undefined
   const [sourceHandleGone, setSourceHandleGone] = useState(false)
+  const [logoIn, setLogoIn] = useState(false)
 
   useEffect(() => {
     setSourceHandleGone(false)
@@ -641,6 +642,18 @@ const VideoContainer = ({
   const sourcePlatform: ContentPlatform = activeSlide?.sourceUrl
     ? detectContentPlatform(activeSlide.sourceUrl)
     : 'other'
+  const logoKey = `${sourcePlatform}:${activeSlideId ?? ''}`
+
+  useEffect(() => {
+    if (sourcePlatform === 'other' || overlayLocked) {
+      setLogoIn(false)
+      return
+    }
+    // Fade out, then fade back in place.
+    setLogoIn(false)
+    const id = window.setTimeout(() => setLogoIn(true), 320)
+    return () => window.clearTimeout(id)
+  }, [overlayLocked, logoKey, sourcePlatform])
   const igReelStats =
     sourcePlatform === 'instagram' && activeEngage?.likes != null
       ? estimateInstagramReelStats(
@@ -1669,22 +1682,29 @@ const VideoContainer = ({
           </AnimatePresence>
 
           {sourceHandle || sourcePlatform !== 'other' ? (
-            <motion.div
-              className="video-source"
-              initial={false}
-              animate={{ opacity: overlayLocked ? 0 : 1 }}
-              transition={{ duration: overlayLocked ? 0.16 : 0.28, ease: [0.22, 0.9, 0.28, 1] }}
-            >
+            <div className="video-source">
               <motion.span
                 className="video-source__handle"
                 initial={false}
-                animate={{ opacity: sourceHandleGone ? 0 : 1, y: sourceHandleGone ? -16 : 0 }}
-                transition={{ duration: 0.32, ease: [0.22, 0.9, 0.28, 1] }}
+                animate={{
+                  opacity: overlayLocked || sourceHandleGone ? 0 : 1,
+                  y: sourceHandleGone && !overlayLocked ? -16 : 0
+                }}
+                transition={{
+                  duration: overlayLocked ? 0.16 : 0.32,
+                  ease: [0.22, 0.9, 0.28, 1]
+                }}
               >
                 {sourceHandle ?? ''}
               </motion.span>
-              <PlatformLogo platform={sourcePlatform} />
-            </motion.div>
+              {sourcePlatform !== 'other' ? (
+                <span className={`video-source__logo-slot${logoIn ? ' is-in' : ''}`}>
+                  <span className="video-source__logo-slide">
+                    <PlatformLogo platform={sourcePlatform} />
+                  </span>
+                </span>
+              ) : null}
+            </div>
           ) : null}
 
           {/* Keep pfp / handle / copy planted on the stage — not inside the y-swipe page. */}
@@ -1741,25 +1761,28 @@ const VideoContainer = ({
             </div>
           </motion.div>
 
-          <motion.div
-            className="video-engage"
-            initial={false}
-            animate={{ opacity: engageIn ? 1 : 0 }}
-            transition={{
-              duration: engageIn ? 0.28 : 0.2,
-              ease: [0.22, 0.9, 0.28, 1]
-            }}
-          >
-            {shownEngageRows.map((row) => {
+          <div className="video-engage">
+            {shownEngageRows.map((row, index) => {
               const Icon = row.icon
               return (
-                <div key={row.key} className="video-engage__item" aria-label={row.value != null ? `${row.label} ${row.value}` : row.label}>
+                <motion.div
+                  key={row.key}
+                  className="video-engage__item"
+                  initial={false}
+                  animate={{ opacity: engageIn ? 1 : 0, y: engageIn ? 0 : 8 }}
+                  transition={{
+                    duration: engageIn ? 0.46 : 0.16,
+                    delay: engageIn ? 0.04 + index * 0.045 : 0,
+                    ease: engageIn ? [0.16, 0, 0.2, 1] : [0.4, 0, 1, 1]
+                  }}
+                  aria-label={row.value != null ? `${row.label} ${row.value}` : row.label}
+                >
                   <Icon size={26} strokeWidth={1.6} fill={row.filled ? 'currentColor' : 'none'} />
                   <span className="video-engage__count">{row.value != null ? formatCompactNumber(row.value) : ''}</span>
-                </div>
+                </motion.div>
               )
             })}
-          </motion.div>
+          </div>
         </div>
 
         <div className="container-controls-anchor">

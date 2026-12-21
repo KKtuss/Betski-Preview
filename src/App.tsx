@@ -9,6 +9,7 @@ const WagerMarketTransitionPreview = lazy(
   () => import('./components/preview/WagerMarketTransitionPreview')
 )
 const LooboxPrototype = lazy(() => import('./loobox/LooboxPrototype'))
+const RouletteLabPreview = lazy(() => import('./components/preview/RouletteLabPreview'))
 
 /**
  * Internal: append `?stems=1` (or `?stems=discovery`) to the URL to render a
@@ -53,43 +54,25 @@ const useAdminMode = (): AdminMode => {
   return mode
 }
 
-/** Standalone Loobox lab: `?preview=loobox` */
-const useLooboxPreview = () => {
-  const [enabled, setEnabled] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return new URLSearchParams(window.location.search).get('preview') === 'loobox'
-  })
+/** Standalone labs: `?preview=loobox`, `?preview=wager-market`, `?preview=roulette`. */
+const usePreviewMode = () => {
+  const read = () =>
+    typeof window === 'undefined'
+      ? null
+      : new URLSearchParams(window.location.search).get('preview')
+  const [preview, setPreview] = useState<string | null>(read)
   useEffect(() => {
-    const onPop = () => {
-      setEnabled(new URLSearchParams(window.location.search).get('preview') === 'loobox')
-    }
+    const onPop = () => setPreview(read())
     window.addEventListener('popstate', onPop)
     return () => window.removeEventListener('popstate', onPop)
   }, [])
-  return enabled
-}
-
-/** Standalone wager→market transition lab: `?preview=wager-market` */
-const useWagerMarketPreview = () => {
-  const [enabled, setEnabled] = useState(() => {
-    if (typeof window === 'undefined') return false
-    return new URLSearchParams(window.location.search).get('preview') === 'wager-market'
-  })
-  useEffect(() => {
-    const onPop = () => {
-      setEnabled(new URLSearchParams(window.location.search).get('preview') === 'wager-market')
-    }
-    window.addEventListener('popstate', onPop)
-    return () => window.removeEventListener('popstate', onPop)
-  }, [])
-  return enabled
+  return preview
 }
 
 function App() {
   const stemsMode = useStemsMode()
   const adminMode = useAdminMode()
-  const looboxPreview = useLooboxPreview()
-  const wagerMarketPreview = useWagerMarketPreview()
+  const preview = usePreviewMode()
 
   const clearQueryParam = (key: string) => {
     const url = new URL(window.location.href)
@@ -97,7 +80,7 @@ function App() {
     window.location.href = url.pathname + (url.search ? url.search : '') + url.hash
   }
 
-  if (looboxPreview) {
+  if (preview === 'loobox') {
     return (
       <div
         style={{
@@ -114,7 +97,7 @@ function App() {
     )
   }
 
-  if (wagerMarketPreview) {
+  if (preview === 'wager-market') {
     return (
       <div
         style={{
@@ -126,6 +109,23 @@ function App() {
       >
         <Suspense fallback={null}>
           <WagerMarketTransitionPreview onBack={() => clearQueryParam('preview')} />
+        </Suspense>
+      </div>
+    )
+  }
+
+  if (preview === 'roulette') {
+    return (
+      <div
+        style={{
+          width: '100vw',
+          height: '100dvh',
+          overflow: 'auto',
+          background: '#070707'
+        }}
+      >
+        <Suspense fallback={null}>
+          <RouletteLabPreview onBack={() => clearQueryParam('preview')} />
         </Suspense>
       </div>
     )

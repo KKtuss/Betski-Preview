@@ -109,18 +109,6 @@ const SEEDED_MARKETS: {
     ]
   },
   {
-    name: 'French protests going 3x virality in 36 hours ?',
-    hoursUntilResolution: 36,
-    viralitySeed: 'french-protests-2026-11',
-    links: [
-      'https://www.tiktok.com/@casawi.magazine/video/7697918112196300065',
-      'https://www.tiktok.com/@kulturlesite/video/7697632111397784865',
-      'https://www.tiktok.com/@li4_jg/video/7695018723542912289',
-      'https://www.tiktok.com/@acerbic243/video/7699232950272970005',
-      'https://www.tiktok.com/@taky0ti/video/7698099128559078678?q=french%20protest&t=1794846115677'
-    ]
-  },
-  {
     name: 'Fiona the hippo going 5x virality in 2 months ?',
     hoursUntilResolution: 60 * 24,
     links: [
@@ -143,7 +131,7 @@ const SEEDED_MARKETS: {
     ]
   },
   {
-    name: 'Drooling cat going 10x virality before EOM ?',
+    name: 'Drooling cat going 2x virality before EOM ?',
     hoursUntilResolution: 14 * 24,
     links: [
       'https://www.tiktok.com/@droolingcatsol/video/7651156114339384589?q=drooling%20cat&t=1781574080921',
@@ -165,7 +153,69 @@ const SEEDED_MARKETS: {
       'https://www.instagram.com/reel/Dgqjy93RhFr/',
       'https://www.tiktok.com/@scatmuncher95/video/7716193597955132694'
     ]
-  }
+  },
+  {
+    name: 'Learning Chinese going 3x virality before EOW ?',
+    hoursUntilResolution: 5 * 24,
+    clipsFolder: 'Learning Chinese',
+    viralitySeed: 'learning-chinese',
+    links: [
+      'https://www.tiktok.com/@xixi_learnschinese/video/7720285460039306509',
+      'https://www.tiktok.com/@chinese.speed/video/7716740031494229269',
+      'https://www.instagram.com/reel/DNyLPpBYlh9/',
+      'https://www.instagram.com/reel/Dev_NsbP_1a/',
+      'https://www.instagram.com/reel/DcpE4-upuBT/'
+    ]
+  },
+  {
+    name: 'Clavicular going 3x virality in 48 hours ?',
+    hoursUntilResolution: 48,
+    clipsFolder: 'Clav latest IG content',
+    viralitySeed: 'clavicular',
+    links: [
+      'https://www.instagram.com/reel/DhGv2gHInHW/',
+      'https://www.instagram.com/reel/DhFwJOaxe43/',
+      'https://www.instagram.com/reel/DhEzc7PR_wD/',
+      'https://www.instagram.com/reel/DRg1lJvjgZK/',
+      'https://www.instagram.com/reel/DhBZFmQTD6e/'
+    ]
+  },
+  {
+    name: 'Please Sir a Hamburger going 2x virality before EOW ?',
+    hoursUntilResolution: 5 * 24,
+    viralitySeed: 'please-sir-a-hamburger',
+    links: [
+      'https://www.tiktok.com/@drop.vfx/video/7718830412507712807',
+      'https://www.tiktok.com/@favelle238/video/7719243985448881415',
+      'https://www.tiktok.com/@airdays/video/7717768049159589134',
+      'https://www.tiktok.com/@duolingo/video/7719551936734694670',
+      'https://www.tiktok.com/@mistermainer/video/7719613629733063967'
+    ]
+  },
+  {
+    name: 'Crane Climbing going 4x virality before EOW ?',
+    hoursUntilResolution: 5 * 24,
+    viralitySeed: 'crane-climbing',
+    links: [
+      'https://www.instagram.com/reel/DaYHuCoq6qB/',
+      'https://www.instagram.com/reel/Dgddn4WBjQh/',
+      'https://www.instagram.com/reel/DdWtg30omHr/',
+      'https://www.instagram.com/reel/DXUatdjDOB4/',
+      'https://www.instagram.com/reel/Da0qxunqryZ/'
+    ]
+  },
+  {
+    name: '3dDamien going 3x virality before EOW ?',
+    hoursUntilResolution: 5 * 24,
+    viralitySeed: '3ddamien',
+    links: [
+      'https://www.tiktok.com/@3dmultiverse.off/video/7720396938897640737',
+      'https://www.tiktok.com/@3dmultiverse.off/video/7721335196599045415',
+      'https://www.tiktok.com/@3dmultiverse.off/video/7721167365156670759',
+      'https://www.tiktok.com/@3dmultiverse.off/video/7720735876535291169',
+      'https://www.tiktok.com/@3dmultiverse.off/video/7720062568164822311'
+    ]
+  },
 ]
 
 export const buildBatches = (): Batch[] => {
@@ -236,7 +286,7 @@ export const formatTimeLeftFromTimestamp = (resolutionTimestamp: number, now: nu
   const diffMs = resolutionTimestamp - now
   if (diffMs <= 0) return '0h'
   const hours = diffMs / (60 * 60 * 1000)
-  if (hours >= 48) return `${Math.round(hours / 24)}d`
+  if (hours > 48) return `${Math.round(hours / 24)}d`
   if (hours >= 1) return `${Math.round(hours)}h`
   const mins = Math.max(1, Math.round(diffMs / (60 * 1000)))
   return `${mins}m`
@@ -252,27 +302,64 @@ const WAGER_SPECS: {
   hoursUntilResolution?: number
   resolutionTimestamp?: number
   links?: string[]
+  /** When set, `1.mp4`, `2.mp4`, … in Stems/Videos/<folder> play in link order. */
+  clipsFolder?: string
 }[] = [
   {
-    name: 'Merlin the Duck 5x virality before end of World Cup ?',
-    resolutionTimestamp: new Date('2026-07-19T19:00:00Z').getTime(),
+    name: 'Doomsday going 3x virality before EOW ?',
+    hoursUntilResolution: 5 * 24,
     links: [
-      'https://www.tiktok.com/@luvitk12/video/7628089819641548053?q=merlin%20the%20duck&t=1781695858476',
-      'https://www.tiktok.com/@m6info_/video/7651310286867057942?q=merlin%20the%20duck&t=1781695858476',
-      'https://www.tiktok.com/@n.mas/video/7651065935222050065?q=merlin%20the%20duck&t=1781695858476',
-      'https://www.tiktok.com/@apnews/video/7651926942056271118?q=merlin%20the%20duck&t=1781695858476',
-      'https://www.tiktok.com/@record_mexico/video/7651759152615771410?q=merlin%20the%20duck&t=1781695858476'
+      'https://www.instagram.com/reel/DhC8M56R1HG/',
+      'https://www.instagram.com/reel/DhLOlYzipeR/',
+      'https://www.tiktok.com/@oliverr5hit/video/7720124513907756301',
+      'https://www.tiktok.com/@specia1izt/video/7719894332181859606',
+      'https://www.tiktok.com/@alphabetonthemanhole/video/7720609699959213325'
     ]
   },
   {
-    name: 'Toy Story 10x virality before EOM ?',
-    hoursUntilResolution: 6,
+    name: 'Robrun going 3x virality before EOW ?',
+    hoursUntilResolution: 5 * 24,
+    clipsFolder: 'robrun',
     links: [
-      'https://www.tiktok.com/@f378598/video/7649438007673589005?q=toy%20story&t=1781696129225',
-      'https://www.tiktok.com/@overtime/video/7651855578901368078?q=toy%20story&t=1781696129225',
-      'https://www.tiktok.com/@digital.printfoot/video/7650821949265874207?q=toy%20story&t=1781696129225',
-      'https://www.tiktok.com/@filmthusiastofficial/video/7652050677639679250?q=toy%20story&t=1781696129225',
-      'https://www.tiktok.com/@jitachi.707/video/7639948057966120206?q=toy%20story&t=1781696129225'
+      'https://www.tiktok.com/@mawjb/video/7716710516734889246',
+      'https://www.tiktok.com/@snoopyposts1/video/7716899421845376259',
+      'https://www.tiktok.com/@angeloniquanlive/video/7709037283915140366',
+      'https://www.instagram.com/reel/DfxfQAQBJkC/',
+      'https://www.instagram.com/reel/DflODzWtkoT/'
+    ]
+  },
+  {
+    name: 'French protests going 3x virality in 36 hours ?',
+    hoursUntilResolution: 36,
+    links: [
+      'https://www.tiktok.com/@casawi.magazine/video/7697918112196300065',
+      'https://www.tiktok.com/@kulturlesite/video/7697632111397784865',
+      'https://www.tiktok.com/@li4_jg/video/7695018723542912289',
+      'https://www.tiktok.com/@acerbic243/video/7699232950272970005',
+      'https://www.tiktok.com/@taky0ti/video/7698099128559078678?q=french%20protest&t=1794846115677'
+    ]
+  },
+  {
+    name: 'One more lawn going 4x virality before EOW ?',
+    hoursUntilResolution: 5 * 24,
+    clipsFolder: 'One More Lawn',
+    links: [
+      'https://www.tiktok.com/@kidshadoe/video/7721139569084665119',
+      'https://www.tiktok.com/@onemorelawngame/video/7714960872224853268',
+      'https://www.tiktok.com/@itsjmarr/video/7718717402107628830',
+      'https://www.instagram.com/reel/Dfx8UAzgqto/',
+      'https://www.instagram.com/reel/Dg51975ySOe/'
+    ]
+  },
+  {
+    name: 'Ruff House going 2x virality before EOW ?',
+    hoursUntilResolution: 5 * 24,
+    links: [
+      'https://www.tiktok.com/@omarcameup/video/7711095789887458574',
+      'https://www.tiktok.com/@omarcameup/video/7720018999886564622',
+      'https://www.tiktok.com/@omarcameup/video/7706222099999870222',
+      'https://www.tiktok.com/@omarcameup/video/7705165589051870477',
+      'https://www.tiktok.com/@omarcameup/video/7712980933812538638'
     ]
   }
 ]
@@ -339,7 +426,9 @@ export const buildWagers = (): Wager[] => {
       id: `wager-${index + 1}-vid-${i + 1}`,
       thumbnailUrl: getRandomPhoneThumbnailUrl(5000 + index * 11 + i),
       sourceUrl: spec.links?.[i],
-      videoUrl: localStemVideoUrl(spec.links?.[i]),
+      videoUrl:
+        (spec.clipsFolder ? localBundleClipUrl(spec.clipsFolder, i + 1) : undefined) ??
+        localStemVideoUrl(spec.links?.[i]),
       volume: Math.round(20 + rng() * 600)
     }))
 

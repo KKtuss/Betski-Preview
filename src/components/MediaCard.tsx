@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { useReelStill } from '../utils/reelStill'
 import {
   detectContentPlatform,
   getInstantEmbedUrl,
@@ -253,6 +254,13 @@ const MediaCard = ({
   else zIndexValue = 1
 
   const poster = getDisplayThumbnailUrl(target?.poster || resolved.thumbnailUrl)
+  // Instagram's preview image has a play glyph in the middle. A missing
+  // thumbnail (picsum never resolved) has nothing else to show. A frame from
+  // the local clip covers both.
+  const bundledClip = resolved.videoUrl && isBundledClipUrl(resolved.videoUrl) ? resolved.videoUrl : null
+  const reelFrame = bundledClip && (platform === 'instagram' || !poster) ? bundledClip : null
+  const reelStill = useReelStill(reelFrame)
+  const posterImage = reelFrame ? reelStill : poster
   const embedPlatformClass =
     showEmbed && target?.platform === 'tiktok'
       ? ' media-card--tiktok'
@@ -270,12 +278,12 @@ const MediaCard = ({
         if (!soundEnabled) onSoundChange?.(true)
       }}
     >
-      {letterbox && poster ? (
-        <div className="media-poster-fill" style={{ backgroundImage: `url(${poster})` }} />
+      {letterbox && posterImage ? (
+        <div className="media-poster-fill" style={{ backgroundImage: `url(${posterImage})` }} />
       ) : null}
       <div
         className="media-poster"
-        style={poster ? { backgroundImage: `url(${poster})` } : undefined}
+        style={posterImage ? { backgroundImage: `url(${posterImage})` } : undefined}
       />
       {showVideo && target ? (
         <>
@@ -295,7 +303,7 @@ const MediaCard = ({
             ref={videoRef}
             className={`video-element${letterbox ? ' is-letterbox' : ''}`}
             src={target.src}
-            poster={poster || undefined}
+            poster={posterImage || undefined}
             loop
             playsInline
             muted={!soundEnabled}

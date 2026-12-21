@@ -1,5 +1,8 @@
-import { useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from 'react'
+import { useId, useLayoutEffect, useRef, useState, type CSSProperties, type Ref } from 'react'
 import { playStatsRolling } from '../../audio/sfx'
+import { createReelMotion, reelBlurPx } from './rouletteMotion'
+import { measureRowHeight, type DigitCol } from './rouletteReel'
+import { sequentialDigitColumns } from './rouletteSequence'
 import './RouletteStat.css'
 
 type RouletteStatProps = {
@@ -47,10 +50,6 @@ type SpinState = {
   spinMs: number
 }
 
-type DigitCol =
-  | { kind: 'static'; ch: string }
-  | { kind: 'spin'; items: string[]; ms: number; delayMs?: number }
-
 type TickState = {
   id: number
   cols: DigitCol[]
@@ -71,17 +70,6 @@ type FadeState = {
   dir: -1 | 1
   delayMs: number
 }
-
-const mulberry32 = (seed: number) => {
-  let t = seed >>> 0
-  return () => {
-    t += 0x6d2b79f5
-    let r = Math.imul(t ^ (t >>> 15), 1 | t)
-    r ^= r + Math.imul(r ^ (r >>> 7), 61 | r)
-    return ((r ^ (r >>> 14)) >>> 0) / 4294967296
-  }
-}
-
 
 type SlotMemory = { value: number | string; label: string }
 
@@ -141,68 +129,6 @@ const ensureSharedBlurFilter = () => {
   return SHARED_BLUR_ID
 }
 
-const measureRowHeight = (el: HTMLElement | null, fallback: number) => {
-  const h = Math.round(el?.getBoundingClientRect().height ?? 0)
-  return h > 0 ? h : fallback > 0 ? fallback : 16
-}
-
-const splitRuns = (label: string) => {
-  const runs: { kind: 'd' | 't'; text: string }[] = []
-  for (const ch of label) {
-    const kind = /\d/.test(ch) ? 'd' : 't'
-    const last = runs[runs.length - 1]
-    if (last && last.kind === kind) last.text += ch
-    else runs.push({ kind, text: ch })
-  }
-  return runs
-}
-
-const hopDigitColumns = (
-  fromLabel: string,
-  toLabel: string,
-  decoyCount: number,
-  rand: () => number,
-  ms: number,
-  staggerMs: number
-): DigitCol[] => {
-  const fromRuns = splitRuns(fromLabel)
-  const toRuns = splitRuns(toLabel)
-  const n = Math.max(fromRuns.length, toRuns.length)
-  const cols: DigitCol[] = []
-  let spinIndex = 0
-  for (let i = 0; i < n; i++) {
-    const fr = fromRuns[i]
-    const tr = toRuns[i]
-    if (!tr) continue
-    if (tr.kind === 't') {
-      for (const ch of tr.text) cols.push({ kind: 'static', ch })
-      continue
-    }
-    const fromDigits = fr?.kind === 'd' ? fr.text : ''
-    const width = Math.max(fromDigits.length, tr.text.length)
-    const fromPad = fromDigits.padStart(width, ' ')
-    const toPad = tr.text.padStart(width, ' ')
-    for (let j = 0; j < width; j++) {
-      const a = fromPad[j]
-      const b = toPad[j]
-      // Don't keep a leading spacer from padStart — a 1-digit dest would
-      // otherwise reel a few px right of the locked, centered glyph.
-      if (b === ' ') continue
-      if (!/\d/.test(b)) {
-        cols.push({ kind: 'static', ch: b })
-        continue
-      }
-      const start = /\d/.test(a) ? a : String(Math.floor(rand() * 10))
-      const items = [start]
-      for (let k = 0; k < decoyCount; k++) items.push(String(Math.floor(rand() * 10)))
-      if (items[items.length - 1] !== b) items.push(b)
-      cols.push({ kind: 'spin', items, ms, delayMs: spinIndex * staggerMs })
-      spinIndex += 1
-    }
-  }
-  return cols
-}
-
 const CharSlots = ({
   label,
   className,
@@ -226,37 +152,23 @@ const CharSlots = ({
   </span>
 )
 
-const DigitReel = ({
-  items,
-  fromBottom,
-  streak,
-  toY
-}: {
-  items: string[]
-  fromBottom: boolean
-  streak: boolean
-  toY: string
-}) => {
-  const ordered = fromBottom ? [...items].reverse() : items
-  const stripClass = `roulette-digit-strip${fromBottom ? ' is-from-bottom' : ''}`
-  const style = { ['--digit-to']: toY } as CSSProperties
-  const glyphs = (keyPrefix: string) =>
-    ordered.map((d, j) => (
-      <span key={`${keyPrefix}${j}`} className="roulette-digit-item">
-        {d}
-      </span>
-    ))
-  return (
-    <span className={`roulette-digit-reel${streak ? ' is-streaking' : ''}`}>
-      <span className={stripClass} style={style}>
-        {glyphs('s')}
-      </span>
-      <span className={`${stripClass} roulette-digit-strip--smear`} style={style} aria-hidden>
-        {glyphs('m')}
-      </span>
-    </span>
-  )
+type ReelHandle = {
+  sharp: HTMLSpanElement | null
+  blur: SVGFEGaussianBlurElement | null
 }
+
+/** Same curve, blur, and edge fade as the lab reel. */
+const REEL_ACCEL = 0.32
+const REEL_DECEL = 5
+const REEL_BLUR = 2
+
+const digitColumns = (fromLabel: string, toLabel: string, dir: -1 | 1, ms: number, staggerMs: number) =>
+  sequentialDigitColumns(fromLabel, toLabel, {
+    laps: 0,
+    dir,
+    ms,
+    staggerMs
+  })
 
 /** One-line slot reel. Digits occupy 1ch so suffixes like % stay planted. */
 export const RouletteStat = ({
@@ -297,6 +209,8 @@ export const RouletteStat = ({
   const delayTimerRef = useRef<number | null>(null)
   const settleTimerRef = useRef<number | null>(null)
   const streakTimerRef = useRef<number | null>(null)
+  const reelHandles = useRef<ReelHandle[]>([])
+  const reelUid = useId().replace(/:/g, '')
 
   const formatRef = useRef(format)
   const valueRef = useRef(value)
@@ -378,6 +292,23 @@ export const RouletteStat = ({
   }
 
   beginHopRef.current = (fromLabel: string, retarget = false) => {
+    const toLabel = labelRef.current
+    const toValue = valueRef.current
+    // Same glyphs must stay put. A fade still swaps the 1ch row for a
+    // proportional string and slides it, so "99%" shifts on a market swipe.
+    if (fromLabel === toLabel) {
+      hoppingRef.current = false
+      pendingHopRef.current = false
+      clearDelay()
+      clearSettle()
+      setSpin(null)
+      setTick(null)
+      setFade(null)
+      settledLabelRef.current = toLabel
+      settledValueRef.current = toValue
+      setSettledLabel(toLabel)
+      return
+    }
     if (onHopRef.current === 'fade') {
       beginFade(fromLabel, retarget)
       return
@@ -390,26 +321,11 @@ export const RouletteStat = ({
     setSpin(null)
     setFade(null)
 
-    const toLabel = labelRef.current
-    const toValue = valueRef.current
     hopToLabelRef.current = toLabel
     const wait = delayMsRef.current
     const duration = spinMsRef.current
-    const decoyCount = Math.max(3, stepsRef.current - 2)
     const key = shuffleKeyRef.current
-    const seed =
-      (typeof key === 'number' ? key : String(key ?? '').length * 997) * 1009 +
-      toLabel.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) +
-      wait * 13
-    const rand = mulberry32(seed | 0)
-    const cols = hopDigitColumns(
-      fromLabel,
-      toLabel,
-      decoyCount,
-      rand,
-      duration,
-      staggerMsRef.current
-    )
+    const cols = digitColumns(fromLabel, toLabel, spinDirRef.current, duration, staggerMsRef.current)
     const hasSpin = cols.some((col) => col.kind === 'spin')
     if (!hasSpin) {
       beginFade(fromLabel)
@@ -431,14 +347,9 @@ export const RouletteStat = ({
       ms: duration,
       delayMs: wait,
       hop: true,
-      streak: true,
+      streak: false,
       dir: spinDirRef.current
     })
-    streakTimerRef.current = window.setTimeout(() => {
-      setTick((current) =>
-        current && current.id === id ? { ...current, streak: false } : current
-      )
-    }, wait + lastDelay + Math.max(0, duration - BLUR_FADE_MS))
     settleTimerRef.current = window.setTimeout(() => {
       if (id !== tickIdRef.current) return
       hoppingRef.current = false
@@ -481,10 +392,24 @@ export const RouletteStat = ({
     }
 
     const prevShuffle = prevShuffleRef.current
-    if (prevShuffle != null && prevShuffle === shuffleKey) return
+    // Same key again is Strict Mode replaying this effect. The cleanup below
+    // clears the hop flags, so arm it once more from the label already chosen.
+    // Do not read slot memory here — that value is not the number on screen.
+    if (prevShuffle === shuffleKey) {
+      if (!pendingHopRef.current && !hoppingRef.current) pendingHopRef.current = true
+      return () => {
+        clearDelay()
+        clearSettle()
+        hoppingRef.current = false
+        pendingHopRef.current = false
+      }
+    }
 
     noteShuffleKey(shuffleKey)
     const mem = slotRef.current ? slotMemory.get(slotRef.current) : undefined
+    // Slot memory only seeds a brand-new reel (panel swap). A later market
+    // hop must leave from the figures currently shown, or the number clicks
+    // to the stored value and only then rolls.
     const fromLabel =
       prevShuffle == null ? (mem?.label ?? settledLabelRef.current) : settledLabelRef.current
     const fromValue =
@@ -501,7 +426,6 @@ export const RouletteStat = ({
       clearSettle()
       hoppingRef.current = false
       pendingHopRef.current = false
-      prevShuffleRef.current = prevShuffle
     }
   }, [shuffleKey])
 
@@ -562,9 +486,7 @@ export const RouletteStat = ({
 
     if (onTickRef.current === 'reel') {
       const duration = Math.min(340, spinMsRef.current)
-      const seed =
-        toLabel.split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0) * 1009 + (Date.now() & 0xffff)
-      const cols = hopDigitColumns(fromLabel, toLabel, 2, mulberry32(seed | 0), duration, 0)
+      const cols = digitColumns(fromLabel, toLabel, tickDirRef.current, duration, 0)
       if (!cols.some((col) => col.kind === 'spin')) {
         settledLabelRef.current = toLabel
         settledValueRef.current = toValue
@@ -618,6 +540,69 @@ export const RouletteStat = ({
       if (id === spinIdRef.current) clearSettle()
     }
   }, [finalLabel, value, liveKick, shuffleKey])
+
+  useLayoutEffect(() => {
+    const current = tick
+    if (!current) return
+    const motion = createReelMotion(REEL_ACCEL, REEL_DECEL)
+    const t0 = performance.now()
+    let raf = 0
+    let stopped = false
+
+    const apply = (elapsed: number) => {
+      const h = measureRowHeight(sizerRef.current, 0)
+      if (h <= 0) return
+      current.cols.forEach((col, index) => {
+        if (col.kind !== 'spin') return
+        const handle = reelHandles.current[index]
+        if (!handle?.sharp) return
+        const steps = Math.max(0, col.items.length - 1)
+        const fromBottom = current.dir >= 0
+        const origin = fromBottom ? -steps * h : 0
+        const dest = fromBottom ? 0 : -steps * h
+        const delay = current.delayMs + (col.delayMs ?? 0)
+        const local = elapsed - delay
+        let u = 0
+        if (local <= 0) u = 0
+        else if (col.ms <= 0 || local >= col.ms) u = 1
+        else u = local / col.ms
+        const eased = u >= 1 ? 1 : motion.ease(u)
+        const y = origin + (dest - origin) * eased
+        const fadeStart = h * 0.42
+        const fadeEnd = h * 0.98
+        const items = handle.sharp.children
+        for (let j = 0; j < items.length; j++) {
+          const dist = Math.abs(y + j * h)
+          let opacity = 1
+          if (dist >= fadeEnd) opacity = 0
+          else if (dist > fadeStart) {
+            const t = (dist - fadeStart) / (fadeEnd - fadeStart)
+            opacity = 1 - t * t * (3 - 2 * t)
+          }
+          ;(items[j] as HTMLElement).style.opacity = opacity.toFixed(3)
+        }
+        const dpr = window.devicePixelRatio || 1
+        const snapped = Math.round(y * dpr) / dpr
+        handle.sharp.style.transform = `translate3d(0, ${snapped}px, 0)`
+        const rowsPerSec = u <= 0 || u >= 1 ? 0 : (motion.velocity(u) * steps) / (col.ms / 1000)
+        const px = reelBlurPx(rowsPerSec, h, REEL_BLUR)
+        handle.sharp.style.filter = px >= 0.35 ? `url(#${reelUid}-b${index})` : 'none'
+        if (handle.blur) handle.blur.setAttribute('stdDeviation', `0 ${px.toFixed(2)}`)
+      })
+    }
+
+    apply(0)
+    const frame = (now: number) => {
+      if (stopped) return
+      apply(now - t0)
+      raf = requestAnimationFrame(frame)
+    }
+    raf = requestAnimationFrame(frame)
+    return () => {
+      stopped = true
+      cancelAnimationFrame(raf)
+    }
+  }, [tick, reelUid])
 
   const activeRowH = spin?.rowH || rowH
   const rowStyle =
@@ -698,39 +683,117 @@ export const RouletteStat = ({
               } as CSSProperties
             }
           >
-            {tick.cols.map((col, i) =>
-              col.kind === 'static' ? (
-                <span
-                  key={i}
-                  className={`roulette-digit is-static${/\d/.test(col.ch) ? ' is-num' : ''}`}
-                >
-                  {col.ch === ' ' ? '\u00a0' : col.ch}
+            {(() => {
+              const renderCol = (
+                col: (typeof tick.cols)[number],
+                i: number
+              ) => {
+                if (col.kind === 'static') {
+                  return (
+                    <span
+                      key={i}
+                      className={`roulette-digit is-static${/\d/.test(col.ch) ? ' is-num' : ''}`}
+                    >
+                      {col.ch === ' ' ? '\u00a0' : col.ch}
+                    </span>
+                  )
+                }
+                const mark = col.numeric === false
+                const lock = mark ? col.items[col.items.length - 1] || col.items[0] : ''
+                return (
+                  <span
+                    key={i}
+                    className={`roulette-digit is-spinning${mark ? ' is-mark' : ' is-num'}${col.exit ? ' is-exiting' : ''}`}
+                    style={
+                      {
+                        ['--digit-ms']: `${col.ms}ms`,
+                        ['--digit-delay']: `${(col.delayMs ?? 0) + tick.delayMs}ms`
+                      } as CSSProperties
+                    }
+                  >
+                    {lock ? (
+                      <span className="roulette-digit-lock" aria-hidden>
+                        {lock}
+                      </span>
+                    ) : null}
+                    <span className="roulette-digit-reel">
+                      <span
+                        className="roulette-digit-strip is-fluid"
+                        style={{
+                          transform: `translate3d(0, ${
+                            tick.dir >= 0 ? -Math.max(0, col.items.length - 1) * (activeRowH || 0) : 0
+                          }px, 0)`
+                        }}
+                        ref={(node) => {
+                          const handle = (reelHandles.current[i] ??= { sharp: null, blur: null })
+                          handle.sharp = node
+                        }}
+                      >
+                        {(tick.dir >= 0 ? [...col.items].reverse() : col.items).map((digit, j) => (
+                          <span key={j} className="roulette-digit-item">
+                            {digit}
+                          </span>
+                        ))}
+                      </span>
+                    </span>
+                  </span>
+                )
+              }
+
+              const slots: { ghosts: { col: (typeof tick.cols)[number]; index: number }[]; col: (typeof tick.cols)[number] | null; index: number | null }[] = []
+              let ghosts: { col: (typeof tick.cols)[number]; index: number }[] = []
+              tick.cols.forEach((col, index) => {
+                if (col.kind === 'spin' && col.exit) {
+                  ghosts.push({ col, index })
+                  return
+                }
+                slots.push({ ghosts, col, index })
+                ghosts = []
+              })
+              if (ghosts.length) slots.push({ ghosts, col: null, index: null })
+
+              return slots.map((slot, slotIndex) => (
+                <span key={slot.index ?? `ghost-${slotIndex}`} className="roulette-digit-slot">
+                  {slot.ghosts.length > 0 ? (
+                    <span className="roulette-digit-ghosts">
+                      {slot.ghosts.map(({ col, index }) => renderCol(col, index))}
+                    </span>
+                  ) : null}
+                  {slot.col && slot.index != null ? renderCol(slot.col, slot.index) : null}
                 </span>
-              ) : (
-                <span
-                  key={i}
-                  className="roulette-digit is-spinning is-num"
-                  style={
-                    {
-                      ['--digit-ms']: `${col.ms}ms`,
-                      ['--digit-delay']: `${(col.delayMs ?? 0) + tick.delayMs}ms`
-                    } as CSSProperties
-                  }
-                >
-                  <DigitReel
-                    items={col.items}
-                    fromBottom={tick.dir >= 0}
-                    streak={tick.streak}
-                    toY={`-${(col.items.length - 1) * (activeRowH || 16)}px`}
-                  />
-                </span>
-              )
-            )}
+              ))
+            })()}
           </span>
         ) : (
           <CharSlots label={settledLabel} className="roulette-digits" />
         )}
       </span>
+      {tick ? (
+        <svg className="roulette-stat-fx" aria-hidden="true">
+          {tick.cols.map((col, index) =>
+            col.kind === 'spin' ? (
+              <filter
+                id={`${reelUid}-b${index}`}
+                key={index}
+                x="-30%"
+                y="-40%"
+                width="180%"
+                height="180%"
+                colorInterpolationFilters="sRGB"
+              >
+                <feGaussianBlur
+                  in="SourceGraphic"
+                  stdDeviation="0 0"
+                  ref={(node) => {
+                    const handle = (reelHandles.current[index] ??= { sharp: null, blur: null })
+                    handle.blur = node
+                  }}
+                />
+              </filter>
+            ) : null
+          )}
+        </svg>
+      ) : null}
     </span>
   )
 }

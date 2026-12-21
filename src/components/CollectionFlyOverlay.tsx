@@ -93,6 +93,7 @@ const CollectionFlyBurst = ({
         const barTop = bar?.getBoundingClientRect().top ?? window.innerHeight
         const profile = document.querySelector<HTMLElement>('[data-bottom-tab="profile"]')
         const rect = profile?.getBoundingClientRect()
+        // Clip at the top edge of the floating bar so the stack cannot reappear below it.
         gsap.set(stage, { bottom: `${Math.max(0, window.innerHeight - barTop)}px` })
         gsap.set(anchor, {
           left: rect ? rect.left + rect.width / 2 : origin.x,

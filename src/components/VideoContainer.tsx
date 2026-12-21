@@ -169,19 +169,15 @@ function reelUnit(seed: number, salt: number): number {
 }
 
 /**
- * Instagram does not publish saves or shares. These stay on the reel overlay only.
- * Replies land around 7–13% of likes, saves between that and shares, shares around 12–22%.
+ * Instagram does not publish saves or shares, so those counts stay blank.
+ * Replies land around 7–13% of likes.
  */
 function estimateInstagramReelStats(key: string, likes: number, views?: number) {
   const seed = reelSeed(key)
   const comments = Math.max(1, Math.round(likes * (0.07 + reelUnit(seed, 2) * 0.06)))
-  const shares = Math.max(comments + 1, Math.round(likes * (0.12 + reelUnit(seed, 3) * 0.1)))
-  const saves = Math.round(comments + (shares - comments) * (0.35 + reelUnit(seed, 4) * 0.4))
   const viewCap = views != null && views > likes ? views : Number.POSITIVE_INFINITY
   return {
-    comments: Math.min(comments, Math.round(viewCap * 0.025)),
-    saves: Math.min(Math.max(saves, comments + 1), Math.round(viewCap * 0.03)),
-    shares: Math.min(shares, Math.round(viewCap * 0.04))
+    comments: Math.min(comments, Math.round(viewCap * 0.025))
   }
 }
 
@@ -665,16 +661,16 @@ const VideoContainer = ({
 
   const liveEngageRows = igReelStats
     ? [
-        { key: 'likes', label: 'Likes', icon: Heart, value: activeEngage?.likes, filled: true },
-        { key: 'comments', label: 'Comments', icon: MessageCircle, value: igReelStats.comments, filled: false },
-        { key: 'saves', label: 'Saves', icon: Bookmark, value: igReelStats.saves, filled: false },
-        { key: 'shares', label: 'Shares', icon: Share2, value: igReelStats.shares, filled: false }
+        { key: 'likes', label: 'Likes', icon: Heart, value: activeEngage?.likes, filled: false, unmeasured: false },
+        { key: 'comments', label: 'Comments', icon: MessageCircle, value: igReelStats.comments, filled: false, unmeasured: false },
+        { key: 'saves', label: 'Saves', icon: Bookmark, value: null, filled: false, unmeasured: true },
+        { key: 'shares', label: 'Shares', icon: Share2, value: null, filled: false, unmeasured: true }
       ]
     : [
-        { key: 'likes', label: 'Likes', icon: Heart, value: activeEngage?.likes, filled: true },
-        { key: 'comments', label: 'Comments', icon: MessageCircle, value: activeEngage?.comments, filled: false },
-        { key: 'saves', label: 'Saves', icon: Bookmark, value: activeEngage?.saves, filled: false },
-        { key: 'shares', label: 'Shares', icon: Share2, value: activeEngage?.shares, filled: false }
+        { key: 'likes', label: 'Likes', icon: Heart, value: activeEngage?.likes, filled: false, unmeasured: false },
+        { key: 'comments', label: 'Comments', icon: MessageCircle, value: activeEngage?.comments, filled: false, unmeasured: false },
+        { key: 'saves', label: 'Saves', icon: Bookmark, value: activeEngage?.saves, filled: false, unmeasured: false },
+        { key: 'shares', label: 'Shares', icon: Share2, value: activeEngage?.shares, filled: false, unmeasured: false }
       ]
   const liveEngageRowsRef = useRef(liveEngageRows)
   liveEngageRowsRef.current = liveEngageRows
@@ -1778,7 +1774,9 @@ const VideoContainer = ({
                   aria-label={row.value != null ? `${row.label} ${row.value}` : row.label}
                 >
                   <Icon size={26} strokeWidth={1.6} fill={row.filled ? 'currentColor' : 'none'} />
-                  <span className="video-engage__count">{row.value != null ? formatCompactNumber(row.value) : ''}</span>
+                  <span className="video-engage__count">
+                    {row.value != null ? formatCompactNumber(row.value) : row.unmeasured ? '...' : ''}
+                  </span>
                 </motion.div>
               )
             })}

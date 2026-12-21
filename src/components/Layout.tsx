@@ -46,6 +46,7 @@ import { buildMarketViewData } from '../utils/buildMarketViewData'
 import { resolveViralityTrack } from '../utils/viralityTrack'
 import { buildShareMarket } from '../utils/buildShareMarket'
 import { consensusYesFromOpenBets, getWagerFills, resolveWagerQuickBuyMatch } from '../utils/wagerFills'
+import { triggerCollectionFly } from '../utils/collectionFlyBus'
 import { parseNotificationTargetRoute, resolveNotificationTarget } from '../utils/notificationEmitter'
 import {
   findHolderForNotification,
@@ -568,6 +569,12 @@ const Layout = () => {
         skipFillSfx: params.skipFillSfx
       })
       if (!result.ok) return { ok: false }
+      const bought = getMarketById(params.marketId)
+      triggerCollectionFly(
+        (bought?.previews ?? [])
+          .map((preview) => preview.thumbnailUrl)
+          .filter((url): url is string => Boolean(url))
+      )
       if (!isWager) return { ok: true }
       const side = params.side === 'yes' ? 'YES' : 'NO'
       const yesOdds =
@@ -821,6 +828,12 @@ const Layout = () => {
                 trade.side === 'long' ? 'YES' : 'NO',
                 { fillId: result.tradeId }
               )
+            }
+            if (result.ok && trade.action === 'buy') {
+              const thumbs = (m?.previews ?? [])
+                .map((preview) => preview.thumbnailUrl)
+                .filter((url): url is string => Boolean(url))
+              triggerCollectionFly(thumbs)
             }
           }}
           shareTargets={chats.filter((c) => c.kind === 'dm' || c.kind === 'group') as Array<{

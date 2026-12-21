@@ -21,7 +21,7 @@ import { getWagerFills } from '../utils/wagerFills'
 
 /**
  * Background watcher that emits notifications for market resolutions,
- * friend tracked trades, and wager fills on wagers you created.
+ * friend tracked trades, and live fills that matched a line you posted.
  *
  * Uses a persisted last-seen watermark so opening the app does not replay
  * historical catalog/mock events as a toast flood.
@@ -61,11 +61,19 @@ export const useNotificationWatcher = () => {
 
     let newest = watermark
     for (const wager of wagers) {
-      if (wager.creatorHandle !== CURRENT_USER_HANDLE) continue
       const fills = getWagerFills(wager, appState.trades)
+      const mine = fills.filter((fill) => fill.handle === CURRENT_USER_HANDLE)
+      if (mine.length === 0) continue
+      const myIds = new Set(mine.map((fill) => fill.id))
       for (const fill of fills) {
         if (fill.handle === CURRENT_USER_HANDLE) continue
-        if (fill.timestamp <= watermark) continue
+        // Seeded book history is not a live fill of the user's line.
+        if (fill.id.includes('-seed-')) continue
+        if (fill.timestamp <= watermark || fill.timestamp > now) continue
+        const filledMine =
+          Boolean(fill.pairedFillId && myIds.has(fill.pairedFillId)) ||
+          mine.some((own) => own.pairedFillId === fill.id)
+        if (!filledMine) continue
         newest = Math.max(newest, fill.timestamp)
         notifyWagerFillFromOther({
           wagerId: wager.id,

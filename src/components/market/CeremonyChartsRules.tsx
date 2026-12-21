@@ -9,6 +9,7 @@ import type { MarketViewData } from '../../utils/buildMarketViewData'
 import { CURRENT_USER_HANDLE, executeTrade } from '../../data/appStore'
 import { useSession } from '../../hooks/useSession'
 import { applyWagerLiquidityBuy } from '../../data/discoveryStore'
+import { triggerCollectionFly } from '../../utils/collectionFlyBus'
 import ChartPanel from '../ChartPanel'
 import RulesPanel from '../RulesPanel'
 import WagerHeatmapPanel from '../WagerHeatmapPanel'
@@ -173,6 +174,9 @@ const CeremonyChartsRules = ({
                       matchFillId,
                       fillId: result.tradeId
                     })
+                    triggerCollectionFly(
+                      heatmapWager.previews.map((preview) => preview.thumbnailUrl).filter(Boolean)
+                    )
                   }
                 })
               }}

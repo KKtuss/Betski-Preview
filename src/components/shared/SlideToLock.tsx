@@ -11,7 +11,8 @@ type SlideToLockProps = {
   onConfirm: () => void | boolean
 }
 
-const COMPLETE_AT = 0.82
+/** Commit only once the thumb is against the end of the track. */
+const END_SLOP_PX = 8
 const SUCCESS_HOLD_MS = 380
 
 const readToken = (el: HTMLElement, name: string, fallback: number) => {
@@ -69,11 +70,13 @@ export const SlideToLock = ({
 
   const setFromClientX = (clientX: number) => {
     const track = trackRef.current
-    if (!track) return 0
+    if (!track) return { value: 0, travel: 1 }
     const { inset, travel } = metrics()
     const x = clientX - track.getBoundingClientRect().left - inset
-    return Math.max(0, Math.min(1, x / travel))
+    return { value: Math.max(0, Math.min(1, x / travel)), travel }
   }
+
+  const reachedEnd = (value: number, travel: number) => value >= 1 - END_SLOP_PX / travel
 
   const settle = useCallback(() => {
     if (disabled || committed || confirmedRef.current) return
@@ -108,15 +111,15 @@ export const SlideToLock = ({
     originXRef.current = e.clientX
     setDragging(true)
     e.currentTarget.setPointerCapture(e.pointerId)
-    setProgress(setFromClientX(e.clientX))
+    setProgress(setFromClientX(e.clientX).value)
   }
 
   const onPointerMove = (e: PointerEvent<HTMLDivElement>) => {
     if (!draggingRef.current || disabled || committed) return
     e.stopPropagation()
     if (Math.abs(e.clientX - originXRef.current) > 12) movedRef.current = true
-    const value = setFromClientX(e.clientX)
-    if (movedRef.current && value >= COMPLETE_AT) {
+    const { value, travel } = setFromClientX(e.clientX)
+    if (movedRef.current && reachedEnd(value, travel)) {
       settle()
       return
     }
@@ -126,11 +129,11 @@ export const SlideToLock = ({
   const onPointerUp = (e: PointerEvent<HTMLDivElement>) => {
     if (!draggingRef.current) return
     e.stopPropagation()
-    const value = setFromClientX(e.clientX)
+    const { value, travel } = setFromClientX(e.clientX)
     const moved = movedRef.current
     draggingRef.current = false
     setDragging(false)
-    if (moved && value >= COMPLETE_AT) {
+    if (moved && reachedEnd(value, travel)) {
       settle()
       return
     }

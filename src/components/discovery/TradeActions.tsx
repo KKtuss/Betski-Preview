@@ -58,11 +58,11 @@ export const TradeActions = ({
     // Same width for market + wager — don't let tall stacked wager cards inflate the toast.
     const width = Math.round(
       isLockReceipt
-        ? Math.min(176, Math.max(136, Math.min(rowRect.width, 420) / 2.4))
-        : Math.min(128, Math.max(104, Math.min(rowRect.width, 400) / 3))
+        ? Math.min(188, Math.max(156, Math.min(rowRect.width, 420) / 2.2))
+        : Math.min(156, Math.max(136, Math.min(rowRect.width, 400) / 2.5))
     )
     const height = isLockReceipt
-      ? 78
+      ? 92
       : isWager
         ? Math.round(Math.max(52, Math.min(64, rootRect.height + 4)))
         : Math.round(Math.max(36, rowRect.height))
@@ -136,10 +136,10 @@ export const TradeActions = ({
                   height: anchor.height,
                   width: anchor.width
                 }}
-                initial={{ x: '110%', opacity: 0.85 }}
-                animate={{ x: 0, opacity: 1 }}
-                exit={{ x: '110%', opacity: 0 }}
-                transition={{ type: 'spring', stiffness: 420, damping: 32 }}
+                initial={{ x: '100%' }}
+                animate={{ x: 0 }}
+                exit={{ x: '100%' }}
+                transition={{ duration: 0.34, ease: [0.22, 0.9, 0.28, 1] }}
                 role="status"
                 aria-live="polite"
                 aria-label={toastLabel}
@@ -147,39 +147,38 @@ export const TradeActions = ({
                 <span className="discovery-trade-toast-rail" aria-hidden="true" />
                 {isLockReceipt ? (
                   <div className="discovery-trade-toast-body discovery-trade-toast-body--lock">
-                    <div className="discovery-trade-toast-status">
-                      {feedback.matched ? 'matched' : 'locked'}
+                    <div className="discovery-trade-toast-kicker">
+                      {feedback.matched ? 'Matched' : 'Locked'}
                     </div>
-                    <div className="discovery-trade-toast-lock-line">
-                      <span className="discovery-trade-toast-value discovery-trade-toast-value--side">
-                        {feedback.type === 'yes' ? 'YES' : 'NO'}
-                      </span>
-                      <span className="discovery-trade-toast-lock-meta">${feedback.amountUsd}</span>
-                      <span className="discovery-trade-toast-lock-at">@ {feedback.price}¢</span>
-                    </div>
-                    <div className="discovery-trade-toast-wait">
-                      {feedback.matched
-                        ? `vs ${waitSide} at this line`
-                        : `waiting for ${waitSide}`}
-                    </div>
-                  </div>
-                ) : (
-                  <div className="discovery-trade-toast-body">
                     <div className="discovery-trade-toast-row">
-                      <span className="discovery-trade-toast-label">bought</span>
-                      <span className="discovery-trade-toast-sep" aria-hidden="true">:</span>
+                      <span className="discovery-trade-toast-label">side</span>
                       <span className="discovery-trade-toast-value discovery-trade-toast-value--side">
                         {feedback.type === 'yes' ? 'YES' : 'NO'}
                       </span>
                     </div>
                     <div className="discovery-trade-toast-row">
                       <span className="discovery-trade-toast-label">for</span>
-                      <span className="discovery-trade-toast-sep" aria-hidden="true">:</span>
                       <span className="discovery-trade-toast-value">${feedback.amountUsd}</span>
                     </div>
                     <div className="discovery-trade-toast-row">
-                      <span className="discovery-trade-toast-label">@</span>
-                      <span className="discovery-trade-toast-sep" aria-hidden="true">:</span>
+                      <span className="discovery-trade-toast-label">at</span>
+                      <span className="discovery-trade-toast-value">{feedback.price}¢</span>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="discovery-trade-toast-body">
+                    <div className="discovery-trade-toast-row">
+                      <span className="discovery-trade-toast-label">side</span>
+                      <span className="discovery-trade-toast-value discovery-trade-toast-value--side">
+                        {feedback.type === 'yes' ? 'YES' : 'NO'}
+                      </span>
+                    </div>
+                    <div className="discovery-trade-toast-row">
+                      <span className="discovery-trade-toast-label">for</span>
+                      <span className="discovery-trade-toast-value">${feedback.amountUsd}</span>
+                    </div>
+                    <div className="discovery-trade-toast-row">
+                      <span className="discovery-trade-toast-label">at</span>
                       <span className="discovery-trade-toast-value">{feedback.price}¢</span>
                     </div>
                   </div>

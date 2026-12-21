@@ -200,11 +200,11 @@ export const buildMarketCatalog = (): Market[] => {
 export const getMarketById = (marketId: MarketId): Market | undefined =>
   buildMarketCatalog().find((m) => m.id === marketId)
 
-/** Feed order for vertical market hopping — discovery markets by volume (trending). */
-export const getNavigableMarketIds = (): MarketId[] => {
-  const markets = buildMarketCatalog().filter((m) => m.type !== 'legacy')
-  return [...markets].sort((a, b) => b.volume - a.volume).map((m) => m.id)
-}
+/** Feed order for vertical market hopping — existing bundles and trends, in catalog order. */
+export const getNavigableMarketIds = (): MarketId[] =>
+  buildMarketCatalog()
+    .filter((m) => m.type !== 'legacy')
+    .map((m) => m.id)
 
 /**
  * Adjacent market in the vertical feed.

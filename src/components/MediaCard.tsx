@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useReelStill } from '../utils/reelStill'
 import {
   detectContentPlatform,
@@ -42,6 +42,22 @@ type MediaCardProps = {
   allowLivePlayer?: boolean
 }
 
+/** iOS grants muted autoplay from the content attribute, not the DOM property React sets. */
+function applyClipMute(el: HTMLVideoElement, muted: boolean) {
+  el.defaultMuted = muted
+  el.muted = muted
+  if (muted) el.setAttribute('muted', '')
+  else el.removeAttribute('muted')
+}
+
+/** One muted clip can hold the phone's playback slot. The bundle we just left has to drop it. */
+function releaseOtherClips(el: HTMLVideoElement, keep: HTMLVideoElement | null) {
+  const scope = el.closest('.video-container-wrapper') ?? el.ownerDocument
+  scope.querySelectorAll('video').forEach((other) => {
+    if (other !== el && other !== keep) other.pause()
+  })
+}
+
 const MediaCard = ({
   slide,
   isActive,
@@ -57,6 +73,18 @@ const MediaCard = ({
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const soundRef = useRef(soundEnabled)
   soundRef.current = soundEnabled
+  /** True once this player has been asked to leave the muted URL it was created with. */
+  const embedSoundSent = useRef(false)
+  const setVideoNode = useCallback((node: HTMLVideoElement | null) => {
+    videoRef.current = node
+    if (!node) return
+    node.playsInline = true
+    node.setAttribute('playsinline', '')
+    node.setAttribute('webkit-playsinline', '')
+    // Attribute has to be on the element before the first play(), or iOS treats it as audible and drops it.
+    applyClipMute(node, !soundRef.current)
+    node.autoplay = true
+  }, [])
   const platform = slide.sourceUrl ? detectContentPlatform(slide.sourceUrl) : 'other'
   const instantEmbed = useMemo(
     () => slide.embedUrl ?? getInstantEmbedUrl(slide.sourceUrl),
@@ -164,13 +192,14 @@ const MediaCard = ({
     if (!iframe) return
 
     const kick = () => {
+      // Players are created muted. Sending mute again pauses a clip that just loaded on iOS.
       if (target.platform === 'youtube') {
         postToYoutubePlayer(iframe, 'playVideo')
-        postToYoutubePlayer(iframe, soundRef.current ? 'unMute' : 'mute')
+        if (soundRef.current) postToYoutubePlayer(iframe, 'unMute')
         return
       }
       postToTikTokPlayer(iframe, 'play')
-      postToTikTokPlayer(iframe, soundRef.current ? 'unMute' : 'mute')
+      if (soundRef.current) postToTikTokPlayer(iframe, 'unMute')
     }
 
     const t1 = window.setTimeout(kick, 120)
@@ -187,6 +216,10 @@ const MediaCard = ({
     if (!showEmbed || !isActive || !target) return
     const iframe = iframeRef.current
     if (!iframe) return
+    // A new bundle inherits the mute flag. Re-posting mute onto a player that
+    // already loaded muted is what stalls the next clip on iPhone.
+    if (!soundEnabled && !embedSoundSent.current) return
+    embedSoundSent.current = soundEnabled
     if (target.platform === 'youtube') {
       postToYoutubePlayer(iframe, soundEnabled ? 'unMute' : 'mute')
     } else {
@@ -215,9 +248,33 @@ const MediaCard = ({
   useEffect(() => {
     const el = videoRef.current
     if (!el || !showVideo) return
-    el.muted = !soundEnabled
+    let cancelled = false
+    const kick = () => {
+      if (cancelled || !el.paused) return
+      releaseOtherClips(el, fillRef.current)
+      applyClipMute(el, !soundRef.current)
+      void el.play().catch(() => undefined)
+    }
+    kick()
+    el.addEventListener('canplay', kick)
+    el.addEventListener('loadeddata', kick)
+    return () => {
+      cancelled = true
+      el.removeEventListener('canplay', kick)
+      el.removeEventListener('loadeddata', kick)
+      // Drop the slot before the next bundle's clip asks for it.
+      el.pause()
+    }
+  }, [showVideo, target?.src])
+
+  useEffect(() => {
+    const el = videoRef.current
+    if (!el || !showVideo) return
+    applyClipMute(el, !soundEnabled)
+    if (!el.paused) return
+    releaseOtherClips(el, fillRef.current)
     void el.play().catch(() => undefined)
-  }, [showVideo, soundEnabled, target?.src])
+  }, [soundEnabled, showVideo])
 
   useEffect(() => {
     const main = videoRef.current
@@ -300,13 +357,12 @@ const MediaCard = ({
             />
           ) : null}
           <video
-            ref={videoRef}
+            ref={setVideoNode}
             className={`video-element${letterbox ? ' is-letterbox' : ''}`}
             src={target.src}
             poster={posterImage || undefined}
             loop
             playsInline
-            muted={!soundEnabled}
             preload="auto"
           />
         </>

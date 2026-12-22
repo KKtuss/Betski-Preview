@@ -53,6 +53,10 @@ const ACTION_FACE_SWAP = {
   exit: { opacity: 0, y: -8 },
   transition: { duration: 0.3, ease: [0.22, 0.9, 0.28, 1] as const }
 }
+/** Bundle info, virality stats, logo, and uploader name share this hop fade. */
+const HOP_FADE_EASE = [0.22, 0.9, 0.28, 1] as const
+const HOP_FADE_OUT = { duration: 0.22, ease: HOP_FADE_EASE }
+const HOP_FADE_IN = { duration: 0.28, ease: HOP_FADE_EASE }
 
 const wrapIndex = (index: number, length: number) => {
   if (length <= 0) return 0
@@ -300,6 +304,22 @@ const VideoContainer = ({
   const settleTimerRef = useRef<number | null>(null)
   const overlaySwapTimerRef = useRef<number | null>(null)
   const hopNavRafRef = useRef<number | null>(null)
+  /** Poster handle + platform logo stay on the outgoing clip until the hop settles. */
+  const liveSourceRef = useRef<{ handle: string | undefined; platform: ContentPlatform; slideId: string | undefined }>({
+    handle: undefined,
+    platform: 'other',
+    slideId: undefined
+  })
+  const sourceFrozenRef = useRef(liveSourceRef.current)
+  const lastShownSourceRef = useRef(liveSourceRef.current)
+  const liveViralityRef = useRef<ReturnType<typeof resolveViralityTrack> | null>(null)
+  const viralityFrozenRef = useRef<ReturnType<typeof resolveViralityTrack> | null>(null)
+  const lastShownViralityRef = useRef<ReturnType<typeof resolveViralityTrack> | null>(null)
+  const liveWeightRef = useRef<{ kind: ViralityMetricKind; pct: number } | null>(null)
+  const weightFrozenRef = useRef<{ kind: ViralityMetricKind; pct: number } | null>(null)
+  const lastShownWeightRef = useRef<{ kind: ViralityMetricKind; pct: number } | null>(null)
+  const sawVerticalLogoRef = useRef(false)
+  const engageHopSyncRef = useRef(false)
   const onNavigateMarketRef = useRef(onNavigateMarket)
   onNavigateMarketRef.current = onNavigateMarket
 
@@ -313,6 +333,7 @@ const VideoContainer = ({
     'Betski'
   ).replace(/^@/, '')
   const virality = resolveViralityTrack(market)
+  liveViralityRef.current = virality
   const selectedViralityMetrics = useMemo(
     () => availableViralityMetrics(virality.metrics),
     [virality.metrics]
@@ -340,10 +361,22 @@ const VideoContainer = ({
     return () => window.clearInterval(id)
   }, [isPhone, viralityWeightRows.length, market.id, selectedViralityKey])
 
-  const activeViralityWeight =
+  const liveViralityWeight =
     viralityWeightRows.length > 0
       ? viralityWeightRows[viralityWeightIndex % viralityWeightRows.length]
       : null
+  liveWeightRef.current = liveViralityWeight
+  const viralityLocked = overlayLockRef.current || overlayLocked
+  if (!viralityLocked) {
+    lastShownViralityRef.current = virality
+    lastShownWeightRef.current = liveViralityWeight
+  }
+  const displayVirality = viralityLocked
+    ? (viralityFrozenRef.current ?? virality)
+    : virality
+  const activeViralityWeight = viralityLocked
+    ? weightFrozenRef.current
+    : liveViralityWeight
   const ActiveViralityWeightIcon = activeViralityWeight
     ? VIRALITY_WEIGHT_ICONS[activeViralityWeight.kind]
     : null
@@ -443,6 +476,11 @@ const VideoContainer = ({
     overlayLockRef.current = true
     setOverlayView(frozen)
     setOverlayLocked(true)
+    sourceFrozenRef.current = { ...liveSourceRef.current }
+    viralityFrozenRef.current = liveViralityRef.current
+    weightFrozenRef.current = liveWeightRef.current
+    sawVerticalLogoRef.current = true
+    engageHopSyncRef.current = true
     if (settleTimerRef.current != null) window.clearTimeout(settleTimerRef.current)
     if (overlaySwapTimerRef.current != null) {
       window.clearTimeout(overlaySwapTimerRef.current)
@@ -462,6 +500,8 @@ const VideoContainer = ({
         overlayLockRef.current = false
         setOverlayView(next)
         setOverlayLocked(false)
+        setLogoIn(true)
+        sourceFrozenRef.current = { ...liveSourceRef.current }
         window.requestAnimationFrame(() => {
           syncScrollEdgePadding()
           scrollToIndex(currentIndexRef.current, 'auto')
@@ -483,6 +523,11 @@ const VideoContainer = ({
     overlayLockRef.current = true
     setOverlayView(overlayFrozenRef.current)
     setOverlayLocked(true)
+    sourceFrozenRef.current = { ...lastShownSourceRef.current }
+    viralityFrozenRef.current = lastShownViralityRef.current
+    weightFrozenRef.current = lastShownWeightRef.current
+    sawVerticalLogoRef.current = true
+    engageHopSyncRef.current = true
     if (settleTimerRef.current != null) window.clearTimeout(settleTimerRef.current)
     if (overlaySwapTimerRef.current != null) {
       window.clearTimeout(overlaySwapTimerRef.current)
@@ -497,6 +542,8 @@ const VideoContainer = ({
       overlayLockRef.current = false
       setOverlayView(next)
       setOverlayLocked(false)
+      setLogoIn(true)
+      sourceFrozenRef.current = { ...liveSourceRef.current }
     }, MARKET_SWIPE_MS)
   }, [hopKey])
 
@@ -638,18 +685,38 @@ const VideoContainer = ({
   const sourcePlatform: ContentPlatform = activeSlide?.sourceUrl
     ? detectContentPlatform(activeSlide.sourceUrl)
     : 'other'
-  const logoKey = `${sourcePlatform}:${activeSlideId ?? ''}`
+  liveSourceRef.current = {
+    handle: sourceHandle,
+    platform: sourcePlatform,
+    slideId: activeSlideId
+  }
+  const sourceLocked = overlayLockRef.current || overlayLocked
+  if (!sourceLocked) lastShownSourceRef.current = liveSourceRef.current
+  const displaySource = sourceLocked
+    ? sourceFrozenRef.current
+    : liveSourceRef.current
+  const logoKey = `${displaySource.platform}:${displaySource.slideId ?? ''}`
 
   useEffect(() => {
-    if (sourcePlatform === 'other' || overlayLocked) {
+    if (displaySource.platform === 'other') {
       setLogoIn(false)
       return
     }
-    // Fade out, then fade back in place.
+    if (overlayLocked) {
+      sawVerticalLogoRef.current = true
+      setLogoIn(false)
+      return
+    }
+    if (sawVerticalLogoRef.current) {
+      sawVerticalLogoRef.current = false
+      setLogoIn(true)
+      return
+    }
+    // Horizontal clip change: fade out, then fade back in place.
     setLogoIn(false)
     const id = window.setTimeout(() => setLogoIn(true), 320)
     return () => window.clearTimeout(id)
-  }, [overlayLocked, logoKey, sourcePlatform])
+  }, [overlayLocked, logoKey, displaySource.platform])
   const igReelStats =
     sourcePlatform === 'instagram' && activeEngage?.likes != null
       ? estimateInstagramReelStats(
@@ -693,6 +760,7 @@ const VideoContainer = ({
       sawVerticalLockRef.current = true
       engageFadingRef.current = false
       if (engageTimerRef.current != null) window.clearTimeout(engageTimerRef.current)
+      engageHopSyncRef.current = true
       setEngageIn(false)
       return
     }
@@ -700,12 +768,14 @@ const VideoContainer = ({
       sawVerticalLockRef.current = false
       prevEngageKeyRef.current = engageKey
       setShownEngageRows(liveEngageRowsRef.current)
+      engageHopSyncRef.current = true
       setEngageIn(true)
       return
     }
     if (prevEngageKeyRef.current !== engageKey) {
       prevEngageKeyRef.current = engageKey
       engageFadingRef.current = true
+      engageHopSyncRef.current = false
       setEngageIn(false)
       if (engageTimerRef.current != null) window.clearTimeout(engageTimerRef.current)
       engageTimerRef.current = window.setTimeout(() => {
@@ -1677,7 +1747,7 @@ const VideoContainer = ({
             </motion.div>
           </AnimatePresence>
 
-          {sourceHandle || sourcePlatform !== 'other' ? (
+          {displaySource.handle || displaySource.platform !== 'other' ? (
             <div className="video-source">
               <motion.span
                 className="video-source__handle"
@@ -1686,19 +1756,21 @@ const VideoContainer = ({
                   opacity: overlayLocked || sourceHandleGone ? 0 : 1,
                   y: sourceHandleGone && !overlayLocked ? -16 : 0
                 }}
-                transition={{
-                  duration: overlayLocked ? 0.16 : 0.32,
-                  ease: [0.22, 0.9, 0.28, 1]
-                }}
+                transition={overlayLocked ? HOP_FADE_OUT : HOP_FADE_IN}
               >
-                {sourceHandle ?? ''}
+                {displaySource.handle ?? ''}
               </motion.span>
-              {sourcePlatform !== 'other' ? (
-                <span className={`video-source__logo-slot${logoIn ? ' is-in' : ''}`}>
+              {displaySource.platform !== 'other' ? (
+                <motion.span
+                  className="video-source__logo-slot"
+                  initial={false}
+                  animate={{ opacity: logoIn && !overlayLocked ? 1 : 0 }}
+                  transition={overlayLocked || !logoIn ? HOP_FADE_OUT : HOP_FADE_IN}
+                >
                   <span className="video-source__logo-slide">
-                    <PlatformLogo platform={sourcePlatform} />
+                    <PlatformLogo platform={displaySource.platform} />
                   </span>
-                </span>
+                </motion.span>
               ) : null}
             </div>
           ) : null}
@@ -1711,10 +1783,7 @@ const VideoContainer = ({
               opacity: overlayLocked ? 0 : 1,
               y: overlayLocked ? 12 : 0
             }}
-            transition={{
-              duration: overlayLocked ? 0.16 : 0.28,
-              ease: [0.22, 0.9, 0.28, 1]
-            }}
+            transition={overlayLocked ? HOP_FADE_OUT : HOP_FADE_IN}
           >
             <div className="creator-profile">
               <div className="creator-header">
@@ -1760,17 +1829,27 @@ const VideoContainer = ({
           <div className="video-engage">
             {shownEngageRows.map((row, index) => {
               const Icon = row.icon
+              const hopEngage = overlayLocked || overlayLockRef.current || engageHopSyncRef.current
+              const engageShown = overlayLocked || overlayLockRef.current
+                ? false
+                : engageHopSyncRef.current || engageIn
               return (
                 <motion.div
                   key={row.key}
                   className="video-engage__item"
                   initial={false}
-                  animate={{ opacity: engageIn ? 1 : 0, y: engageIn ? 0 : 8 }}
-                  transition={{
-                    duration: engageIn ? 0.46 : 0.16,
-                    delay: engageIn ? 0.04 + index * 0.045 : 0,
-                    ease: engageIn ? [0.16, 0, 0.2, 1] : [0.4, 0, 1, 1]
-                  }}
+                  animate={{ opacity: engageShown ? 1 : 0, y: engageShown ? 0 : 8 }}
+                  transition={
+                    hopEngage
+                      ? engageShown
+                        ? HOP_FADE_IN
+                        : HOP_FADE_OUT
+                      : {
+                          duration: engageIn ? 0.46 : 0.16,
+                          delay: engageIn ? 0.04 + index * 0.045 : 0,
+                          ease: engageIn ? [0.16, 0, 0.2, 1] : [0.4, 0, 1, 1]
+                        }
+                  }
                   aria-label={row.value != null ? `${row.label} ${row.value}` : row.label}
                 >
                   <Icon size={26} strokeWidth={1.6} fill={row.filled ? 'currentColor' : 'none'} />
@@ -2018,7 +2097,7 @@ const VideoContainer = ({
 
         <motion.div className="share-controls" initial={{ opacity: 0, y: -6 }} animate={{ opacity: 1, y: 0 }}>
           {isPhone && viralityWeightRows.length > 0 ? (
-            <button
+            <motion.button
               type="button"
               className="video-virality-weight-slot"
               aria-live="polite"
@@ -2028,6 +2107,9 @@ const VideoContainer = ({
                   : 'Open market stats'
               }
               onClick={() => onViralityWeightsClick?.()}
+              initial={false}
+              animate={{ opacity: overlayLocked ? 0 : 1 }}
+              transition={overlayLocked ? HOP_FADE_OUT : HOP_FADE_IN}
             >
               <AnimatePresence initial={false}>
                 {activeViralityWeight && ActiveViralityWeightIcon ? (
@@ -2044,7 +2126,7 @@ const VideoContainer = ({
                   </motion.div>
                 ) : null}
               </AnimatePresence>
-            </button>
+            </motion.button>
           ) : null}
           <button type="button" className="share-icon-button" aria-label="Share" onClick={() => onShareClick?.()}>
             <Send size={26} strokeWidth={2.25} />
@@ -2054,14 +2136,23 @@ const VideoContainer = ({
         </div>
       </div>
       {isPhone && hasViralityRoom ? (
-        <div className="video-virality-dock">
+        <motion.div
+          className="video-virality-dock"
+          initial={false}
+          animate={{ opacity: overlayLocked ? 0 : 1 }}
+          transition={overlayLocked ? HOP_FADE_OUT : HOP_FADE_IN}
+        >
           <div
             className="video-virality-dock-sheet"
             onPointerDown={(e) => e.stopPropagation()}
           >
-            <ViralityProgress track={virality} mixWeights={false} />
+            <ViralityProgress
+              track={displayVirality}
+              mixWeights={false}
+              shuffleKey={overlayLocked ? displayOverlay.marketId : hopKey}
+            />
           </div>
-        </div>
+        </motion.div>
       ) : null}
     </div>
   )

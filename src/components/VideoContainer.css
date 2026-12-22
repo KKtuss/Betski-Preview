@@ -218,16 +218,11 @@
   height: 32px;
   flex-shrink: 0;
   opacity: 0;
-  transition: opacity 0.28s ease;
 }
 
 .video-source__logo-slide {
   display: block;
   height: 32px;
-}
-
-.video-source__logo-slot.is-in {
-  opacity: 1;
 }
 
 .video-source__logo {

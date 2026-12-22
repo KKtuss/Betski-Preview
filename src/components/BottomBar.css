@@ -172,8 +172,9 @@
 
 .bottom-tab-unread-dot {
   position: absolute;
-  top: 11%;
-  right: 8%;
+  /* MessageSquare corner is viewBox (21, 3). Center the 8px dot on that point. */
+  top: calc(3 / 24 * var(--nav-icon) - 4px);
+  left: calc(21 / 24 * var(--nav-icon) - 4px);
   width: 8px;
   height: 8px;
   border-radius: 50%;

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type MutableRefObject } from 'react'
 import { useReelStill } from '../utils/reelStill'
 import {
   detectContentPlatform,
@@ -79,7 +79,7 @@ const MediaCard = ({
   onMediaResolved,
   allowLivePlayer = true
 }: MediaCardProps) => {
-  const videoRef = useRef<HTMLVideoElement>(null)
+  const videoRef = useRef<HTMLVideoElement | null>(null) as MutableRefObject<HTMLVideoElement | null>
   const iframeRef = useRef<HTMLIFrameElement>(null)
   const soundRef = useRef(soundEnabled)
   soundRef.current = soundEnabled

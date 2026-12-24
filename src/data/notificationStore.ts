@@ -73,12 +73,12 @@ const seedNotifications = (): AppNotification[] => {
     {
       id: 'seed-trade-lootlord-1',
       category: 'tracked_trades',
-      title: 'LootLord bought YES',
+      title: '2Jolly bought YES',
       body: 'Fiona the hippo going 5x virality — $1.8K @ 54¢',
       target: { kind: 'market', marketId: 'batch-4' },
       createdAt: now - 35 * 60 * 1000,
       read: false,
-      actorHandle: 'LootLord',
+      actorHandle: '2Jolly',
       imageUrl: '/Stems/Anonski transparent.png'
     },
     {

@@ -315,7 +315,7 @@ export const claimPendingResolutions = (items: PendingResolution[]): number => {
       creditWalletUsd(item.payoutUsd)
       credited += item.payoutUsd
     } else {
-      const result = settleResolvedPosition(item.marketId, item.contractExit)
+      const result = settleResolvedPosition(item.marketId, item.contractExit, { silent: true })
       if (result.ok) credited += result.proceeds
       else creditWalletUsd(item.payoutUsd)
     }

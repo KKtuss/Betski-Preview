@@ -1,5 +1,5 @@
 import { useState, useEffect, useCallback, useMemo, useRef, useId, type PointerEvent, type KeyboardEvent } from 'react'
-import { ArrowLeft, Check, Info, Pencil, Wallet } from 'lucide-react'
+import { ArrowLeft, Check, Info, Pencil, Wallet, X } from 'lucide-react'
 import SlideToLock from '../shared/SlideToLock'
 import { BetskiTrendArrow } from '../shared/BetskiTrendArrow'
 import { getWalletBalance } from '../../data/appStore'
@@ -550,6 +550,12 @@ const TradingForm = ({
   const stakeHype =
     tradeAction === 'sell' && sellUnit === 'percent' ? 0 : usdHype(tradeNotionalUsd)
   const amountSizePx = 18 + stakeHype * 8
+  const showClearBuyAmount =
+    tradeAction === 'buy' &&
+    !isLocked &&
+    amountMode !== 'slider' &&
+    !editingBuyPresets &&
+    tradeNotionalUsd > 0
   const submitLabel =
     tradeAction === 'buy' ? `Buy ${sideLabel}` : `Sell ${sideLabel}`
   const profitPositive = tradeMetrics.estProfit >= 0
@@ -866,6 +872,20 @@ const TradingForm = ({
               ) : null}
               </div>
               </span>
+              <div className="trading-form__ticket-input-actions">
+              {showClearBuyAmount ? (
+                <button
+                  type="button"
+                  className="trading-form__ticket-clear"
+                  onPointerDown={(e) => e.preventDefault()}
+                  onClick={() => setAmount('0')}
+                  disabled={isLocked}
+                  aria-label="Clear buy amount"
+                  title="Clear amount"
+                >
+                  <X size={13} strokeWidth={2.25} aria-hidden />
+                </button>
+              ) : null}
               {tradeAction === 'buy' && (
                 <button
                   type="button"
@@ -949,6 +969,7 @@ const TradingForm = ({
                   )}
                 </button>
               ) : null}
+              </div>
             </div>
             {tradeAction === 'buy' && amountMode === 'slider' ? (
               <div className={`trading-form__balance-slider${pickingSliderMax ? ' is-picking-max' : ''}`}>

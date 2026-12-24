@@ -534,8 +534,35 @@ export const playStatsRollingRetrigger = (durationMs: number): void => {
   cutOverStatsRoll(durationMs)
 }
 
+const betResolvedNodes: HTMLAudioElement[] = []
+
+const detachBetResolvedNode = (node: HTMLAudioElement) => {
+  const i = betResolvedNodes.indexOf(node)
+  if (i >= 0) betResolvedNodes.splice(i, 1)
+}
+
+/** Cut the resolution ceremony bed (claim tap / card handoff). */
+export const stopBetResolvedSfx = (): void => {
+  for (const node of [...betResolvedNodes]) {
+    node.pause()
+    node.currentTime = 0
+    detachBetResolvedNode(node)
+  }
+}
+
 export const playBetResolved = (pnlUsd?: number): void => {
-  playSfx(getBetResolvedTimeline(pnlUsd).sfx)
+  if (!canPlay()) return
+  stopBetResolvedSfx()
+  const id = getBetResolvedTimeline(pnlUsd).sfx
+  const proto = getCached(id)
+  if (!proto) return
+  const node = proto.cloneNode(true) as HTMLAudioElement
+  node.muted = false
+  node.volume = Math.max(0, Math.min(1, getEffectiveSfxVolume(id)))
+  node.currentTime = 0
+  node.onended = () => detachBetResolvedNode(node)
+  betResolvedNodes.push(node)
+  startSfxNode(node)
 }
 
 export const playQuickBuySpread = (): void => {

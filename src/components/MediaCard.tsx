@@ -42,20 +42,30 @@ type MediaCardProps = {
   allowLivePlayer?: boolean
 }
 
-/** iOS grants muted autoplay from the content attribute, not the DOM property React sets. */
-function applyClipMute(el: HTMLVideoElement, muted: boolean) {
+/** iOS grants muted autoplay from the content attribute, not only the DOM property. */
+export function applyClipMute(el: HTMLVideoElement, muted: boolean) {
   el.defaultMuted = muted
   el.muted = muted
   if (muted) el.setAttribute('muted', '')
   else el.removeAttribute('muted')
 }
 
-/** One muted clip can hold the phone's playback slot. The bundle we just left has to drop it. */
-function releaseOtherClips(el: HTMLVideoElement, keep: HTMLVideoElement | null) {
+/** iOS keeps one playing video. Anything still decoding from the last bundle has to stop first. */
+export function pauseSiblingClips(el: HTMLVideoElement) {
   const scope = el.closest('.video-container-wrapper') ?? el.ownerDocument
   scope.querySelectorAll('video').forEach((other) => {
-    if (other !== el && other !== keep) other.pause()
+    if (other !== el) other.pause()
   })
+}
+
+/** Kick playback under iOS rules: muted attr + playsinline, then play(); retry when data arrives. */
+export function kickClipPlayback(el: HTMLVideoElement, muted: boolean): Promise<void> {
+  el.playsInline = true
+  el.setAttribute('playsinline', '')
+  el.setAttribute('webkit-playsinline', '')
+  applyClipMute(el, muted)
+  pauseSiblingClips(el)
+  return el.play().then(() => undefined)
 }
 
 const MediaCard = ({
@@ -78,10 +88,10 @@ const MediaCard = ({
   const setVideoNode = useCallback((node: HTMLVideoElement | null) => {
     videoRef.current = node
     if (!node) return
+    // Attribute must exist before the first play(), or iOS treats the clip as audible and drops it.
     node.playsInline = true
     node.setAttribute('playsinline', '')
     node.setAttribute('webkit-playsinline', '')
-    // Attribute has to be on the element before the first play(), or iOS treats it as audible and drops it.
     applyClipMute(node, !soundRef.current)
     node.autoplay = true
   }, [])
@@ -94,7 +104,6 @@ const MediaCard = ({
   const [resolving, setResolving] = useState(false)
   const [posterFading, setPosterFading] = useState(false)
   const [letterbox, setLetterbox] = useState(false)
-  const fillRef = useRef<HTMLVideoElement>(null)
 
   useEffect(() => {
     setResolved({ ...slide, embedUrl: instantEmbed })
@@ -250,19 +259,23 @@ const MediaCard = ({
     if (!el || !showVideo) return
     let cancelled = false
     const kick = () => {
-      if (cancelled || !el.paused) return
-      releaseOtherClips(el, fillRef.current)
-      applyClipMute(el, !soundRef.current)
-      void el.play().catch(() => undefined)
+      if (cancelled) return
+      void kickClipPlayback(el, !soundRef.current).catch(() => undefined)
     }
     kick()
-    el.addEventListener('canplay', kick)
     el.addEventListener('loadeddata', kick)
+    el.addEventListener('canplay', kick)
+    // Safari sometimes drops the first muted play before bytes arrive.
+    const t1 = window.setTimeout(kick, 80)
+    const t2 = window.setTimeout(kick, 400)
+    const t3 = window.setTimeout(kick, 1200)
     return () => {
       cancelled = true
-      el.removeEventListener('canplay', kick)
       el.removeEventListener('loadeddata', kick)
-      // Drop the slot before the next bundle's clip asks for it.
+      el.removeEventListener('canplay', kick)
+      window.clearTimeout(t1)
+      window.clearTimeout(t2)
+      window.clearTimeout(t3)
       el.pause()
     }
   }, [showVideo, target?.src])
@@ -272,36 +285,8 @@ const MediaCard = ({
     if (!el || !showVideo) return
     applyClipMute(el, !soundEnabled)
     if (!el.paused) return
-    releaseOtherClips(el, fillRef.current)
-    void el.play().catch(() => undefined)
+    void kickClipPlayback(el, !soundEnabled).catch(() => undefined)
   }, [soundEnabled, showVideo])
-
-  useEffect(() => {
-    const main = videoRef.current
-    const fill = fillRef.current
-    if (!letterbox || !main || !fill) return
-    const sync = () => {
-      if (fill.readyState >= 1 && Math.abs(fill.currentTime - main.currentTime) > 0.35) {
-        fill.currentTime = main.currentTime
-      }
-      if (main.paused) {
-        if (!fill.paused) fill.pause()
-      } else if (fill.paused) {
-        void fill.play().catch(() => undefined)
-      }
-    }
-    main.addEventListener('playing', sync)
-    main.addEventListener('pause', sync)
-    main.addEventListener('seeked', sync)
-    const timer = window.setInterval(sync, 500)
-    sync()
-    return () => {
-      main.removeEventListener('playing', sync)
-      main.removeEventListener('pause', sync)
-      main.removeEventListener('seeked', sync)
-      window.clearInterval(timer)
-    }
-  }, [letterbox, showVideo, target?.src])
 
   const distanceFromActive = index - currentIndex
   const isToTheRight = distanceFromActive > 0
@@ -332,7 +317,14 @@ const MediaCard = ({
       className={`video-card media-card${isActive ? ' active' : ''}${embedPlatformClass}${posterFading ? ' is-poster-fading' : ''}${letterbox ? ' is-letterbox' : ''}`}
       style={{ zIndex: zIndexValue }}
       onClick={() => {
-        if (!soundEnabled) onSoundChange?.(true)
+        const el = videoRef.current
+        if (!soundEnabled) {
+          onSoundChange?.(true)
+          // Same tap that unmutes must call play() — iOS will not honor the later effect.
+          if (el) void kickClipPlayback(el, false).catch(() => undefined)
+          return
+        }
+        if (el?.paused) void kickClipPlayback(el, !soundEnabled).catch(() => undefined)
       }}
     >
       {letterbox && posterImage ? (
@@ -343,29 +335,17 @@ const MediaCard = ({
         style={posterImage ? { backgroundImage: `url(${posterImage})` } : undefined}
       />
       {showVideo && target ? (
-        <>
-          {letterbox ? (
-            <video
-              ref={fillRef}
-              className="video-fill"
-              src={target.src}
-              muted
-              loop
-              playsInline
-              preload="auto"
-              aria-hidden
-            />
-          ) : null}
-          <video
-            ref={setVideoNode}
-            className={`video-element${letterbox ? ' is-letterbox' : ''}`}
-            src={target.src}
-            poster={posterImage || undefined}
-            loop
-            playsInline
-            preload="auto"
-          />
-        </>
+        <video
+          ref={setVideoNode}
+          className={`video-element${letterbox ? ' is-letterbox' : ''}`}
+          src={target.src}
+          poster={posterImage || undefined}
+          loop
+          playsInline
+          muted={!soundEnabled}
+          preload="auto"
+          autoPlay
+        />
       ) : null}
       {showEmbed && target ? (
         <iframe

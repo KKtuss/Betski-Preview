@@ -332,6 +332,47 @@
   max-width: 100%;
 }
 
+.home-wallets-menu-scroller {
+  position: relative;
+  min-width: 0;
+  width: 100%;
+}
+
+.home-wallets-scroll-btn {
+  position: absolute;
+  top: 0;
+  bottom: 6px;
+  z-index: 3;
+  width: 28px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: none;
+  padding: 0;
+  background: transparent;
+  color: rgba(255, 255, 255, 0.55);
+  cursor: pointer;
+  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.85));
+  transition: color 0.15s ease, opacity 0.18s ease;
+}
+
+.home-wallets-scroll-btn:hover {
+  color: rgba(255, 255, 255, 0.92);
+}
+
+.home-wallets-scroll-btn.is-hidden {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.home-wallets-scroll-btn--left {
+  left: 0;
+}
+
+.home-wallets-scroll-btn--right {
+  right: 0;
+}
+
 .home-wallets-menu-track {
   display: flex;
   gap: var(--space-xs);
@@ -345,6 +386,36 @@
   touch-action: pan-x;
   cursor: grab;
   padding: 2px 2px 6px;
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 100%);
+}
+
+/* Fade card edges under the chevrons — not a dark overlay on top of content */
+.home-wallets-menu-scroller.can-scroll-right .home-wallets-menu-track {
+  -webkit-mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 36px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 0%, #000 calc(100% - 36px), transparent 100%);
+}
+
+.home-wallets-menu-scroller.can-scroll-left .home-wallets-menu-track {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 36px, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 36px, #000 100%);
+}
+
+.home-wallets-menu-scroller.can-scroll-left.can-scroll-right .home-wallets-menu-track {
+  -webkit-mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 36px,
+    #000 calc(100% - 36px),
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    transparent 0%,
+    #000 36px,
+    #000 calc(100% - 36px),
+    transparent 100%
+  );
 }
 
 .home-wallets-menu-track:active {

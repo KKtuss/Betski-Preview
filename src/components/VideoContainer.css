@@ -473,6 +473,50 @@
   display: block;
 }
 
+/* Match EngineMiniSparkline height in the overlay meta row. */
+.market-description--meta--wager {
+  min-height: 34px;
+  align-items: center;
+}
+
+.market-description--meta-promo {
+  flex: 1 1 auto;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  min-height: 34px;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.25;
+}
+
+.market-description--meta-promo-need {
+  font-weight: 750;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.market-description--meta-promo-need em {
+  font-style: normal;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.42);
+  font-size: 0.88em;
+}
+
+.market-description--meta-promo-pct {
+  flex: 0 0 auto;
+  padding-left: 8px;
+  border-left: 1px solid rgba(255, 255, 255, 0.12);
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: #ff8a62;
+}
+
 .container-controls-anchor {
   position: absolute;
   inset: 0;
@@ -548,6 +592,7 @@
 /* Expand leftward from the top-right icon across the video panel. */
 .video-search-shell:hover .video-search-bar,
 .video-search-shell:focus-within .video-search-bar,
+.video-search-shell.is-expanded .video-search-bar,
 .video-search-shell:has(.video-search-results) .video-search-bar {
   width: calc(100cqw - (2 * var(--video-edge-offset)));
   background: rgba(0, 0, 0, 0.6);
@@ -827,7 +872,8 @@ li + li .video-search-result {
 }
 
 .video-search-bar:focus-within .search-input,
-.video-search-bar:hover .search-input {
+.video-search-bar:hover .search-input,
+.video-search-shell.is-expanded .search-input {
   opacity: 1;
 }
 
@@ -1178,8 +1224,7 @@ li + li .video-search-result {
   color: var(--betski-orange, #ff9966);
 }
 
-@media (max-width: 900px) {
-  .layout--mobile-main .video-container-wrapper {
+.layout--mobile-main .video-container-wrapper {
     position: relative;
     display: flex;
     flex-direction: column;
@@ -1549,12 +1594,11 @@ li + li .video-search-result {
     }
   }
 
-  .layout--mobile-main .creator-details .market-description:first-of-type {
+.layout--mobile-main .creator-details .market-description:first-of-type {
     -webkit-line-clamp: 2;
     line-clamp: 2;
     padding-right: 2px;
   }
-}
 
 @container (max-width: 430px) {
   .video-overlay-info,

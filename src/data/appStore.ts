@@ -309,9 +309,14 @@ const mergeStoredUsers = (
   const users: Record<string, UserProfile> = {}
 
   for (const handle of handles) {
-    const base = { ...seeded[handle], ...stored[handle] }
-    if (!base.handle) continue
     const nextHandle = remapRetiredHandle(handle)
+    const base = {
+      ...seeded[nextHandle],
+      ...seeded[handle],
+      ...stored[nextHandle],
+      ...stored[handle]
+    }
+    if (!base.handle && !seeded[nextHandle] && !stored[handle] && !stored[nextHandle]) continue
     const trades = (nextHandle === CURRENT_USER ? base.trades : splitPoolOnlyTrades(base.trades ?? [])).map(
       (trade) =>
         trade.market && RETIRED_WAGER_NAMES.has(trade.market) ? { ...trade, market: scrubMarketLabel(trade.market) } : trade
@@ -322,6 +327,7 @@ const mergeStoredUsers = (
         : position
     )
     users[nextHandle] = {
+      ...users[nextHandle],
       ...base,
       handle: nextHandle,
       displayName: seeded[nextHandle]?.displayName ?? remapRetiredHandle(base.displayName || nextHandle),
@@ -573,7 +579,8 @@ export const executeTrade = (params: ExecuteTradeParams): { ok: boolean; error?:
 /** Close a resolved contract at 0 or 1. Unlike `executeTrade` sell, payout may be $0. */
 export const settleResolvedPosition = (
   marketId: MarketId,
-  exitPrice: number
+  exitPrice: number,
+  opts?: { silent?: boolean }
 ): { ok: boolean; proceeds: number; error?: string } => {
   const state = loadAppState()
   const pos = state.positions[marketId]
@@ -604,8 +611,10 @@ export const settleResolvedPosition = (
       trades: [record, ...state.trades]
     })
   )
-  if (proceeds > 0) playSfx('tpHit')
-  else playSfx('sell')
+  if (!opts?.silent) {
+    if (proceeds > 0) playSfx('tpHit')
+    else playSfx('sell')
+  }
   return { ok: true, proceeds }
 }
 

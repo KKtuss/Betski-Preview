@@ -9,7 +9,7 @@ import {
   type PointerEvent,
   type ReactNode
 } from 'react'
-import { Check, Pencil } from 'lucide-react'
+import { Check, Pencil, X } from 'lucide-react'
 import { getWalletBalance } from '../../data/appStore'
 import { playSliderClick, playSfx } from '../../audio/sfx'
 import { hypeStyle, usdHype } from '../../utils/amountHype'
@@ -332,6 +332,12 @@ export const TradeAmountTicket = ({
 
   const inputLocked = disabled || readOnly || chipsLocked
   const stakeUsd = Math.max(0, parseFloat(amount) || 0)
+  const showClearAmount =
+    !inputLocked && !editingPresets && amountMode !== 'slider' && stakeUsd > 0
+
+  const clearAmount = () => {
+    onAmountChange('0')
+  }
   const stakeHype = usdHype(stakeUsd)
   const amountSizePx = 18 + stakeHype * 8
 
@@ -403,64 +409,81 @@ export const TradeAmountTicket = ({
           ) : null}
           </div>
           </span>
-          {!chipsLocked && (
-            <button
-              type="button"
-              className={`trading-form__ticket-slider-toggle${amountMode === 'slider' ? ' is-active' : ''}${
-                Math.max(0, parseFloat(amount) || 0) <= 0 ? ' is-empty' : ''
-              }`}
-              onClick={toggleAmountMode}
-              disabled={disabled}
-              aria-pressed={amountMode === 'slider'}
-              aria-label={
-                amountMode === 'slider' ? 'Switch to preset amounts' : 'Switch to balance slider'
-              }
-              title={amountMode === 'slider' ? 'Back to presets' : 'Slide balance in 2.5% steps'}
-            >
-              <svg
-                className="trading-form__ticket-slider-mini"
-                viewBox={`0 0 ${MINI_SLIDER_BARS.length} 100`}
-                preserveAspectRatio="none"
-                aria-hidden
-                style={{ ['--tf-slider-icon-fill' as string]: `url(#${sliderIconGradId})` }}
+          <div className="trading-form__ticket-input-actions">
+            {!chipsLocked && amountMode !== 'slider' && showClearAmount ? (
+              <button
+                type="button"
+                className="trading-form__ticket-clear"
+                onPointerDown={(e) => e.preventDefault()}
+                onClick={clearAmount}
+                disabled={disabled}
+                aria-label="Clear buy amount"
+                title="Clear amount"
               >
-                <defs>
-                  <linearGradient
-                    id={sliderIconGradId}
-                    gradientUnits="userSpaceOnUse"
-                    x1="0"
-                    y1="0"
-                    x2={MINI_SLIDER_BARS.length}
-                    y2="100"
-                  >
-                    <stop offset="0%" stopColor="#ff9966" />
-                    <stop offset="100%" stopColor="#ff5e62" />
-                  </linearGradient>
-                </defs>
-                {MINI_SLIDER_BARS.map((h, index) => {
-                  const barW = 0.42
-                  const x = index + (1 - barW) / 2
-                  return <rect key={h} x={x} y={100 - h} width={barW} height={h} rx={0.08} />
-                })}
-              </svg>
-            </button>
-          )}
-          {!chipsLocked && amountMode !== 'slider' ? (
-            <button
-              type="button"
-              className="trading-form__ticket-edit"
-              onClick={togglePresetEditor}
-              disabled={disabled}
-              aria-label={editingPresets ? 'Save quick buy presets' : 'Edit quick buy presets'}
-              title={editingPresets ? 'Save presets' : 'Edit presets'}
-            >
-              {editingPresets ? (
-                <Check size={14} strokeWidth={2.5} aria-hidden />
-              ) : (
-                <Pencil size={13} strokeWidth={2.25} aria-hidden />
-              )}
-            </button>
-          ) : null}
+                <X size={13} strokeWidth={2.25} aria-hidden />
+              </button>
+            ) : null}
+            {!chipsLocked ? (
+              <button
+                type="button"
+                className={`trading-form__ticket-slider-toggle${amountMode === 'slider' ? ' is-active' : ''}${
+                  Math.max(0, parseFloat(amount) || 0) <= 0 ? ' is-empty' : ''
+                }`}
+                onClick={toggleAmountMode}
+                disabled={disabled}
+                aria-pressed={amountMode === 'slider'}
+                aria-label={
+                  amountMode === 'slider' ? 'Switch to preset amounts' : 'Switch to balance slider'
+                }
+                title={amountMode === 'slider' ? 'Back to presets' : 'Slide balance in 2.5% steps'}
+              >
+                <svg
+                  className="trading-form__ticket-slider-mini"
+                  viewBox={`0 0 ${MINI_SLIDER_BARS.length} 100`}
+                  preserveAspectRatio="none"
+                  aria-hidden
+                  style={{ ['--tf-slider-icon-fill' as string]: `url(#${sliderIconGradId})` }}
+                >
+                  <defs>
+                    <linearGradient
+                      id={sliderIconGradId}
+                      gradientUnits="userSpaceOnUse"
+                      x1="0"
+                      y1="0"
+                      x2={MINI_SLIDER_BARS.length}
+                      y2="100"
+                    >
+                      <stop offset="0%" stopColor="#ff9966" />
+                      <stop offset="100%" stopColor="#ff5e62" />
+                    </linearGradient>
+                  </defs>
+                  {MINI_SLIDER_BARS.map((h, index) => {
+                    const barW = 0.42
+                    const x = index + (1 - barW) / 2
+                    return <rect key={h} x={x} y={100 - h} width={barW} height={h} rx={0.08} />
+                  })}
+                </svg>
+              </button>
+            ) : null}
+            {!chipsLocked && amountMode !== 'slider' ? (
+              <>
+                <button
+                  type="button"
+                  className="trading-form__ticket-edit"
+                  onClick={togglePresetEditor}
+                  disabled={disabled}
+                  aria-label={editingPresets ? 'Save quick buy presets' : 'Edit quick buy presets'}
+                  title={editingPresets ? 'Save presets' : 'Edit presets'}
+                >
+                  {editingPresets ? (
+                    <Check size={14} strokeWidth={2.5} aria-hidden />
+                  ) : (
+                    <Pencil size={13} strokeWidth={2.25} aria-hidden />
+                  )}
+                </button>
+              </>
+            ) : null}
+          </div>
         </div>
 
         {showSlider ? (

@@ -65,7 +65,7 @@ const MarketLiveSimulator = ({
         'NovaTape',
         'ViralVince',
         'ChartChad',
-        'LootLord'
+        '2Jolly'
       ]
       const handle = handles[Math.floor(tick.rng() * handles.length)]
       const trade: Trade = {

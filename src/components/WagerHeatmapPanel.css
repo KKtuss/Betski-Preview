@@ -104,6 +104,7 @@
     font-size: clamp(15px, min(4.8cqi, 4.2cqh), 16px);
   }
 
+  .wager-heatmap-panel .wager-heatmap-ticket-clear,
   .wager-heatmap-panel .wager-heatmap-ticket-edit {
     width: clamp(22px, 5.8cqi, 24px);
     height: clamp(22px, 5.8cqi, 24px);
@@ -512,6 +513,15 @@
   margin: 0;
 }
 
+.wager-heatmap-ticket-input-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  margin-left: auto;
+  flex-shrink: 0;
+}
+
+.wager-heatmap-ticket-clear,
 .wager-heatmap-ticket-edit {
   appearance: none;
   flex-shrink: 0;
@@ -520,13 +530,18 @@
   justify-content: center;
   width: 24px;
   height: 24px;
-  margin-left: auto;
+  margin-left: 0;
   padding: 0;
   border: none;
   border-radius: 6px;
   background: transparent;
   color: rgba(255, 255, 255, 0.42);
   cursor: pointer;
+}
+
+.wager-heatmap-ticket-clear:hover {
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.06);
 }
 
 .wager-heatmap-ticket-edit:hover {

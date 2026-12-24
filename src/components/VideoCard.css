@@ -284,24 +284,22 @@
   height: 100%;
 }
 
-@media (max-width: 900px) {
-  .layout--mobile-main .video-card:not(.active) {
-    opacity: 0.3;
-    transform: scale(0.92);
-    box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.88);
-  }
+.layout--mobile-main .video-card:not(.active) {
+  opacity: 0.3;
+  transform: scale(0.92);
+  box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.88);
+}
 
-  .layout--mobile-main .video-card.active + .video-card,
-  .layout--mobile-main .video-card:has(+ .video-card.active) {
-    opacity: 0.34;
-    box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.86);
-  }
+.layout--mobile-main .video-card.active + .video-card,
+.layout--mobile-main .video-card:has(+ .video-card.active) {
+  opacity: 0.34;
+  box-shadow: inset 0 0 0 999px rgba(0, 0, 0, 0.86);
+}
 
-  .layout--mobile-main .video-card.active {
-    opacity: 1;
-    transform: scale(1);
-    box-shadow:
-      0 4px 16px rgba(0, 0, 0, 0.6),
-      -4px 0 16px rgba(0, 0, 0, 0.4);
-  }
+.layout--mobile-main .video-card.active {
+  opacity: 1;
+  transform: scale(1);
+  box-shadow:
+    0 4px 16px rgba(0, 0, 0, 0.6),
+    -4px 0 16px rgba(0, 0, 0, 0.4);
 }

@@ -89,7 +89,7 @@ export const buildMarketViewData = (
     'NovaTape',
     'ViralVince',
     'ChartChad',
-    'LootLord'
+    '2Jolly'
   ]
   // Markets born from a wager seed their book with the backers whose stakes sat
   // inside the band that bonded it — not anonymous wallets.

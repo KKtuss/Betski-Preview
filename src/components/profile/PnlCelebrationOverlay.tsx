@@ -63,7 +63,7 @@ type PnlCelebrationOverlayProps = {
   onReady?: () => void
   /** Resolution stack: swipe up to the next card. */
   onSwipeUp?: () => void
-  footerAction?: { label: string; onClick: () => void } | null
+  footerAction?: { label: string; onClick: () => void; onPress?: () => void } | null
   resolutionPhase?: 'peek' | 'play'
   onOpenPlay?: () => void
 }
@@ -1867,6 +1867,10 @@ const PnlCelebrationOverlay = ({
               <button
                 type="button"
                 className="pnl-celeb-claim"
+                onPointerDown={(e) => {
+                  if (e.button !== 0) return
+                  footerAction.onPress?.()
+                }}
                 onClick={() => beginSwipeOut(() => footerAction.onClick())}
               >
                 {footerAction.label}

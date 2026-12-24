@@ -198,25 +198,23 @@
   opacity: 0.8;
 }
 
-@media (max-width: 900px) {
-  .bottom-bar {
-    left: max(8px, env(safe-area-inset-left));
-    bottom: max(8px, env(safe-area-inset-bottom));
-    width: calc(100vw - max(8px, env(safe-area-inset-left)) - max(8px, env(safe-area-inset-right)));
-    height: var(--nav-height);
-    padding: 0 10px;
-    border-radius: 22px;
-    gap: var(--space-2xs);
-  }
+.layout--mobile .bottom-bar {
+  left: max(8px, env(safe-area-inset-left));
+  bottom: max(8px, env(safe-area-inset-bottom));
+  width: calc(100vw - max(8px, env(safe-area-inset-left)) - max(8px, env(safe-area-inset-right)));
+  height: var(--nav-height);
+  padding: 0 10px;
+  border-radius: 22px;
+  gap: var(--space-2xs);
+}
 
-  .bottom-tab {
-    min-width: var(--nav-item-min);
-    min-height: var(--nav-item-min);
-    padding: var(--space-xs);
-  }
+.layout--mobile .bottom-tab {
+  min-width: var(--nav-item-min);
+  min-height: var(--nav-item-min);
+  padding: var(--space-xs);
+}
 
-  .betski-logo-gradient {
-    width: var(--nav-logo);
-    height: var(--nav-logo);
-  }
+.layout--mobile .betski-logo-gradient {
+  width: var(--nav-logo);
+  height: var(--nav-logo);
 }

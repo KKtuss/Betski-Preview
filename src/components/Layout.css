@@ -198,7 +198,7 @@
   display: none;
 }
 
-@media (max-width: 900px) {
+/* Gated by `.layout--mobile` from useHomeMobileLayout (not viewport alone — iPad landscape). */
   /* Shared mobile shell: fill the screen, no page-level horizontal scroll. */
   .layout.layout--mobile {
     /* Mobile bar uses bottom: max(8px, safe-area) — keep clearance in sync */
@@ -329,4 +329,3 @@
   .layout--mobile-main .mobile-video-section .video-panel:hover {
     border-color: transparent;
   }
-}

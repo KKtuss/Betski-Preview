@@ -16,11 +16,11 @@ export const PROFILE_SEEDS: ProfileSeed[] = [
   { handle: 'MarkDiTob', displayName: 'MarkDiTob', avatar: '/Stems/moggorrr transparent.png', followers: 5600, following: 178, markets: 19 },
   { handle: 'DeskWhale', displayName: 'DeskWhale', avatar: '/Stems/BetskiPEFFPEE.png', followers: 18900, following: 44, markets: 47 },
   { handle: 'ClipQueen', displayName: 'ClipQueen', avatar: '/Stems/benbetski transparent.png', followers: 9100, following: 312, markets: 28 },
-  { handle: 'CryptoKiwi', displayName: 'CryptoKiwi', avatar: '/Stems/Anonski transparent.png', followers: 4100, following: 156, markets: 14 },
+  { handle: 'CryptoKiwi', displayName: 'CryptoKiwi', avatar: '/Stems/pfp/nerdz.png', followers: 4100, following: 156, markets: 14 },
   { handle: 'NovaTape', displayName: 'NovaTape', avatar: '/Stems/BetskiPEFFPEE.png', followers: 7200, following: 201, markets: 22 },
   { handle: 'ViralVince', displayName: 'ViralVince', avatar: '/Stems/moggorrr transparent.png', followers: 15300, following: 67, markets: 38 },
   { handle: 'ChartChad', displayName: 'ChartChad', avatar: '/Stems/BetskiPEFFPEE.png', followers: 6800, following: 124, markets: 17 },
-  { handle: 'LootLord', displayName: 'LootLord', avatar: '/Stems/Anonski transparent.png', followers: 11200, following: 93, markets: 26 }
+  { handle: '2Jolly', displayName: '2Jolly', avatar: '/Stems/pfp/santa_hat_transparent.png', followers: 11200, following: 93, markets: 26 }
 ]
 
 export const PROFILE_BY_HANDLE = Object.fromEntries(PROFILE_SEEDS.map((p) => [p.handle, p])) as Record<
@@ -41,7 +41,7 @@ export const FRIENDSKI_HANDLES = [
   'DeskWhale',
   'ClipQueen',
   'NovaTape',
-  'LootLord'
+  '2Jolly'
 ] as const
 
 export const FRIENDSKI_HANDLE_SET = new Set<string>(FRIENDSKI_HANDLES)

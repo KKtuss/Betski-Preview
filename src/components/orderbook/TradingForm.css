@@ -779,6 +779,15 @@
   border-right: none;
 }
 
+.trading-form__ticket-input-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
+
+.trading-form__ticket-clear,
 .trading-form__ticket-edit {
   appearance: none;
   flex: 0 0 auto;
@@ -794,6 +803,16 @@
   background: transparent;
   color: rgba(255, 255, 255, 0.42);
   cursor: pointer;
+}
+
+.trading-form__ticket-clear:hover:not(:disabled) {
+  color: rgba(255, 255, 255, 0.88);
+  background: rgba(255, 255, 255, 0.06);
+}
+
+.trading-form__ticket-clear:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .trading-form__ticket-edit:hover:not(:disabled) {

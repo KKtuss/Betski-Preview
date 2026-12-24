@@ -12,7 +12,7 @@ import {
 } from '../../data/resolutionInbox'
 import { useAppStoreSelector } from '../../hooks/useAppStore'
 import { useDiscoveryCatalog } from '../../hooks/useDiscoveryCatalog'
-import { playSfx } from '../../audio/sfx'
+import { playSfx, stopBetResolvedSfx } from '../../audio/sfx'
 import PnlCelebrationOverlay from './PnlCelebrationOverlay'
 
 type Phase = 'peek' | 'play'
@@ -90,9 +90,14 @@ const ResolutionInboxHost = () => {
 
   const current = items[Math.min(index, Math.max(0, items.length - 1))]
 
+  const playClaimSound = useCallback(() => {
+    if (!current) return
+    stopBetResolvedSfx()
+    if (current.payoutUsd > 0) playSfx('claimWin')
+  }, [current])
+
   const claimCurrent = useCallback(() => {
     if (!current) return
-    playSfx(current.payoutUsd > 0 ? 'claimWin' : 'claimLoss')
     claimPendingResolutions([current])
     snoozedRef.current.add(current.id)
   }, [current])
@@ -125,6 +130,7 @@ const ResolutionInboxHost = () => {
         phase === 'play' && ready
           ? {
               label: payout > 0 ? `Claim ${formatUsd(payout)}` : 'Claim',
+              onPress: playClaimSound,
               onClick: claimCurrent
             }
           : null

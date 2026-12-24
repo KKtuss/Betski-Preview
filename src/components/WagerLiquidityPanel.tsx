@@ -390,7 +390,11 @@ const WagerLiquidityPanel = ({
     () => lineOpponents.filter((o) => o.filledAmount < o.wagered),
     [lineOpponents]
   )
-  
+  const hasForeignOpenOpponent = useMemo(
+    () => openOpponents.some((o) => !o.isUser),
+    [openOpponents]
+  )
+
   const selectedOpponent = useMemo(() => {
     if (!selectedOpponentId) return null
     return openOpponents.find((o: WagerOpponent) => o.id === selectedOpponentId) ?? null
@@ -483,6 +487,15 @@ const WagerLiquidityPanel = ({
     setSelectedOpponentId(match.id)
     setSelectedSlot(match.side === 'YES' ? 'yes' : 'no')
   }, [focusFillId, focusHandle, focusSide, selectedOdds, wager.id, lineOpponents])
+
+  // Empty book (or only your own resting orders) → Fill has no target; default to Create.
+  useEffect(() => {
+    if (focusFillId || focusHandle || pinnedFocusIdRef.current) return
+    if (hasForeignOpenOpponent) return
+    setFillMode('any')
+    setSelectedOpponentId(null)
+    setSelectedSlot(null)
+  }, [wager.id, selectedOdds, hasForeignOpenOpponent, focusFillId, focusHandle])
 
   // Drop a fill target if that book closes, belongs to you, or the line no longer has it.
   useEffect(() => {

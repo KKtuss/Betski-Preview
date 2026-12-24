@@ -1,7 +1,17 @@
-import { Suspense, lazy, useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import {
+  Suspense,
+  lazy,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState
+} from 'react'
 import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
-import { ArrowLeft, Bell, ChevronDown, Crown, TrendingUp } from 'lucide-react'
+import { ArrowLeft, Bell, ChevronDown, ChevronLeft, ChevronRight, Crown, TrendingUp } from 'lucide-react'
 import { buildMarketCatalog } from '../data/marketCatalog'
 import { useDiscoveryCatalog } from '../hooks/useDiscoveryCatalog'
 import { useAppStore } from '../hooks/useAppStore'
@@ -77,6 +87,7 @@ const SPOTLIGHT_KICKER: Record<SpotlightReason, string> = {
 const WALLET_PODIUM_SLOTS = [1, 0, 2] as const
 const WALLET_REVEAL_DELAY_S: Record<number, number> = { 3: 0.05, 2: 0.16, 1: 0.3 }
 const WALLET_REVEAL_SPRING = { type: 'spring' as const, stiffness: 320, damping: 26 }
+const WALLET_MORE_SCROLL_STEP = 116
 
 /**
  * Side-toggle lockup traced from the reference pair.
@@ -145,6 +156,9 @@ const HomePanel = ({
   const notifSunsetId = `home-notif-sunset-${useId().replace(/:/g, '')}`
   const [openArticle, setOpenArticle] = useState<HomeArticle | null>(null)
   const [walletsMenuOpen, setWalletsMenuOpen] = useState(false)
+  const [canScrollWalletsLeft, setCanScrollWalletsLeft] = useState(false)
+  const [canScrollWalletsRight, setCanScrollWalletsRight] = useState(false)
+  const walletsMoreTrackRef = useRef<HTMLDivElement>(null)
   const notifBtnRef = useRef<HTMLButtonElement>(null)
   const notifPopoverRef = useRef<HTMLDivElement>(null)
   const homePanelRef = useRef<HTMLDivElement>(null)
@@ -238,6 +252,7 @@ const HomePanel = ({
           return {
             ...u,
             handle,
+            avatar: resolveProfileAvatar(handle, u.avatar),
             displayName: remapRetiredHandle(u.displayName),
             pnl,
             pnlPct,
@@ -258,6 +273,41 @@ const HomePanel = ({
     return { wallet, place: rankIndex + 1 }
   }).filter((slot): slot is { wallet: (typeof walletStats)[number]; place: number } => slot != null)
   const moreWallets = walletStats.slice(3, 11).map((wallet, i) => ({ wallet, rank: i + 4 }))
+
+  const updateWalletsMoreScroll = useCallback(() => {
+    const el = walletsMoreTrackRef.current
+    if (!el) {
+      setCanScrollWalletsLeft(false)
+      setCanScrollWalletsRight(false)
+      return
+    }
+    const epsilon = 4
+    setCanScrollWalletsLeft(el.scrollLeft > epsilon)
+    setCanScrollWalletsRight(el.scrollLeft < el.scrollWidth - el.clientWidth - epsilon)
+  }, [])
+
+  useLayoutEffect(() => {
+    if (!walletsMenuOpen || moreWallets.length === 0) return
+    const el = walletsMoreTrackRef.current
+    if (!el) return
+    updateWalletsMoreScroll()
+    const ro = new ResizeObserver(() => updateWalletsMoreScroll())
+    ro.observe(el)
+    window.addEventListener('resize', updateWalletsMoreScroll)
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('resize', updateWalletsMoreScroll)
+    }
+  }, [walletsMenuOpen, moreWallets.length, updateWalletsMoreScroll])
+
+  const scrollWalletsMore = (direction: -1 | 1) => {
+    walletsMoreTrackRef.current?.scrollBy({
+      left: direction * WALLET_MORE_SCROLL_STEP,
+      behavior: 'smooth'
+    })
+    requestAnimationFrame(updateWalletsMoreScroll)
+    window.setTimeout(updateWalletsMoreScroll, 280)
+  }
 
   const spotlightWallets = useMemo(() => {
     const podiumHandles = new Set(walletStats.slice(0, 3).map((w) => w.handle))
@@ -393,7 +443,7 @@ const HomePanel = ({
           key: t.id,
           timestampMs: t.timestampMs,
           handle,
-          avatar: user.avatar,
+          avatar: resolveProfileAvatar(handle, user.avatar),
           action,
           market: marketShort,
           outcome,
@@ -622,7 +672,24 @@ const HomePanel = ({
             </div>
             {walletsMenuOpen && moreWallets.length > 0 ? (
               <div id="home-wallets-more" className="home-wallets-menu">
-                <div className="home-wallets-menu-track" role="list" aria-label="Ranks 4 and below">
+                <div
+                  className={`home-wallets-menu-scroller${canScrollWalletsLeft ? ' can-scroll-left' : ''}${canScrollWalletsRight ? ' can-scroll-right' : ''}`}
+                >
+                  <button
+                    type="button"
+                    className={`home-wallets-scroll-btn home-wallets-scroll-btn--left${canScrollWalletsLeft ? '' : ' is-hidden'}`}
+                    aria-label="Scroll top performers left"
+                    onClick={() => scrollWalletsMore(-1)}
+                  >
+                    <ChevronLeft size={20} strokeWidth={2.4} />
+                  </button>
+                  <div
+                    ref={walletsMoreTrackRef}
+                    className="home-wallets-menu-track"
+                    role="list"
+                    aria-label="Ranks 4 and below"
+                    onScroll={updateWalletsMoreScroll}
+                  >
                   {moreWallets.map(({ wallet: w, rank }) => (
                     <button
                       key={w.handle}
@@ -644,6 +711,15 @@ const HomePanel = ({
                       <EngineMiniSparkline data={w.equity} positive={w.pnl >= 0} width={84} height={18} />
                     </button>
                   ))}
+                  </div>
+                  <button
+                    type="button"
+                    className={`home-wallets-scroll-btn home-wallets-scroll-btn--right${canScrollWalletsRight ? '' : ' is-hidden'}`}
+                    aria-label="Scroll top performers right"
+                    onClick={() => scrollWalletsMore(1)}
+                  >
+                    <ChevronRight size={20} strokeWidth={2.4} />
+                  </button>
                 </div>
               </div>
             ) : null}

@@ -11,7 +11,7 @@ import {
   marketFeedSwipeVariants,
   marketPanelFadeVariants
 } from '../motion/marketSwipe'
-import MediaCard, { type MediaSlide } from './MediaCard'
+import MediaCard, { applyClipMute, kickClipPlayback, type MediaSlide } from './MediaCard'
 import { BetskiTrendArrow } from './shared/BetskiTrendArrow'
 import { ViralityProgress } from './ViralityProgress'
 import { useMarketSwipe } from './MarketSwipeFrame'
@@ -23,6 +23,7 @@ import { detectContentPlatform, resolveContentLink, type ContentPlatform } from 
 import type { Market } from '../data/marketCatalog'
 import { getAdjacentMarketId } from '../data/marketCatalog'
 import { useHomeMobileLayout } from '../hooks/useHomeMobileLayout'
+import { isIOS } from '../utils/deviceCapabilities'
 import { searchMarkets } from '../utils/searchMarkets'
 import { formatCompactUsd } from '../utils/formatCompact'
 import {
@@ -35,6 +36,7 @@ import type { ViralityMetricKind } from '../types/discovery'
 import { onAvatarError, resolveProfileAvatar } from '../utils/avatarUrl'
 import { BatchPreviewCards } from './discovery/BatchPreviewCards'
 import { EngineMiniSparkline } from '../charts/components/EngineMiniSparkline'
+import { formatBandLabel, getPromotionProgress } from '../utils/wagerPromotion'
 import './VideoContainer.css'
 
 /** How long odds stay on the YES/NO buttons before flipping to side labels. */
@@ -223,6 +225,9 @@ const VideoContainer = ({
   const mainStageRef = useRef<HTMLDivElement>(null)
   const stageRowRef = useRef<HTMLDivElement>(null)
   const searchShellRef = useRef<HTMLDivElement>(null)
+  const searchInputRef = useRef<HTMLInputElement>(null)
+  const searchQueryRef = useRef('')
+  const [searchExpanded, setSearchExpanded] = useState(false)
   const [currentIndex, setCurrentIndex] = useState(0)
   const [slideMeta, setSlideMeta] = useState<Record<string, Partial<MediaSlide>>>({})
   const [searchQuery, setSearchQuery] = useState('')
@@ -242,17 +247,46 @@ const VideoContainer = ({
     [searchSections]
   )
   const showSearchMenu = searchOpen && searchQuery.trim().length > 0
+  searchQueryRef.current = searchQuery
+
+  const openSearchField = useCallback(() => {
+    setSearchExpanded(true)
+    window.requestAnimationFrame(() => {
+      searchInputRef.current?.focus({ preventScroll: true })
+    })
+  }, [])
+
+  const collapseSearchChromeIfIdle = useCallback(() => {
+    if (!searchQueryRef.current.trim()) setSearchExpanded(false)
+  }, [])
 
   const closeSearch = useCallback(() => {
     setSearchOpen(false)
     setSearchHighlight(0)
   }, [])
 
+  const shouldTapToExpandSearch = (pointerType: string) => {
+    if (pointerType === 'touch' || pointerType === 'pen') return true
+    if (isIOS()) return true
+    return !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+  }
+
+  const needsTapToExpandSearch = () =>
+    isIOS() || !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+
+  const handleSearchChromePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!shouldTapToExpandSearch(e.pointerType)) return
+    if (e.target instanceof Element && e.target.closest('input, textarea')) return
+    openSearchField()
+  }
+
   const pickSearchResult = useCallback(
     (marketId: MarketId, side?: 'yes' | 'no') => {
       if (side) onOpenTrade?.(marketId, side)
       else onOpenMarket?.(marketId)
       setSearchQuery('')
+      searchQueryRef.current = ''
+      setSearchExpanded(false)
       closeSearch()
     },
     [onOpenMarket, onOpenTrade, closeSearch]
@@ -269,13 +303,24 @@ const VideoContainer = ({
       if (!shell) return
       if (event.target instanceof Node && shell.contains(event.target)) return
       closeSearch()
+      collapseSearchChromeIfIdle()
     }
     document.addEventListener('pointerdown', onPointerDown)
     return () => document.removeEventListener('pointerdown', onPointerDown)
-  }, [showSearchMenu, closeSearch])
+  }, [showSearchMenu, closeSearch, collapseSearchChromeIfIdle])
 
   const [showPositions, setShowPositions] = useState(false)
   const [soundEnabled, setSoundEnabled] = useState(false)
+  const soundEnabledRef = useRef(false)
+  soundEnabledRef.current = soundEnabled
+
+  const kickActiveClip = useCallback(() => {
+    const el = containerRef.current?.querySelector(
+      '.video-card.active video.video-element'
+    ) as HTMLVideoElement | null
+    if (!el) return
+    void kickClipPlayback(el, !soundEnabledRef.current).catch(() => undefined)
+  }, [])
   /** After intro, idle buttons show YES/NO or arrows; odds only on intro + hover. */
   const [actionIntroDone, setActionIntroDone] = useState(false)
   const [hoverLong, setHoverLong] = useState(false)
@@ -387,6 +432,15 @@ const VideoContainer = ({
     const y = Number.isFinite(livePrice) ? livePrice : market.yesOdds
     return [y, y]
   }, [market.chart, market.yesOdds, livePrice])
+  const overlayWagerPromo = useMemo(() => {
+    if (market.type !== 'wager') return null
+    const threshold = market.promotionThreshold
+    if (threshold == null || threshold <= 0) return null
+    return getPromotionProgress({
+      openBets: market.openBets ?? [],
+      promotionThreshold: threshold
+    })
+  }, [market.type, market.openBets, market.promotionThreshold])
   const overlaySparkRef = useRef<HTMLSpanElement>(null)
   const [overlaySparkWidth, setOverlaySparkWidth] = useState(120)
   useLayoutEffect(() => {
@@ -506,11 +560,15 @@ const VideoContainer = ({
           syncScrollEdgePadding()
           scrollToIndex(currentIndexRef.current, 'auto')
           syncMobileCardLayout(currentIndexRef.current)
+          // New card mounts after the hop lock drops — start it before iOS drops the request.
+          kickActiveClip()
+          window.setTimeout(kickActiveClip, 120)
+          window.setTimeout(kickActiveClip, 480)
         })
       }, MARKET_SWIPE_MS)
     })
     return true
-  }, [marketPeek.hasNext, marketPeek.hasPrev, market.id])
+  }, [marketPeek.hasNext, marketPeek.hasPrev, market.id, kickActiveClip])
 
   const prevHopKeyRef = useRef(hopKey)
   useLayoutEffect(() => {
@@ -544,8 +602,13 @@ const VideoContainer = ({
       setOverlayLocked(false)
       setLogoIn(true)
       sourceFrozenRef.current = { ...liveSourceRef.current }
+      window.requestAnimationFrame(() => {
+        kickActiveClip()
+        window.setTimeout(kickActiveClip, 120)
+        window.setTimeout(kickActiveClip, 480)
+      })
     }, MARKET_SWIPE_MS)
-  }, [hopKey])
+  }, [hopKey, kickActiveClip])
 
   useEffect(() => {
     return () => {
@@ -1541,7 +1604,7 @@ const VideoContainer = ({
         </div>
       ) : null}
       <div
-        className="video-search-shell"
+        className={`video-search-shell${searchExpanded ? ' is-expanded' : ''}`}
         ref={searchShellRef}
         onPointerDown={(e) => e.stopPropagation()}
       >
@@ -1550,6 +1613,7 @@ const VideoContainer = ({
           initial={{ opacity: 0, y: -20 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.3, delay: 0.2 }}
+          onPointerDown={handleSearchChromePointerDown}
         >
           <form
             onSubmit={(e) => {
@@ -1560,26 +1624,49 @@ const VideoContainer = ({
             }}
             className="search-form"
           >
-            <button type="submit" className="search-icon-btn" aria-label="Search">
+            <button
+              type="button"
+              className="search-icon-btn"
+              aria-label="Search"
+              onClick={() => {
+                if (needsTapToExpandSearch()) {
+                  openSearchField()
+                  return
+                }
+                searchInputRef.current?.focus({ preventScroll: true })
+              }}
+            >
               <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
                 <circle cx="11" cy="11" r="8"></circle>
                 <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
               </svg>
             </button>
             <input
+              ref={searchInputRef}
               type="text"
               value={searchQuery}
               onChange={(e) => {
                 setSearchQuery(e.target.value)
                 setSearchOpen(true)
+                setSearchExpanded(true)
               }}
               onFocus={() => {
+                setSearchExpanded(true)
                 if (searchQuery.trim()) setSearchOpen(true)
+              }}
+              onBlur={(e) => {
+                const shell = searchShellRef.current
+                if (shell?.contains(e.relatedTarget as Node)) return
+                if (!searchQueryRef.current.trim()) {
+                  setSearchExpanded(false)
+                  closeSearch()
+                }
               }}
               onKeyDown={(e) => {
                 if (e.key === 'Escape') {
                   e.preventDefault()
                   closeSearch()
+                  setSearchExpanded(false)
                   ;(e.target as HTMLInputElement).blur()
                   return
                 }
@@ -1800,27 +1887,56 @@ const VideoContainer = ({
               </div>
               <div className="creator-details">
                 <p className="market-description">{displayOverlay.description}</p>
-                <p className="market-description--meta">
-                  <span className="market-description--meta-copy">
-                    <RouletteStat
-                      value={displayOverlay.yesCents}
-                      format={(v) => `${Number(v).toFixed(1)}¢`}
-                      shuffleKey={overlayLocked ? displayOverlay.marketId : hopKey}
-                      spinDir={navDir}
-                      delayMs={30}
-                      spinMs={760}
-                    />
-                    {' '}YES · {displayOverlay.timeLeft} left
-                  </span>
-                  <span ref={overlaySparkRef} className="market-description--meta-spark" aria-hidden>
-                    <EngineMiniSparkline
-                      data={overlaySparkData}
-                      color="rgba(255, 255, 255, 0.92)"
-                      strokeWidth={2.25}
-                      width={Math.max(48, overlaySparkWidth)}
-                      height={34}
-                    />
-                  </span>
+                <p
+                  className={`market-description--meta${
+                    isWagerMarket && overlayWagerPromo ? ' market-description--meta--wager' : ''
+                  }`}
+                >
+                  {isWagerMarket && overlayWagerPromo ? (
+                    <>
+                      <span className="market-description--meta-copy">
+                        {formatBandLabel(overlayWagerPromo.band)} · {displayOverlay.timeLeft} left
+                      </span>
+                      <span className="market-description--meta-spark market-description--meta-promo">
+                        <span className="market-description--meta-promo-need">
+                          {overlayWagerPromo.remaining > 0 ? (
+                            <>
+                              {formatCompactUsd(overlayWagerPromo.remaining)}{' '}
+                              <em>to market</em>
+                            </>
+                          ) : (
+                            'Live'
+                          )}
+                        </span>
+                        <span className="market-description--meta-promo-pct">
+                          {Math.round(overlayWagerPromo.pct)}%
+                        </span>
+                      </span>
+                    </>
+                  ) : (
+                    <>
+                      <span className="market-description--meta-copy">
+                        <RouletteStat
+                          value={displayOverlay.yesCents}
+                          format={(v) => `${Number(v).toFixed(1)}¢`}
+                          shuffleKey={overlayLocked ? displayOverlay.marketId : hopKey}
+                          spinDir={navDir}
+                          delayMs={30}
+                          spinMs={760}
+                        />
+                        {' '}YES · {displayOverlay.timeLeft} left
+                      </span>
+                      <span ref={overlaySparkRef} className="market-description--meta-spark" aria-hidden>
+                        <EngineMiniSparkline
+                          data={overlaySparkData}
+                          color="rgba(255, 255, 255, 0.92)"
+                          strokeWidth={2.25}
+                          width={Math.max(48, overlaySparkWidth)}
+                          height={34}
+                        />
+                      </span>
+                    </>
+                  )}
                 </p>
               </div>
             </div>
@@ -1872,7 +1988,17 @@ const VideoContainer = ({
         <button
           type="button"
           className={`sound-toggle-button ${soundEnabled ? 'active' : ''}`}
-          onClick={() => setSoundEnabled(!soundEnabled)}
+          onClick={() => {
+            const next = !soundEnabled
+            setSoundEnabled(next)
+            // iOS only treats play() from this tap as a user gesture — the effect runs too late.
+            const el = containerRef.current?.querySelector(
+              '.video-card.active video.video-element'
+            ) as HTMLVideoElement | null
+            if (!el) return
+            applyClipMute(el, !next)
+            void kickClipPlayback(el, !next).catch(() => undefined)
+          }}
           aria-label={soundEnabled ? 'Mute' : 'Unmute'}
         >
           {soundEnabled ? <Volume2 size={20} /> : <VolumeX size={20} />}

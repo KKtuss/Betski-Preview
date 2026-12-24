@@ -138,7 +138,7 @@ const seedMessages = (): Message[] => {
     { id: 'b3', chatId: 'dm-3', author: 'me', type: 'text', text: 'Betski !', timestamp: now - 1000 * 60 * 28 },
     { id: 'b4', chatId: 'dm-3', author: 'other', authorLabel: 'ChartChad', type: 'text', text: 'Betski.', timestamp: now - 1000 * 60 * 25 },
     { id: 'b5', chatId: 'dm-3', author: 'me', type: 'text', text: 'Betski...', timestamp: now - 1000 * 60 * 20 },
-    { id: 'b6', chatId: 'dm-3', author: 'other', authorLabel: 'LootLord', type: 'text', text: 'Betski !', timestamp: now - 1000 * 60 * 5 },
+    { id: 'b6', chatId: 'dm-3', author: 'other', authorLabel: '2Jolly', type: 'text', text: 'Betski !', timestamp: now - 1000 * 60 * 5 },
     {
       id: 'g7',
       chatId: 'group-2',

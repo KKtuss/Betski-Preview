@@ -17,7 +17,7 @@ const FILL_HANDLES = [
   'NovaTape',
   'ViralVince',
   'ChartChad',
-  'LootLord'
+  '2Jolly'
 ]
 
 const seedFillThesis = (id: string): string => {

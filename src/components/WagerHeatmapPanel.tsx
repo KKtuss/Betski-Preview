@@ -1,6 +1,6 @@
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { motion } from 'framer-motion'
-import { Check, Pencil } from 'lucide-react'
+import { Check, Pencil, X } from 'lucide-react'
 import type { OpenBet, Wager, WagerFill } from '../types/discovery'
 import { useHomeMobileLayout } from '../hooks/useHomeMobileLayout'
 import LiquidityStrip from './LiquidityStrip'
@@ -430,19 +430,36 @@ const WagerHeatmapPanel = ({
                 ) : null}
               </span>
             </span>
-            <button
-              type="button"
-              className="wager-heatmap-ticket-edit"
-              onClick={toggleQuickFillEditor}
-              aria-label={editingQuickFills ? 'Save quick fill amounts' : 'Edit quick fill amounts'}
-              title={editingQuickFills ? 'Save presets' : 'Edit presets'}
-            >
-              {editingQuickFills ? (
-                <Check size={14} strokeWidth={2.5} aria-hidden />
-              ) : (
-                <Pencil size={13} strokeWidth={2.25} aria-hidden />
-              )}
-            </button>
+            <span className="wager-heatmap-ticket-input-actions">
+              {!editingQuickFills && (parseInt(customAmount, 10) || 0) > 0 ? (
+                <button
+                  type="button"
+                  className="wager-heatmap-ticket-clear"
+                  onPointerDown={(e) => e.preventDefault()}
+                  onClick={() => {
+                    setCustomAmount('0')
+                    setQuickAmount(0)
+                  }}
+                  aria-label="Clear fill amount"
+                  title="Clear amount"
+                >
+                  <X size={13} strokeWidth={2.25} aria-hidden />
+                </button>
+              ) : null}
+              <button
+                type="button"
+                className="wager-heatmap-ticket-edit"
+                onClick={toggleQuickFillEditor}
+                aria-label={editingQuickFills ? 'Save quick fill amounts' : 'Edit quick fill amounts'}
+                title={editingQuickFills ? 'Save presets' : 'Edit presets'}
+              >
+                {editingQuickFills ? (
+                  <Check size={14} strokeWidth={2.5} aria-hidden />
+                ) : (
+                  <Pencil size={13} strokeWidth={2.25} aria-hidden />
+                )}
+              </button>
+            </span>
           </div>
           <div className="wager-heatmap-ticket-quick" role="group" aria-label="Quick fill amounts">
             {(editingQuickFills ? draftQuickFillAmounts : quickFillAmounts.map(String)).map(

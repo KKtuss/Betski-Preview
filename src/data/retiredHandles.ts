@@ -1,6 +1,8 @@
 /** Old demo handles that must not appear in the product. */
 const RETIRED_HANDLES: Record<string, string> = {
-  epstein: 'Anonski'
+  epstein: 'Anonski',
+  LootLord: '2Jolly',
+  lootlord: '2Jolly'
 }
 
 export const remapRetiredHandle = (handle: string): string => {

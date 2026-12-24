@@ -733,7 +733,7 @@ export const CreateWagerView = ({ onClose, onPublish }: { onClose: () => void; o
             <span className="discovery-market-name-trend">{trendName || 'Your trend'}</span>
             {' going '}
             <span className="discovery-market-name-var">{multiplierLabel}</span>
-            {' virality '}
+            {' more viral '}
             <span className="discovery-market-name-var">{windowLabel}</span>
             {' ?'}
           </p>

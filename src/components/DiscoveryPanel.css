@@ -1745,6 +1745,12 @@
     margin: 0;
   }
 
+  .discovery-sparkline .chart-state-view,
+  .discovery-sparkline-state {
+    font-size: 7px;
+    line-height: 1.1;
+  }
+
   .discovery-price-line {
     display: none;
   }

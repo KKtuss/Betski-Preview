@@ -6,11 +6,20 @@ const MS_MONTH = 30 * MS_DAY
 /** Reject a rounded unit when it would drift too far from the real close. */
 const MAX_WINDOW_REL_ERROR = 0.2
 
+/** User-facing title: `2x virality` → `2x more viral`. */
+export const formatMarketDisplayName = (name: string): string =>
+  (typeof name === 'string' ? name : '')
+    .replace(/(\d+(?:\.\d+)?)x\s+in\s+virality/gi, '$1x more viral')
+    .replace(/(\d+(?:\.\d+)?)x\s+virality/gi, '$1x more viral')
+
+/** Canonical bundle title (also migrates legacy `Nx virality` saved catalogs). */
+export const normalizeBundleMarketName = (name: string): string => formatMarketDisplayName(name)
+
 /** Strip a pasted full market title down to the trend / content name. */
 export const extractTrendName = (raw: string): string =>
   raw
     .replace(
-      /\s*(?:going\s+|having\s+a\s+)?\d+(?:\.\d+)?x(?:\s+in)?(?:\s+regain)?(?:\s+in)?\s+virality\b.*$/i,
+      /\s*(?:going\s+|having\s+a\s+)?\d+(?:\.\d+)?x(?:\s+in)?(?:\s+regain)?(?:\s+in)?\s+(?:virality|more viral)\b.*$/i,
       ''
     )
     .replace(/\s*\?+\s*$/, '')
@@ -83,7 +92,7 @@ export const buildMarketName = ({
   trend,
   multiplierLabel,
   windowLabel,
-  metricLabel = 'virality'
+  metricLabel = 'more viral'
 }: {
   trend: string
   multiplierLabel: string
@@ -91,7 +100,7 @@ export const buildMarketName = ({
   metricLabel?: string
 }): string => {
   const content = extractTrendName(trend) || 'Untitled'
-  const metric = metricLabel.trim() || 'virality'
+  const metric = metricLabel.trim() || 'more viral'
   const name = `${content} going ${multiplierLabel} ${metric} ${windowLabel}`
   return /[?？]\s*$/.test(name) ? name : `${name} ?`
 }

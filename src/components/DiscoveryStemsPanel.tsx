@@ -5,7 +5,7 @@ import type { Batch } from '../types/discovery'
 import { buildMarketHistory } from '../utils/marketHistory'
 import { TradeActions } from './discovery/TradeActions'
 import { formatCompactUsd } from '../utils/formatCompact'
-import { capitalizeFirst } from '../utils/discoveryFormat'
+import { formatDiscoveryTitle } from '../utils/discoveryFormat'
 import { BatchPreviewCards } from './discovery/BatchPreviewCards'
 import { DiscoverySparkline } from './discovery/DiscoverySparkline'
 import './Panel.css'
@@ -241,7 +241,7 @@ const DiscoveryStemsPanel = ({ onBack }: DiscoveryStemsPanelProps) => {
                   <BatchPreviewCards items={batch.previews} />
                   <div className="discovery-info">
                     <div className="discovery-title-row">
-                      <div className="discovery-batch-name">{capitalizeFirst(batch.name)}</div>
+                      <div className="discovery-batch-name">{formatDiscoveryTitle(batch.name)}</div>
                     </div>
                     <div className="discovery-subtext">
                       <span className="discovery-time-left">{batch.timeLeftLabel}</span>

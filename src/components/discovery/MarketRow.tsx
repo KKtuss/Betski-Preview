@@ -1,7 +1,7 @@
 import { motion } from 'framer-motion'
 import { memo } from 'react'
 import type { Batch } from '../../types/discovery'
-import { capitalizeFirst, formatHoldDuration } from '../../utils/discoveryFormat'
+import { formatDiscoveryTitle, formatHoldDuration } from '../../utils/discoveryFormat'
 import { formatCompactUsd } from '../../utils/formatCompact'
 import { BatchPreviewCards } from './BatchPreviewCards'
 import { DiscoverySparkline } from './DiscoverySparkline'
@@ -58,7 +58,7 @@ const MarketRow = ({
       <BatchPreviewCards items={batch.previews} />
       <div className="discovery-info">
         <div className="discovery-title-row">
-          <div className="discovery-batch-name">{capitalizeFirst(batch.name)}</div>
+          <div className="discovery-batch-name">{formatDiscoveryTitle(batch.name)}</div>
         </div>
         <div className="discovery-subtext">
           <span className={`discovery-time-left${expiry.isClose || expiry.isEnded ? ' is-live' : ''}`}>

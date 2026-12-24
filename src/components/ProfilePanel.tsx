@@ -204,6 +204,17 @@ const ProfilePanel = ({
   const guestPeekTouch = useRef<{ x: number; y: number } | null>(null)
 
   const highlightsExpanded = mobileFocusPanel === 'highlights'
+  const highlightsPopupLayout = useSyncExternalStore(
+    (onStoreChange) => {
+      const mq = window.matchMedia('(max-height: 780px)')
+      mq.addEventListener('change', onStoreChange)
+      return () => mq.removeEventListener('change', onStoreChange)
+    },
+    () => window.matchMedia('(max-height: 780px)').matches,
+    () => false
+  )
+  const highlightsOverlay = isMobileLayout && highlightsPopupLayout
+  const highlightsFill = isMobileLayout && !highlightsPopupLayout
 
   useLayoutEffect(() => {
     const section = mobileProfileSectionRef.current
@@ -211,9 +222,12 @@ const ProfilePanel = ({
     const measure = () => {
       const card = section.querySelector('.profile-card') as HTMLElement | null
       const handle = section.querySelector('.profile-highlights-handle') as HTMLElement | null
+      const trading = section.querySelector('.profile-trading--combined') as HTMLElement | null
       if (!card) return
       const gap = Number.parseFloat(getComputedStyle(section).rowGap) || 0
-      const top = card.getBoundingClientRect().bottom - section.getBoundingClientRect().top + gap
+      const expanded = section.classList.contains('is-highlights-expanded')
+      const anchor = expanded && trading ? trading : card
+      const top = anchor.getBoundingClientRect().bottom - section.getBoundingClientRect().top + gap
       section.style.setProperty('--highlights-cover-top', `${Math.max(0, Math.round(top))}px`)
       if (handle) {
         const sheet = handle.closest('.profile-highlights-sheet')
@@ -229,6 +243,8 @@ const ProfilePanel = ({
     observer.observe(section)
     const card = section.querySelector('.profile-card')
     if (card) observer.observe(card)
+    const trading = section.querySelector('.profile-trading--combined')
+    if (trading) observer.observe(trading)
     const scroller = section.querySelector('.profile-mobile-section-scroll')
     scroller?.addEventListener('scroll', measure, { passive: true })
     return () => {
@@ -375,8 +391,8 @@ const ProfilePanel = ({
   }
 
   useEffect(() => {
-    if (!isMobileLayout) setMobileFocusPanel('trading')
-  }, [isMobileLayout])
+    if (!isMobileLayout || !highlightsOverlay) setMobileFocusPanel('trading')
+  }, [isMobileLayout, highlightsOverlay])
 
   const onPanelSwipeStart = (e: ReactTouchEvent) => {
     panelSwipeStartY.current = e.touches[0]?.clientY ?? null
@@ -389,6 +405,8 @@ const ProfilePanel = ({
     const endY = e.changedTouches[0]?.clientY
     if (endY == null) return
     const dy = endY - startY
+    // Overlay swap is only for own profile on short phones.
+    if (!highlightsOverlay) return
     // Swipe up → open highlights; swipe down → open trading.
     if (dy < -36) setMobileFocusPanel('highlights')
     if (dy > 36) setMobileFocusPanel('trading')
@@ -1026,8 +1044,11 @@ const ProfilePanel = ({
     />
   )
 
+  const guestCtaInPanel = !isMobileLayout
   const guestCta = (
-    <div className={`profile-guest-cta${isMobileLayout ? ' profile-guest-cta--banner' : ' profile-guest-cta--footer'}`}>
+    <div
+      className={`profile-guest-cta${isMobileLayout ? ' profile-guest-cta--banner' : ' profile-guest-cta--footer'}`}
+    >
       <p className="profile-guest-cta-hook">
         <span>Quick look at our best traders.</span>
         <span>Can you be one of them?</span>
@@ -1049,14 +1070,16 @@ const ProfilePanel = ({
     </div>
   )
 
-  const tradingBlock = (
-    <div className={`profile-trading${isGuestSelf ? ' profile-trading--guest' : ''}`}>
+  const desktopTradingCard = (
+    <div className="profile-trading">
       <div className="profile-trading-top">
         <div className="profile-section-title">Analytics</div>
       </div>
       {tradingStatsBody}
     </div>
   )
+
+  const tradingBlock = desktopTradingCard
 
   const mobileTradingBlock = (
     <div
@@ -1154,12 +1177,19 @@ const ProfilePanel = ({
           </button>
         </div>
       </div>
-      <div className="profile-trading-body">
-        {mobileTradingView === 'stats' ? (
-          analyticsPanel
-        ) : (
+      <div className="profile-trading-body profile-trading-body--stacked">
+        <div
+          className={`profile-trading-pane${mobileTradingView === 'stats' ? '' : ' is-trading-pane-inactive'}`}
+          aria-hidden={mobileTradingView !== 'stats'}
+        >
+          {analyticsPanel}
+        </div>
+        <div
+          className={`profile-trading-pane${mobileTradingView === 'chart' ? '' : ' is-trading-pane-inactive'}`}
+          aria-hidden={mobileTradingView !== 'chart'}
+        >
           <ProfileEquityChart trades={trades} profileTimeWindow={profileTimeWindow} hideTitle lpMarks={lpMarks} />
-        )}
+        </div>
       </div>
     </div>
   )
@@ -1185,7 +1215,7 @@ const ProfilePanel = ({
   )
 
   const lootboxesStrip = isGuestSelf
-    ? (isMobileLayout ? null : guestCta)
+    ? null
     : isSelf
       ? <ProfileLootboxesStrip onOpenLootbox={openLootbox} />
       : socialStatsPanel
@@ -1245,9 +1275,18 @@ const ProfilePanel = ({
         <button
           type="button"
           className="profile-panel-swipe-btn"
-          aria-expanded={highlightsExpanded}
-          aria-label={highlightsExpanded ? 'Show trading data' : 'Expand highlights'}
-          onClick={() => setMobileFocusPanel((v) => (v === 'highlights' ? 'trading' : 'highlights'))}
+          aria-expanded={highlightsOverlay ? highlightsExpanded : true}
+          aria-label={
+            highlightsOverlay
+              ? highlightsExpanded
+                ? 'Show trading data'
+                : 'Expand highlights'
+              : 'Highlights'
+          }
+          onClick={() => {
+            if (!highlightsOverlay) return
+            setMobileFocusPanel((v) => (v === 'highlights' ? 'trading' : 'highlights'))
+          }}
         >
           <span className="profile-section-title">Highlights</span>
         </button>
@@ -1486,7 +1525,7 @@ const ProfilePanel = ({
             <div className="profile-mobile-body">
               <div
                 ref={mobileProfileSectionRef}
-                className={`profile-mobile-section profile-mobile-section--profile ${mobileSection === 'profile' ? 'is-active' : ''} ${highlightsExpanded ? 'is-highlights-expanded' : ''}${isOtherProfile ? ' is-other-open' : ''}`}
+                className={`profile-mobile-section profile-mobile-section--profile ${mobileSection === 'profile' ? 'is-active' : ''} ${highlightsExpanded ? 'is-highlights-expanded' : ''}${isOtherProfile && highlightsFill ? ' is-other-open' : ''}${highlightsFill ? ' is-highlights-fill' : ''}`}
               >
                 <div className="profile-mobile-section-scroll">
                   {profileCard}
@@ -1517,6 +1556,11 @@ const ProfilePanel = ({
               <div className="profile-center-main">
                 {isOtherProfile ? (
                   renderPeek('profile-peek-motion--trading', analyticsPanel)
+                ) : isGuestSelf && guestCtaInPanel ? (
+                  <div className="profile-guest-trading-stack">
+                    {renderPeek('profile-peek-motion--trading', desktopTradingCard)}
+                    {guestCta}
+                  </div>
                 ) : (
                   <>
                     {renderPeek('profile-peek-motion--trading', tradingBlock)}

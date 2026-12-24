@@ -32,7 +32,7 @@ const demoScenarios = [
     emitTrackedTradeNotification({
       id: `demo-tracked-mark-${Date.now()}`,
       handle: 'MarkDiTob',
-      marketName: 'Triple T going 10x virality before EOM ?',
+      marketName: 'Triple T going 10x more viral before EOM ?',
       marketId: 'batch-1',
       side: 'YES',
       usdAmount: 2400,
@@ -43,7 +43,7 @@ const demoScenarios = [
     emitTrackedTradeNotification({
       id: `demo-tracked-desk-${Date.now()}`,
       handle: 'DeskWhale',
-      marketName: 'French protests going 3x virality in 36 hours ?',
+      marketName: 'French protests going 3x more viral in 36 hours ?',
       marketId: 'batch-3',
       side: 'NO',
       usdAmount: 850,
@@ -53,7 +53,7 @@ const demoScenarios = [
   () =>
     notifyWagerFillFromOther({
       wagerId: 'wager-1',
-      wagerName: 'Doomsday going 3x virality before EOW ?',
+      wagerName: 'Doomsday going 3x more viral before EOW ?',
       fillId: `demo-${Date.now()}`,
       handle: 'moggorrr',
       side: 'NO',

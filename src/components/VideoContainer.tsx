@@ -32,6 +32,7 @@ import {
   VIRALITY_METRIC_LABELS,
   viralityMixWeights
 } from '../utils/viralityTrack'
+import { formatMarketDisplayName } from '../utils/marketName'
 import type { ViralityMetricKind } from '../types/discovery'
 import { onAvatarError, resolveProfileAvatar } from '../utils/avatarUrl'
 import { BatchPreviewCards } from './discovery/BatchPreviewCards'
@@ -460,7 +461,9 @@ const VideoContainer = ({
       marketId: market.id,
       creator: `@${overlayCreatorHandle}`,
       avatar: resolveProfileAvatar(overlayCreatorHandle, market.legacyAvatar),
-      description: market.legacyDescription || market.question || market.name,
+      description: formatMarketDisplayName(
+        market.legacyDescription || market.question || market.name
+      ),
       yesCents: livePrice,
       timeLeft: market.timeLeftLabel
     }),

@@ -54,10 +54,10 @@ export const isFriendskiHandle = (handle?: string | null): boolean => {
 export const FRIENDSKI_PROFILES = PROFILE_SEEDS.filter((p) => FRIENDSKI_HANDLE_SET.has(p.handle))
 
 export const TREND_MARKETS = [
-  'Triple T going 10x virality before EOM ?',
+  'Triple T going 10x more viral before EOM ?',
   'Dah Bih Gahh going 2x in virality in 3 days ?',
-  'French protests going 3x virality in 36 hours ?',
-  'Fiona the hippo going 5x virality in 2 months ?',
-  'Huang EDITS going 2x virality before EOW ?',
-  'Drooling cat going 2x virality before EOM ?'
+  'French protests going 3x more viral in 36 hours ?',
+  'Fiona the hippo going 5x more viral in 2 months ?',
+  'Huang EDITS going 2x more viral before EOW ?',
+  'Drooling cat going 2x more viral before EOM ?'
 ]

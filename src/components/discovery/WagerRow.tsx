@@ -1,7 +1,7 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useState, memo } from 'react'
 import { motion } from 'framer-motion'
 import type { OpenBet, Wager } from '../../types/discovery'
-import { capitalizeFirst } from '../../utils/discoveryFormat'
+import { formatDiscoveryTitle } from '../../utils/discoveryFormat'
 import { formatCompactUsd } from '../../utils/formatCompact'
 import { useHomeMobileLayout } from '../../hooks/useHomeMobileLayout'
 import LiquidityStrip, {
@@ -158,7 +158,7 @@ const WagerRow = ({
               className="discovery-batch-name"
               title={`Promotes to Market once ${formatCompactUsd(wager.promotionThreshold)} stacks inside a 5-odds window`}
             >
-              {capitalizeFirst(wager.name)}
+              {formatDiscoveryTitle(wager.name)}
             </div>
           </div>
           <div className="discovery-subtext">

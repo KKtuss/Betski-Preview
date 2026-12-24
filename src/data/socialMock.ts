@@ -56,7 +56,7 @@ export const getMockMessages = (): Message[] => {
       market: {
         marketId: 'batch-3',
         videoId: 1,
-        title: 'French protests going 3x virality in 36 hours?',
+        title: 'French protests going 3x more viral in 36 hours?',
         yesOdds: 0,
         chart: [],
         timeLeftLabel: '—'

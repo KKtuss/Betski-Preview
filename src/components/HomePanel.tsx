@@ -31,6 +31,7 @@ import { BatchPreviewCards } from './discovery/BatchPreviewCards'
 import { ViralityMetricIcons } from './shared/ViralityMetricIcons'
 import { EngineMiniSparkline } from '../charts/components/EngineMiniSparkline'
 import { useHomeMobileLayout } from '../hooks/useHomeMobileLayout'
+import { formatDiscoveryTitle } from '../utils/discoveryFormat'
 import DesktopOnlyGate from './DesktopOnlyGate'
 import './Panel.css'
 import './HomePanel.css'
@@ -762,7 +763,7 @@ const HomePanel = ({
                       >
                         <BatchPreviewCards items={m.previews} interactive={false} />
                         <div className="home-market-info">
-                          <div className="home-market-name">{m.name}</div>
+                          <div className="home-market-name">{formatDiscoveryTitle(m.name)}</div>
                           <div className="home-market-meta">
                             <span className="home-market-vol">
                               <span className="home-market-vol-amt">{fmtVol(m.volume24h)}</span>

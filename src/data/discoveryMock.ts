@@ -87,7 +87,7 @@ const SEEDED_MARKETS: {
   viralitySeed?: string
 }[] = [
   {
-    name: 'Triple T going 10x virality before EOM ?',
+    name: 'Triple T going 10x more viral before EOM ?',
     hoursUntilResolution: 14 * 24,
     links: [
       'https://www.tiktok.com/@loofy_e/video/7642847747623685407?q=TRIPLE%20T&t=1781573353873',
@@ -109,7 +109,7 @@ const SEEDED_MARKETS: {
     ]
   },
   {
-    name: 'Fiona the hippo going 5x virality in 2 months ?',
+    name: 'Fiona the hippo going 5x more viral in 2 months ?',
     hoursUntilResolution: 60 * 24,
     links: [
       'https://www.tiktok.com/@norx815/video/7709993886445341965',
@@ -120,7 +120,7 @@ const SEEDED_MARKETS: {
     ]
   },
   {
-    name: 'Huang EDITS going 2x virality before EOW ?',
+    name: 'Huang EDITS going 2x more viral before EOW ?',
     hoursUntilResolution: 5 * 24,
     links: [
       'https://www.tiktok.com/@edits/video/7707653054258105606',
@@ -131,7 +131,7 @@ const SEEDED_MARKETS: {
     ]
   },
   {
-    name: 'Drooling cat going 2x virality before EOM ?',
+    name: 'Drooling cat going 2x more viral before EOM ?',
     hoursUntilResolution: 14 * 24,
     links: [
       'https://www.tiktok.com/@droolingcatsol/video/7651156114339384589?q=drooling%20cat&t=1781574080921',
@@ -142,7 +142,7 @@ const SEEDED_MARKETS: {
     ]
   },
   {
-    name: 'Pord going 2x virality before EOW ?',
+    name: 'Pord going 2x more viral before EOW ?',
     hoursUntilResolution: 5 * 24,
     clipsFolder: 'Pord',
     viralitySeed: 'pord',
@@ -155,7 +155,7 @@ const SEEDED_MARKETS: {
     ]
   },
   {
-    name: 'Learning Chinese going 3x virality before EOW ?',
+    name: 'Learning Chinese going 3x more viral before EOW ?',
     hoursUntilResolution: 5 * 24,
     clipsFolder: 'Learning Chinese',
     viralitySeed: 'learning-chinese',
@@ -168,7 +168,7 @@ const SEEDED_MARKETS: {
     ]
   },
   {
-    name: 'Clavicular going 3x virality in 48 hours ?',
+    name: 'Clavicular going 3x more viral in 48 hours ?',
     hoursUntilResolution: 48,
     clipsFolder: 'Clav latest IG content',
     viralitySeed: 'clavicular',
@@ -181,7 +181,7 @@ const SEEDED_MARKETS: {
     ]
   },
   {
-    name: 'Please Sir a Hamburger going 2x virality before EOW ?',
+    name: 'Please Sir a Hamburger going 2x more viral before EOW ?',
     hoursUntilResolution: 5 * 24,
     viralitySeed: 'please-sir-a-hamburger',
     links: [
@@ -193,7 +193,7 @@ const SEEDED_MARKETS: {
     ]
   },
   {
-    name: 'Crane Climbing going 4x virality before EOW ?',
+    name: 'Crane Climbing going 4x more viral before EOW ?',
     hoursUntilResolution: 5 * 24,
     viralitySeed: 'crane-climbing',
     links: [
@@ -205,7 +205,7 @@ const SEEDED_MARKETS: {
     ]
   },
   {
-    name: '3dDamien going 3x virality before EOW ?',
+    name: '3dDamien going 3x more viral before EOW ?',
     hoursUntilResolution: 5 * 24,
     viralitySeed: '3ddamien',
     links: [
@@ -306,7 +306,7 @@ const WAGER_SPECS: {
   clipsFolder?: string
 }[] = [
   {
-    name: 'Doomsday going 3x virality before EOW ?',
+    name: 'Doomsday going 3x more viral before EOW ?',
     hoursUntilResolution: 5 * 24,
     links: [
       'https://www.instagram.com/reel/DhC8M56R1HG/',
@@ -317,7 +317,7 @@ const WAGER_SPECS: {
     ]
   },
   {
-    name: 'Robrun going 3x virality before EOW ?',
+    name: 'Robrun going 3x more viral before EOW ?',
     hoursUntilResolution: 5 * 24,
     clipsFolder: 'robrun',
     links: [
@@ -329,7 +329,7 @@ const WAGER_SPECS: {
     ]
   },
   {
-    name: 'French protests going 3x virality in 36 hours ?',
+    name: 'French protests going 3x more viral in 36 hours ?',
     hoursUntilResolution: 36,
     links: [
       'https://www.tiktok.com/@casawi.magazine/video/7697918112196300065',
@@ -340,7 +340,7 @@ const WAGER_SPECS: {
     ]
   },
   {
-    name: 'One more lawn going 4x virality before EOW ?',
+    name: 'One more lawn going 4x more viral before EOW ?',
     hoursUntilResolution: 5 * 24,
     clipsFolder: 'One More Lawn',
     links: [
@@ -352,7 +352,7 @@ const WAGER_SPECS: {
     ]
   },
   {
-    name: 'Ruff House going 2x virality before EOW ?',
+    name: 'Ruff House going 2x more viral before EOW ?',
     hoursUntilResolution: 5 * 24,
     links: [
       'https://www.tiktok.com/@omarcameup/video/7711095789887458574',

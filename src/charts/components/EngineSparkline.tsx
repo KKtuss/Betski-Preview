@@ -34,9 +34,9 @@ export const EngineSparkline = ({
   )
 
   return (
-    <ChartStateView state={state} emptyLabel="No chart history">
-      {() => (
-        <div className={className}>
+    <div className={className}>
+      <ChartStateView state={state} emptyLabel="No chart history" className="discovery-sparkline-state">
+        {() => (
           <svg
             className="discovery-sparkline-svg"
             viewBox={`0 0 ${viewBoxWidth} ${viewBoxHeight}`}
@@ -73,8 +73,8 @@ export const EngineSparkline = ({
               />
             )}
           </svg>
-        </div>
-      )}
-    </ChartStateView>
+        )}
+      </ChartStateView>
+    </div>
   )
 }

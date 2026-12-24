@@ -84,13 +84,13 @@ const LEGACY_STORAGE_KEY = 'betski-app-state-v2-profiles-2026-06-29'
 const CURRENT_USER = 'BenBetski'
 
 const WAGER_MARKETS = [
-  'Doomsday going 3x virality before EOW ?'
+  'Doomsday going 3x more viral before EOW ?'
 ]
 
 const RETIRED_WAGER_NAMES = new Set([
-  'Blue Bands / Larp going 3x virality in 2 months ?',
-  'Merlin the Duck 5x virality before end of World Cup ?',
-  'Toy Story 10x virality before EOM ?'
+  'Blue Bands / Larp going 3x more viral in 2 months ?',
+  'Merlin the Duck 5x more viral before end of World Cup ?',
+  'Toy Story 10x more viral before EOM ?'
 ])
 
 const scrubMarketLabel = (name: string) =>

@@ -55,7 +55,7 @@ const seedMessages = (): Message[] => {
       market: {
         marketId: 'batch-3',
         videoId: 1,
-        title: 'French protests going 3x virality in 36 hours?',
+        title: 'French protests going 3x more viral in 36 hours?',
         yesOdds: 0,
         chart: [],
         timeLeftLabel: '—'
@@ -106,7 +106,7 @@ const seedMessages = (): Message[] => {
       type: 'trade',
       trade: {
         marketId: 'batch-1',
-        title: 'Triple T going 10x virality before EOM ?',
+        title: 'Triple T going 10x more viral before EOM ?',
         side: 'YES',
         entry: 0.58,
         exit: 0.74,

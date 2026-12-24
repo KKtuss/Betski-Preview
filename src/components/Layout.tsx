@@ -899,6 +899,19 @@ const Layout = () => {
     />
   )
 
+  const discoveryPanel = (
+    <DiscoveryPanel
+      isVisible={activeTab === 'discovery'}
+      onCreateWager={openCreateWager}
+      injectWager={pendingWager}
+      onWagerInjected={() => setPendingWager(null)}
+      onOpenMarket={openMarket}
+      onExecuteTrade={handleDiscoveryTrade}
+      onViewProfile={(handle) => openProfile(handle)}
+      walletBalance={liveWalletBalance}
+    />
+  )
+
   const profilePanel = (
     <ProfilePanel
       viewingHandle={viewingProfileHandle}
@@ -1041,19 +1054,21 @@ const Layout = () => {
         </main>
       ) : isMobileSecondaryTab ? (
         <div className="mobile-tab-shell">
-          <DesktopOnlyGate
-            tabLabel={
-              activeTab === 'discovery'
-                ? 'Discovery'
-                : activeTab === 'socials'
+          {activeTab === 'discovery' ? (
+            discoveryPanel
+          ) : activeTab === 'profile' ? (
+            profilePanel
+          ) : (
+            <DesktopOnlyGate
+              tabLabel={
+                activeTab === 'socials'
                   ? 'Socials'
-                  : activeTab === 'profile'
-                    ? 'Profile'
-                    : activeTab === 'notifications'
-                      ? 'Notifications'
-                      : 'Create wager'
-            }
-          />
+                  : activeTab === 'notifications'
+                    ? 'Notifications'
+                    : 'Create wager'
+              }
+            />
+          )}
         </div>
       ) : activeTab === 'main' ? (
         <>
@@ -1129,6 +1144,16 @@ const Layout = () => {
         >
           {socialsPanel}
         </motion.div>
+      ) : activeTab === 'discovery' ? (
+        <motion.div
+          className="layout-center"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.25 }}
+          style={{ gridColumn: '1 / -1' }}
+        >
+          {discoveryPanel}
+        </motion.div>
       ) : activeTab === 'profile' ? (
         <motion.div
           className="layout-center"
@@ -1140,21 +1165,6 @@ const Layout = () => {
           {profilePanel}
         </motion.div>
       ) : null}
-
-      {!homeMobileLayout && activeTab === 'discovery' && (
-        <div className="layout-center" style={{ gridColumn: '1 / -1' }}>
-          <DiscoveryPanel
-            isVisible
-            onCreateWager={openCreateWager}
-            injectWager={pendingWager}
-            onWagerInjected={() => setPendingWager(null)}
-            onOpenMarket={openMarket}
-            onExecuteTrade={handleDiscoveryTrade}
-            onViewProfile={(handle) => openProfile(handle)}
-            walletBalance={liveWalletBalance}
-          />
-        </div>
-      )}
 
       {(isMobileMain || showHomeMobileFull) && (
         <MobileTradeSheet

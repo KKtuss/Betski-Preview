@@ -10,6 +10,7 @@ import { seedViralityTrack } from '../utils/viralityTrack'
 import { getWindowStartValue } from '../utils/marketHistory'
 import { coverStake, mergeWagerLedger, oddsForSide } from '../utils/wagerFills'
 import { remapRetiredHandle } from './retiredHandles'
+import { normalizeBundleMarketName } from '../utils/marketName'
 
 const STORAGE_KEY = 'betski-discovery-catalog'
 
@@ -162,15 +163,15 @@ export const seedDiscoveryCatalog = (): DiscoveryCatalog => ({
 
 /** Latest bundles stay in a small 2x–4x band, whatever multiplier they were saved with. */
 const RECENT_VIRALITY: { prefix: string; to: string; seed: string }[] = [
-  { prefix: 'Pord going ', to: 'Pord going 2x virality before EOW ?', seed: 'pord' },
-  { prefix: 'Learning Chinese going ', to: 'Learning Chinese going 3x virality before EOW ?', seed: 'learning-chinese' },
-  { prefix: 'Clavicular going ', to: 'Clavicular going 3x virality in 48 hours ?', seed: 'clavicular' },
-  { prefix: 'Please Sir a Hamburger going ', to: 'Please Sir a Hamburger going 2x virality before EOW ?', seed: 'please-sir-a-hamburger' },
-  { prefix: 'Crane Climbing going ', to: 'Crane Climbing going 4x virality before EOW ?', seed: 'crane-climbing' },
-  { prefix: '3dDamien going ', to: '3dDamien going 3x virality before EOW ?', seed: '3ddamien' },
-  { prefix: 'Ruff House going ', to: 'Ruff House going 2x virality before EOW ?', seed: 'ruff-house' },
-  { prefix: 'Robrun going ', to: 'Robrun going 3x virality before EOW ?', seed: 'wager-3' },
-  { prefix: 'One more lawn going ', to: 'One more lawn going 4x virality before EOW ?', seed: 'wager-5' }
+  { prefix: 'Pord going ', to: 'Pord going 2x more viral before EOW ?', seed: 'pord' },
+  { prefix: 'Learning Chinese going ', to: 'Learning Chinese going 3x more viral before EOW ?', seed: 'learning-chinese' },
+  { prefix: 'Clavicular going ', to: 'Clavicular going 3x more viral in 48 hours ?', seed: 'clavicular' },
+  { prefix: 'Please Sir a Hamburger going ', to: 'Please Sir a Hamburger going 2x more viral before EOW ?', seed: 'please-sir-a-hamburger' },
+  { prefix: 'Crane Climbing going ', to: 'Crane Climbing going 4x more viral before EOW ?', seed: 'crane-climbing' },
+  { prefix: '3dDamien going ', to: '3dDamien going 3x more viral before EOW ?', seed: '3ddamien' },
+  { prefix: 'Ruff House going ', to: 'Ruff House going 2x more viral before EOW ?', seed: 'ruff-house' },
+  { prefix: 'Robrun going ', to: 'Robrun going 3x more viral before EOW ?', seed: 'wager-3' },
+  { prefix: 'One more lawn going ', to: 'One more lawn going 4x more viral before EOW ?', seed: 'wager-5' }
 ]
 
 const randomizeRecentVirality = (catalog: DiscoveryCatalog): DiscoveryCatalog => {
@@ -194,7 +195,7 @@ const randomizeRecentVirality = (catalog: DiscoveryCatalog): DiscoveryCatalog =>
   return changed ? next : catalog
 }
 
-const DROOLING_NAME = 'Drooling cat going 2x virality before EOM ?'
+const DROOLING_NAME = 'Drooling cat going 2x more viral before EOM ?'
 const CLAVICULAR_WINDOW_MS = 48 * 60 * 60 * 1000
 
 const scaleViralityTo = (
@@ -222,8 +223,22 @@ const scaleViralityTo = (
 
 /** Drop removed bundles and apply one-off title / clock edits on the saved catalog. */
 const tuneSavedCatalog = (catalog: DiscoveryCatalog): DiscoveryCatalog => {
-  const named = randomizeRecentVirality(catalog)
-  let changed = named !== catalog
+  let changed = false
+  const migrateTitle = <T extends { name: string; question?: string }>(entry: T): T => {
+    const name = normalizeBundleMarketName(entry.name)
+    const question =
+      typeof entry.question === 'string' ? normalizeBundleMarketName(entry.question) : entry.question
+    if (name === entry.name && question === entry.question) return entry
+    changed = true
+    return { ...entry, name, ...(typeof question === 'string' ? { question } : {}) }
+  }
+  const migrated = {
+    ...catalog,
+    batches: catalog.batches.map(migrateTitle),
+    wagers: catalog.wagers.map(migrateTitle)
+  }
+  const named = randomizeRecentVirality(migrated)
+  if (named !== migrated) changed = true
   const isRemoved = (name: string) =>
     name.startsWith('Merlin the Duck') || name.startsWith('Toy Story')
   const tune = <T extends {
@@ -279,8 +294,15 @@ const tuneSavedCatalog = (catalog: DiscoveryCatalog): DiscoveryCatalog => {
 const demoteSeededWagerBatches = (catalog: DiscoveryCatalog): DiscoveryCatalog => {
   const seeded = buildWagers()
   const wagerNames = new Set(seeded.map((wager) => wager.name))
+  const wagerNamesNormalized = new Set(seeded.map((wager) => normalizeBundleMarketName(wager.name)))
   const existing = new Set(catalog.wagers.map((wager) => wager.name))
-  const moving = catalog.batches.filter((batch) => wagerNames.has(batch.name) && !existing.has(batch.name))
+  const existingNormalized = new Set(catalog.wagers.map((wager) => normalizeBundleMarketName(wager.name)))
+  const moving = catalog.batches.filter((batch) => {
+    const name = normalizeBundleMarketName(batch.name)
+    const matchesWager = wagerNames.has(batch.name) || wagerNamesNormalized.has(name)
+    const alreadyWager = existing.has(batch.name) || existingNormalized.has(name)
+    return matchesWager && !alreadyWager
+  })
   if (!moving.length) return catalog
   const ids = new Set(catalog.wagers.map((wager) => wager.id))
   const converted = moving.map((batch) => {

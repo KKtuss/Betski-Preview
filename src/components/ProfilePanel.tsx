@@ -204,21 +204,20 @@ const ProfilePanel = ({
   const guestPeekTouch = useRef<{ x: number; y: number } | null>(null)
 
   const highlightsExpanded = mobileFocusPanel === 'highlights'
-  const highlightsPopupLayout = useSyncExternalStore(
-    (onStoreChange) => {
-      const mq = window.matchMedia('(max-height: 780px)')
-      mq.addEventListener('change', onStoreChange)
-      return () => mq.removeEventListener('change', onStoreChange)
-    },
-    () => window.matchMedia('(max-height: 780px)').matches,
-    () => false
-  )
-  const highlightsOverlay = isMobileLayout && highlightsPopupLayout
-  const highlightsFill = isMobileLayout && !highlightsPopupLayout
+  const [highlightsNeedOverlay, setHighlightsNeedOverlay] = useState(true)
+  const tradingIntrinsicRef = useRef(220)
+  const highlightsOverlay = isMobileLayout && highlightsNeedOverlay
+  const highlightsFill = isMobileLayout && !highlightsNeedOverlay
 
   useLayoutEffect(() => {
     const section = mobileProfileSectionRef.current
-    if (!section) return
+    if (!section || !isMobileLayout) {
+      setHighlightsNeedOverlay(false)
+      return
+    }
+    const HIGHLIGHTS_FILL_MIN = 196
+    const HIGHLIGHTS_FILL_ENTER = 228
+    const STAGE_RATIO = 216 / 540
     const measure = () => {
       const card = section.querySelector('.profile-card') as HTMLElement | null
       const handle = section.querySelector('.profile-highlights-handle') as HTMLElement | null
@@ -237,6 +236,40 @@ const ProfilePanel = ({
           : 0
         section.style.setProperty('--highlights-bar', `${Math.round(handle.offsetHeight + borderY)}px`)
       }
+
+      const loot = section.querySelector('.profile-lootboxes-panel') as HTMLElement | null
+      const tradingTop = trading?.querySelector('.profile-trading-top') as HTMLElement | null
+      const tradingCs = trading ? getComputedStyle(trading) : null
+      const padY = tradingCs
+        ? (Number.parseFloat(tradingCs.paddingTop) || 0) + (Number.parseFloat(tradingCs.paddingBottom) || 0)
+        : 0
+      const padX = tradingCs
+        ? (Number.parseFloat(tradingCs.paddingLeft) || 0) + (Number.parseFloat(tradingCs.paddingRight) || 0)
+        : 0
+      const innerWidth = Math.max(0, (trading?.clientWidth || section.clientWidth) - padX)
+      const stageH = Math.max(96, innerWidth * STAGE_RATIO)
+      const socialH = (trading?.querySelector('.profile-analytics__social') as HTMLElement | null)?.offsetHeight ?? 0
+      const kickerH =
+        (trading?.querySelector('.profile-analytics__block-head') as HTMLElement | null)?.offsetHeight ?? 0
+      const topH = tradingTop?.offsetHeight ?? 22
+      const statsH = topH + padY + socialH + kickerH + stageH
+      const chartH = topH + padY + 128
+      const body = trading?.querySelector('.profile-trading-body') as HTMLElement | null
+      const bodyVisible = Boolean(body && getComputedStyle(body).display !== 'none')
+      if (trading && bodyVisible) {
+        tradingIntrinsicRef.current = Math.max(statsH, chartH)
+      }
+      const tradingIntrinsic = trading ? tradingIntrinsicRef.current : 0
+      const lootH = loot && getComputedStyle(loot).display !== 'none' ? loot.offsetHeight : 0
+      const handleH = handle?.offsetHeight ?? 40
+      const blocks = 1 + (lootH ? 1 : 0) + (trading ? 1 : 0) + 1
+      if (expanded) return
+      const leftover =
+        section.clientHeight - card.scrollHeight - lootH - tradingIntrinsic - handleH - gap * Math.max(0, blocks - 1)
+      setHighlightsNeedOverlay((prev) => {
+        const next = leftover < (prev ? HIGHLIGHTS_FILL_ENTER : HIGHLIGHTS_FILL_MIN)
+        return next === prev ? prev : next
+      })
     }
     measure()
     const observer = new ResizeObserver(measure)
@@ -251,7 +284,7 @@ const ProfilePanel = ({
       observer.disconnect()
       scroller?.removeEventListener('scroll', measure)
     }
-  }, [isMobileLayout, mobileSection, highlightsExpanded])
+  }, [isMobileLayout, mobileSection, highlightsExpanded, isOtherProfile])
 
   const openGuestConnect = () => {
     if (onConnectWallet) onConnectWallet()
@@ -391,8 +424,8 @@ const ProfilePanel = ({
   }
 
   useEffect(() => {
-    if (!isMobileLayout || !highlightsOverlay) setMobileFocusPanel('trading')
-  }, [isMobileLayout, highlightsOverlay])
+    if (!isMobileLayout) setMobileFocusPanel('trading')
+  }, [isMobileLayout])
 
   const onPanelSwipeStart = (e: ReactTouchEvent) => {
     panelSwipeStartY.current = e.touches[0]?.clientY ?? null
@@ -1525,7 +1558,7 @@ const ProfilePanel = ({
             <div className="profile-mobile-body">
               <div
                 ref={mobileProfileSectionRef}
-                className={`profile-mobile-section profile-mobile-section--profile ${mobileSection === 'profile' ? 'is-active' : ''} ${highlightsExpanded ? 'is-highlights-expanded' : ''}${isOtherProfile && highlightsFill ? ' is-other-open' : ''}${highlightsFill ? ' is-highlights-fill' : ''}`}
+                className={`profile-mobile-section profile-mobile-section--profile ${mobileSection === 'profile' ? 'is-active' : ''} ${highlightsExpanded ? 'is-highlights-expanded' : ''}${isOtherProfile && highlightsFill ? ' is-other-open' : ''}${highlightsFill ? ' is-highlights-fill' : ''}${highlightsOverlay ? ' is-highlights-overlay' : ''}`}
               >
                 <div className="profile-mobile-section-scroll">
                   {profileCard}

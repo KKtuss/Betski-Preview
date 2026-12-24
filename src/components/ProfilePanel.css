@@ -1804,8 +1804,8 @@
   .profile-mobile-section-scroll > .profile-card {
     flex: 0 0 auto;
     min-height: 0;
-    max-height: clamp(168px, 32vh, 240px);
-    overflow: hidden;
+    max-height: none;
+    overflow: visible;
   }
 
   .profile-mobile-section--profile > .profile-lootboxes-panel,
@@ -1929,7 +1929,7 @@
     justify-content: center;
     gap: 4px;
     width: 100%;
-    padding: 6px 10px 8px;
+    padding: 6px 10px 4px;
   }
 
   /* Default: trading owns the slot; highlights is bar-only. */
@@ -1999,105 +1999,103 @@
   }
 
   /*
-   * Short phones only: the open podium covers social data and trading up to the profile card.
-   * Taller phones keep those sections in flow, collapsed to a header, under the card.
+   * Overlay: Highlights is a bottom bar (and a popup when opened). Used whenever
+   * leftover space is too small for an in-flow podium — not just short viewports.
    */
-  @media (max-height: 780px) {
-    .profile-mobile-section--profile:not(.is-other-open) {
-      position: relative;
-      overflow: hidden;
-    }
+  .profile-mobile-section--profile.is-highlights-overlay {
+    position: relative;
+    overflow: hidden;
+  }
 
-    .profile-mobile-section--profile:not(.is-other-open) > .profile-mobile-section-scroll,
-    .profile-mobile-section--profile:not(.is-other-open) .profile-mobile-section-scroll {
-      display: flex;
-      flex-direction: column;
-      flex: 1 1 0;
-      min-height: 0;
-      height: 0;
-      width: 100%;
-      gap: inherit;
-      overflow-x: hidden;
-      overflow-y: auto;
-      /* Bar plus the same gap the in-flow card gets on taller phones. */
-      padding-bottom: calc(var(--highlights-bar, 48px) + clamp(4px, 0.9vh, 8px));
-    }
+  .profile-mobile-section--profile.is-highlights-overlay > .profile-mobile-section-scroll,
+  .profile-mobile-section--profile.is-highlights-overlay .profile-mobile-section-scroll {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 0;
+    min-height: 0;
+    height: 0;
+    width: 100%;
+    gap: inherit;
+    overflow-x: hidden;
+    overflow-y: auto;
+    /* Bar plus the same gap the in-flow card gets on taller phones. */
+    padding-bottom: calc(var(--highlights-bar, 48px) + clamp(4px, 0.9vh, 8px));
+  }
 
-    .profile-mobile-section--profile:not(.is-other-open):not(.is-highlights-expanded)
-      .profile-mobile-section-scroll
-      > .profile-trading--combined {
-      flex: 1 1 0;
-      min-height: 0;
-      overflow: hidden;
-    }
+  .profile-mobile-section--profile.is-highlights-overlay:not(.is-highlights-expanded)
+    .profile-mobile-section-scroll
+    > .profile-trading--combined {
+    flex: 1 1 0;
+    min-height: 0;
+    overflow: hidden;
+  }
 
-    .profile-mobile-section--profile:not(.is-other-open):not(.is-highlights-expanded)
-      .profile-trading-body,
-    .profile-mobile-section--profile:not(.is-other-open):not(.is-highlights-expanded)
-      .profile-analytics.is-embedded,
-    .profile-mobile-section--profile:not(.is-other-open):not(.is-highlights-expanded)
-      .profile-analytics.is-trading-only,
-    .profile-mobile-section--profile:not(.is-other-open):not(.is-highlights-expanded)
-      .profile-analytics__block--perf,
-    .profile-mobile-section--profile:not(.is-other-open):not(.is-highlights-expanded)
-      .profile-analytics__stage-slot,
-    .profile-mobile-section--profile:not(.is-other-open):not(.is-highlights-expanded)
-      .profile-analytics__stage {
-      flex: 1 1 auto;
-      min-height: 0;
-      height: auto;
-      max-height: none;
-    }
+  .profile-mobile-section--profile.is-highlights-overlay:not(.is-highlights-expanded)
+    .profile-trading-body,
+  .profile-mobile-section--profile.is-highlights-overlay:not(.is-highlights-expanded)
+    .profile-analytics.is-embedded,
+  .profile-mobile-section--profile.is-highlights-overlay:not(.is-highlights-expanded)
+    .profile-analytics.is-trading-only,
+  .profile-mobile-section--profile.is-highlights-overlay:not(.is-highlights-expanded)
+    .profile-analytics__block--perf,
+  .profile-mobile-section--profile.is-highlights-overlay:not(.is-highlights-expanded)
+    .profile-analytics__stage-slot,
+  .profile-mobile-section--profile.is-highlights-overlay:not(.is-highlights-expanded)
+    .profile-analytics__stage {
+    flex: 1 1 auto;
+    min-height: 0;
+    height: auto;
+    max-height: none;
+  }
 
-    .profile-mobile-section--profile:not(.is-other-open):not(.is-highlights-expanded)
-      .profile-analytics.is-embedded
-      .profile-analytics__stage,
-    .profile-mobile-section--profile:not(.is-other-open):not(.is-highlights-expanded)
-      .profile-analytics.is-trading-only
-      .profile-analytics__stage {
-      aspect-ratio: auto;
-      align-self: stretch;
-    }
+  .profile-mobile-section--profile.is-highlights-overlay:not(.is-highlights-expanded)
+    .profile-analytics.is-embedded
+    .profile-analytics__stage,
+  .profile-mobile-section--profile.is-highlights-overlay:not(.is-highlights-expanded)
+    .profile-analytics.is-trading-only
+    .profile-analytics__stage {
+    aspect-ratio: auto;
+    align-self: stretch;
+  }
 
-    .profile-mobile-section--profile:not(.is-other-open).is-highlights-expanded > .profile-mobile-section-scroll {
-      padding-bottom: 0;
-      overflow: hidden;
-    }
+  .profile-mobile-section--profile.is-highlights-overlay.is-highlights-expanded > .profile-mobile-section-scroll {
+    padding-bottom: 0;
+    overflow: hidden;
+  }
 
-    .profile-mobile-section--profile:not(.is-other-open) > .profile-highlights-sheet {
-      position: absolute;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      top: calc(100% - var(--highlights-bar, 48px));
-      z-index: 4;
-      height: auto;
-      max-height: none;
-      margin: 0;
-      flex: none;
-      /* Same card fill as the in-flow sheet, painted over the panel so it still covers. */
-      background-color: #0b0b0c;
-      background-image: linear-gradient(var(--profile-surface-muted), var(--profile-surface-muted));
-      transform: none;
-      transition: top 0.36s cubic-bezier(0.22, 0.9, 0.28, 1);
-    }
+  .profile-mobile-section--profile.is-highlights-overlay > .profile-highlights-sheet {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    top: calc(100% - var(--highlights-bar, 48px));
+    z-index: 4;
+    height: auto;
+    max-height: none;
+    margin: 0;
+    flex: none;
+    /* Same card fill as the in-flow sheet, painted over the panel so it still covers. */
+    background-color: #0b0b0c;
+    background-image: linear-gradient(var(--profile-surface-muted), var(--profile-surface-muted));
+    transform: none;
+    transition: top 0.36s cubic-bezier(0.22, 0.9, 0.28, 1);
+  }
 
-    .profile-mobile-section--profile:not(.is-other-open).is-highlights-expanded > .profile-highlights-sheet {
-      flex: none;
-      top: var(--highlights-cover-top, 180px);
-    }
+  .profile-mobile-section--profile.is-highlights-overlay.is-highlights-expanded > .profile-highlights-sheet {
+    flex: none;
+    top: var(--highlights-cover-top, 180px);
+  }
 
-    .profile-mobile-section--profile:not(.is-other-open).is-highlights-expanded .profile-mobile-section-scroll > .profile-lootboxes-panel {
-      display: none;
-    }
+  .profile-mobile-section--profile.is-highlights-overlay.is-highlights-expanded .profile-mobile-section-scroll > .profile-lootboxes-panel {
+    display: none;
+  }
 
-    /* Keep the podium mounted and full size so the rise still carries the cards. */
-    .profile-mobile-section--profile:not(.is-other-open) > .profile-highlights-sheet.is-collapsed > .profile-highlights-panel {
-      display: flex;
-      flex: 0 0 auto;
-      min-height: min-content;
-      height: auto;
-    }
+  /* Keep the podium mounted and full size so the rise still carries the cards. */
+  .profile-mobile-section--profile.is-highlights-overlay > .profile-highlights-sheet.is-collapsed > .profile-highlights-panel {
+    display: flex;
+    flex: 0 0 auto;
+    min-height: min-content;
+    height: auto;
   }
 
   .profile-highlights-sheet > .profile-highlights-panel {
@@ -2112,7 +2110,7 @@
   }
 
   .profile-highlights-sheet.is-expanded > .profile-highlights-panel {
-    padding: 10px 12px 0;
+    padding: 4px 12px 0;
     display: flex;
     flex-direction: column;
     min-height: 0;
@@ -2122,6 +2120,10 @@
   }
 
   .profile-highlights-sheet.is-expanded .profile-highlights-handle {
+    padding-bottom: 2px;
+  }
+
+  .profile-mobile-section--profile.is-highlights-overlay.is-highlights-expanded .profile-highlights-handle {
     padding-bottom: 10px;
   }
 
@@ -2146,22 +2148,22 @@
     max-height: none;
     max-width: clamp(108px, 27vw, 140px);
     /* Clearance under HIGHLIGHTS — cards grow into the rest */
-    padding-top: 16px;
+    padding-top: 4px;
   }
 
   .profile-highlights-sheet.is-expanded .profile-highlight-stage--place-1 {
     max-width: clamp(122px, 31vw, 158px);
     /* Crown sits above the stack */
-    padding-top: 26px;
+    padding-top: 8px;
   }
 
   .profile-highlights-sheet.is-expanded .profile-highlight-stage--place-2 {
-    padding-top: 30px;
+    padding-top: 12px;
   }
 
   .profile-highlights-sheet.is-expanded .profile-highlight-stage--place-3 {
     max-width: clamp(98px, 24vw, 128px);
-    padding-top: 36px;
+    padding-top: 16px;
   }
 
   .profile-highlights-sheet.is-expanded .profile-highlight-card {
@@ -2172,6 +2174,33 @@
     min-height: 96px;
     max-height: none;
     align-self: stretch;
+  }
+
+  .profile-mobile-section--profile.is-highlights-overlay.is-highlights-expanded .profile-highlight-stage {
+    padding-top: 10px;
+  }
+
+  .profile-mobile-section--profile.is-highlights-overlay.is-highlights-expanded .profile-highlight-stage--place-1 {
+    padding-top: 14px;
+  }
+
+  .profile-mobile-section--profile.is-highlights-overlay.is-highlights-expanded .profile-highlight-stage--place-2 {
+    padding-top: 18px;
+  }
+
+  .profile-mobile-section--profile.is-highlights-overlay.is-highlights-expanded .profile-highlight-stage--place-3 {
+    padding-top: 22px;
+  }
+
+  .profile-mobile-section--profile.is-highlights-overlay.is-highlights-expanded .profile-highlight-card {
+    flex: 1 1 0;
+    min-height: 96px;
+    max-height: clamp(210px, 40vh, 268px);
+    align-self: stretch;
+  }
+
+  .profile-mobile-section--profile.is-highlights-overlay.is-highlights-expanded .profile-highlight-card--place-1 {
+    max-height: clamp(228px, 43vh, 288px);
   }
 
   .profile-highlights-sheet.is-expanded .profile-highlight-card--place-1 {
@@ -2225,7 +2254,8 @@
   }
 
   .profile-mobile-section--profile.is-other-open .profile-card {
-    max-height: clamp(112px, 20vh, 156px);
+    max-height: none;
+    overflow: visible;
   }
 
   .profile-mobile-section--profile.is-other-open .profile-mobile-section-scroll {
@@ -2265,30 +2295,34 @@
     pointer-events: none;
   }
 
-  @media (max-height: 780px) {
-    .profile-trading--analytics .profile-trading-body--stacked {
-      display: flex;
-      flex-direction: column;
-      flex: 1 1 auto;
-      min-height: 0;
-    }
+  .profile-mobile-section--profile.is-highlights-overlay .profile-trading--analytics .profile-trading-body--stacked {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+  }
 
-    .profile-trading--analytics .profile-trading-body--stacked > .profile-trading-pane:not(.is-trading-pane-inactive) {
-      flex: 1 1 auto;
-      min-height: 0;
-    }
+  .profile-mobile-section--profile.is-highlights-overlay
+    .profile-trading--analytics
+    .profile-trading-body--stacked
+    > .profile-trading-pane:not(.is-trading-pane-inactive) {
+    flex: 1 1 auto;
+    min-height: 0;
+  }
 
-    .profile-trading--analytics .profile-trading-body--stacked > .profile-trading-pane.is-trading-pane-inactive {
-      display: none;
-      visibility: visible;
-      pointer-events: auto;
-    }
+  .profile-mobile-section--profile.is-highlights-overlay
+    .profile-trading--analytics
+    .profile-trading-body--stacked
+    > .profile-trading-pane.is-trading-pane-inactive {
+    display: none;
+    visibility: visible;
+    pointer-events: auto;
+  }
 
-    .profile-trading--analytics .profile-trading-body--stacked .profile-charts {
-      flex: 1 1 auto;
-      min-height: 150px;
-      height: auto;
-    }
+  .profile-mobile-section--profile.is-highlights-overlay .profile-trading--analytics .profile-trading-body--stacked .profile-charts {
+    flex: 1 1 auto;
+    min-height: 150px;
+    height: auto;
   }
 
   .profile-trading--analytics .profile-trading-body--stacked .profile-charts {
@@ -2335,7 +2369,7 @@
     height: auto;
     justify-content: stretch;
     overflow: hidden;
-    padding: 10px 12px 0;
+    padding: 4px 12px 0;
   }
 
   .profile-mobile-section--profile.is-other-open .profile-highlights-podium {
@@ -2427,7 +2461,7 @@
     height: auto;
     justify-content: stretch;
     overflow: hidden;
-    padding: 10px 12px 0;
+    padding: 4px 12px 0;
   }
 
   .profile-mobile-section--profile.is-highlights-fill:not(.is-other-open) .profile-highlights-podium {
@@ -2624,6 +2658,12 @@
     padding: 8px 10px;
     font-size: clamp(10px, 1.5vh, 11px);
     gap: 6px;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+
+  .profile-mobile-section .profile-social-action svg {
+    flex: 0 0 auto;
   }
 
   .profile-mobile-section .profile-social-panel {
@@ -2809,21 +2849,21 @@
     height: 100%;
     max-height: none;
     max-width: clamp(108px, 27vw, 140px);
-    padding-top: 16px;
+    padding-top: 4px;
   }
 
   .profile-mobile-section .profile-highlight-stage--place-1 {
     max-width: clamp(122px, 31vw, 158px);
-    padding-top: 26px;
+    padding-top: 8px;
   }
 
   .profile-mobile-section .profile-highlight-stage--place-2 {
-    padding-top: 30px;
+    padding-top: 12px;
   }
 
   .profile-mobile-section .profile-highlight-stage--place-3 {
     max-width: clamp(98px, 24vw, 128px);
-    padding-top: 36px;
+    padding-top: 16px;
   }
 
   .profile-mobile-section .profile-highlight-podium-base {
@@ -2838,6 +2878,26 @@
     max-height: none;
     align-self: stretch;
     max-width: none;
+  }
+
+  .profile-mobile-section--profile.is-highlights-overlay.is-highlights-expanded .profile-mobile-section .profile-highlight-card,
+  .profile-mobile-section--profile.is-highlights-overlay.is-highlights-expanded .profile-highlight-card {
+    max-height: clamp(210px, 40vh, 268px);
+  }
+
+  .profile-mobile-section--profile.is-highlights-overlay.is-highlights-expanded .profile-highlight-card--place-1 {
+    max-height: clamp(228px, 43vh, 288px);
+  }
+
+  /* Portrait ~2:1 still in overlay: cards were growing too tall. */
+  @media (min-aspect-ratio: 9 / 20) and (max-aspect-ratio: 9 / 16) {
+    .profile-mobile-section--profile.is-highlights-overlay.is-highlights-expanded .profile-highlight-card {
+      max-height: clamp(188px, 33vh, 232px);
+    }
+
+    .profile-mobile-section--profile.is-highlights-overlay.is-highlights-expanded .profile-highlight-card--place-1 {
+      max-height: clamp(200px, 35vh, 244px);
+    }
   }
 
   /* Fixed lootbox band — chips keep a real size on short phones. */

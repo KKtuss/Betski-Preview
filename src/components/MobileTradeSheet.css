@@ -27,6 +27,22 @@
   overflow: hidden;
 }
 
+/* Keep the sheet frame still; float the focused compose above the keys. */
+.mts-sheet.is-keyboard .wager-ref-thesis-compose:focus-within,
+.mts-sheet.is-keyboard .holders-compose:focus-within {
+  position: fixed;
+  z-index: 96;
+  left: var(--mts-compose-left, 10px);
+  width: var(--mts-compose-width, calc(100% - 20px));
+  bottom: var(--mts-compose-bottom, 8px);
+  margin: 0;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  background: #111113;
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+}
+
 .mts-handle-zone {
   flex: 0 0 auto;
   padding: var(--space-xs) var(--space-sm) 6px;

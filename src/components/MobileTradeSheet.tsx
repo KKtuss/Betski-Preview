@@ -32,6 +32,21 @@ const readSheetFrame = (): SheetFrame => {
   return { top: offset + visible * 0.22, height: visible * 0.78 }
 }
 
+const isSheetTextEntry = (el: EventTarget | null): el is HTMLElement => {
+  if (!(el instanceof HTMLElement) || !el.closest('.mts-sheet')) return false
+  if (el instanceof HTMLInputElement) {
+    return !['button', 'checkbox', 'radio', 'submit', 'reset', 'file', 'hidden', 'range', 'color'].includes(
+      el.type
+    )
+  }
+  return el instanceof HTMLTextAreaElement || el.isContentEditable
+}
+
+const visualViewportBottom = () => {
+  const vv = window.visualViewport
+  return vv ? vv.offsetTop + vv.height : window.innerHeight
+}
+
 /**
  * Phone-only bottom sheet that slides up to ~2/3 of the screen (TikTok/Instagram
  * comments style). Horizontally swipeable between Rules · Trade · Activity, and
@@ -60,7 +75,11 @@ const MobileTradeSheet = ({
   const touchStartRef = useRef<{ x: number; y: number } | null>(null)
   const x = useMotionValue(0)
   const frameRef = useRef<SheetFrame | null>(null)
+  const sheetRef = useRef<HTMLDivElement>(null)
   const [sheetFrame, setSheetFrame] = useState<SheetFrame | null>(null)
+  const [composeDock, setComposeDock] = useState<{ left: number; width: number; bottom: number } | null>(
+    null
+  )
 
   useLayoutEffect(() => {
     if (!open) {
@@ -89,6 +108,51 @@ const MobileTradeSheet = ({
       window.removeEventListener('resize', onChange)
       vv?.removeEventListener('resize', onChange)
       vv?.removeEventListener('scroll', onChange)
+    }
+  }, [open])
+
+  useEffect(() => {
+    if (!open) {
+      setComposeDock(null)
+      return
+    }
+
+    const syncComposeDock = () => {
+      const active = document.activeElement
+      if (!isSheetTextEntry(active)) {
+        setComposeDock(null)
+        return
+      }
+      const sheet = sheetRef.current
+      if (!sheet) return
+      const vv = window.visualViewport
+      const keyboardOpen = Boolean(vv && window.innerHeight - (vv.height + vv.offsetTop) > 80)
+      if (!keyboardOpen) {
+        setComposeDock(null)
+        return
+      }
+      const sheetRect = sheet.getBoundingClientRect()
+      setComposeDock({
+        left: sheetRect.left + 10,
+        width: Math.max(0, sheetRect.width - 20),
+        bottom: Math.max(8, Math.round(window.innerHeight - visualViewportBottom() + 8))
+      })
+    }
+
+    syncComposeDock()
+    const vv = window.visualViewport
+    window.addEventListener('resize', syncComposeDock)
+    vv?.addEventListener('resize', syncComposeDock)
+    vv?.addEventListener('scroll', syncComposeDock)
+    document.addEventListener('focusin', syncComposeDock)
+    const onFocusOut = () => requestAnimationFrame(syncComposeDock)
+    document.addEventListener('focusout', onFocusOut)
+    return () => {
+      window.removeEventListener('resize', syncComposeDock)
+      vv?.removeEventListener('resize', syncComposeDock)
+      vv?.removeEventListener('scroll', syncComposeDock)
+      document.removeEventListener('focusin', syncComposeDock)
+      document.removeEventListener('focusout', onFocusOut)
     }
   }, [open])
 
@@ -258,9 +322,16 @@ const MobileTradeSheet = ({
 
   const labelFor = (key: SheetPage) => (key === 1 && tradeLabel ? tradeLabel : PAGES[key].label)
   const pageWidth = width > 0 ? width : undefined
-  const sheetStyle: CSSProperties | undefined = sheetFrame
-    ? { top: sheetFrame.top, height: sheetFrame.height, bottom: 'auto' }
-    : undefined
+  const sheetStyle: CSSProperties = {
+    ...(sheetFrame ? { top: sheetFrame.top, height: sheetFrame.height, bottom: 'auto' } : null),
+    ...(composeDock
+      ? {
+          ['--mts-compose-left' as string]: `${composeDock.left}px`,
+          ['--mts-compose-width' as string]: `${composeDock.width}px`,
+          ['--mts-compose-bottom' as string]: `${composeDock.bottom}px`
+        }
+      : null)
+  }
 
   return (
     <AnimatePresence>
@@ -275,7 +346,8 @@ const MobileTradeSheet = ({
             onClick={onClose}
           />
           <motion.div
-            className="mts-sheet"
+            ref={sheetRef}
+            className={`mts-sheet${composeDock ? ' is-keyboard' : ''}`}
             role="dialog"
             aria-modal="true"
             style={sheetStyle}

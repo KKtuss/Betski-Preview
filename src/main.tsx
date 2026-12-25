@@ -21,14 +21,16 @@ const isTextEntry = (el: EventTarget | null): el is HTMLElement => {
   return el instanceof HTMLTextAreaElement || el.isContentEditable
 }
 
-/** Search stays full-screen under the keyboard. Other fields still lift above it. */
+/** Search and the trade sheet stay put; other fields can lift above the keyboard. */
 const syncKeyboardViewport = () => {
   const active = document.activeElement
   if (!isTextEntry(active)) {
     setInteractiveWidget('overlays-content')
     return
   }
-  setInteractiveWidget(active.classList.contains('search-input') ? 'overlays-content' : 'resizes-content')
+  const overlay =
+    active.classList.contains('search-input') || Boolean(active.closest('.mts-sheet'))
+  setInteractiveWidget(overlay ? 'overlays-content' : 'resizes-content')
 }
 
 document.addEventListener('focusin', syncKeyboardViewport)

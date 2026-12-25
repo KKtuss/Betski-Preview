@@ -11,10 +11,11 @@
   position: fixed;
   left: 0;
   right: 0;
-  bottom: 0;
+  top: 22dvh;
+  bottom: auto;
   z-index: 90;
   height: 78dvh;
-  max-height: 78dvh;
+  max-height: none;
   display: flex;
   flex-direction: column;
   background: #0b0b0c;
@@ -156,6 +157,12 @@
   .mts-page > .rules-panel {
     max-height: 26%;
   }
+}
+
+.mts-page:has(.rules-panel--docked) > .market-swipe-host {
+  flex: 1 1 auto;
+  max-height: none;
+  height: 100%;
 }
 
 .mts-page .chart-panel .panel-header,

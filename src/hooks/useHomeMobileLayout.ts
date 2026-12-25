@@ -1,5 +1,9 @@
 import { useState, useEffect } from 'react'
-import { HOME_MOBILE_BREAKPOINT, HOME_TABLET_LAYOUT_BREAKPOINT } from '../constants/layout'
+import {
+  HOME_MOBILE_BREAKPOINT,
+  HOME_TABLET_LAYOUT_BREAKPOINT,
+  RULES_DOCK_HEIGHT_BREAKPOINT
+} from '../constants/layout'
 import { isIOS } from '../utils/deviceCapabilities'
 
 const matchesHomeMobileLayout = () => {
@@ -29,4 +33,20 @@ export const useHomeMobileLayout = () => {
     }
   }, [])
   return mobile
+}
+
+/** Phone layout and a short viewport — dock rules instead of stacking them. */
+export const useDockedRulesPanel = () => {
+  const mobile = useHomeMobileLayout()
+  const [short, setShort] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia(RULES_DOCK_HEIGHT_BREAKPOINT).matches
+  )
+  useEffect(() => {
+    const mq = window.matchMedia(RULES_DOCK_HEIGHT_BREAKPOINT)
+    const onChange = () => setShort(mq.matches)
+    onChange()
+    mq.addEventListener('change', onChange)
+    return () => mq.removeEventListener('change', onChange)
+  }, [])
+  return mobile && short
 }

@@ -212,7 +212,6 @@ const CeremonyChartsRules = ({
           rules={marketData.rules}
           lpPositions={marketData.lpPositions}
           openBets={rulesWager?.openBets}
-          wagerFills={wagerFills}
           poolTotal={rulesWager?.pool}
           marketId={showWagerRules ? undefined : effectiveMarket.id}
           marketName={effectiveMarket.name}

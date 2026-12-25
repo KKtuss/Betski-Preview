@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { AnimatePresence, animate, motion, useMotionValue, type PanInfo } from 'framer-motion'
 import './MobileTradeSheet.css'
 
@@ -22,6 +22,15 @@ const PAGES: { key: SheetPage; label: string }[] = [
   { key: 1, label: 'Trade' },
   { key: 2, label: 'Activity' }
 ]
+
+type SheetFrame = { top: number; height: number }
+
+const readSheetFrame = (): SheetFrame => {
+  const vv = window.visualViewport
+  const visible = vv?.height ?? window.innerHeight
+  const offset = vv?.offsetTop ?? 0
+  return { top: offset + visible * 0.22, height: visible * 0.78 }
+}
 
 /**
  * Phone-only bottom sheet that slides up to ~2/3 of the screen (TikTok/Instagram
@@ -50,6 +59,38 @@ const MobileTradeSheet = ({
   const touchAxisRef = useRef<'x' | 'y' | null>(null)
   const touchStartRef = useRef<{ x: number; y: number } | null>(null)
   const x = useMotionValue(0)
+  const frameRef = useRef<SheetFrame | null>(null)
+  const [sheetFrame, setSheetFrame] = useState<SheetFrame | null>(null)
+
+  useLayoutEffect(() => {
+    if (!open) {
+      frameRef.current = null
+      setSheetFrame(null)
+      return
+    }
+
+    const apply = (force: boolean) => {
+      const next = readSheetFrame()
+      const prev = frameRef.current
+      // Keyboard (or in-app browser chrome) shrinks the visual viewport.
+      // Keep the last full frame so the sheet doesn't crush with the keys.
+      if (!force && prev && next.height < prev.height - 64) return
+      frameRef.current = next
+      setSheetFrame(next)
+    }
+
+    apply(true)
+    const vv = window.visualViewport
+    const onChange = () => apply(false)
+    window.addEventListener('resize', onChange)
+    vv?.addEventListener('resize', onChange)
+    vv?.addEventListener('scroll', onChange)
+    return () => {
+      window.removeEventListener('resize', onChange)
+      vv?.removeEventListener('resize', onChange)
+      vv?.removeEventListener('scroll', onChange)
+    }
+  }, [open])
 
   useEffect(() => {
     pageRef.current = page
@@ -217,6 +258,9 @@ const MobileTradeSheet = ({
 
   const labelFor = (key: SheetPage) => (key === 1 && tradeLabel ? tradeLabel : PAGES[key].label)
   const pageWidth = width > 0 ? width : undefined
+  const sheetStyle: CSSProperties | undefined = sheetFrame
+    ? { top: sheetFrame.top, height: sheetFrame.height, bottom: 'auto' }
+    : undefined
 
   return (
     <AnimatePresence>
@@ -234,6 +278,7 @@ const MobileTradeSheet = ({
             className="mts-sheet"
             role="dialog"
             aria-modal="true"
+            style={sheetStyle}
             initial={{ y: '100%' }}
             animate={{ y: 0 }}
             exit={{ y: '100%' }}

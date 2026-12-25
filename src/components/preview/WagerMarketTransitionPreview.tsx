@@ -157,7 +157,6 @@ const WagerMarketTransitionPreview = ({ onBack }: WagerMarketTransitionPreviewPr
       <RulesPanel
         variant={isMarket ? 'market' : 'wager'}
         openBets={isMarket ? undefined : wager.openBets}
-        wagerFills={[]}
         poolTotal={wager.pool}
       />
     </div>

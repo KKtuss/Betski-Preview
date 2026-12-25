@@ -154,6 +154,14 @@
   min-height: 0;
 }
 
+.ceremony-rules-wrap:has(.rules-panel--docked) {
+  flex: 0 0 auto;
+}
+
+.ceremony-rules-wrap:has(.rules-panel--docked) > .panel {
+  flex: 0 0 auto;
+}
+
 .ceremony-right-slot {
   position: relative;
   display: flex;

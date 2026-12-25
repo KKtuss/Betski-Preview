@@ -1,16 +1,21 @@
 import { motion, AnimatePresence } from 'framer-motion'
-import { memo, useEffect, useState } from 'react'
-import type { OpenBet, WagerFill } from '../types/discovery'
+import { ChevronDown } from 'lucide-react'
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import type { OpenBet } from '../types/discovery'
 import { formatCompactUsd } from '../utils/formatCompact'
 import { formatUsdSigned } from '../utils/profileFormat'
 import { forceToggleBondMarket } from '../data/wagerPromotionEngine'
 import { addLiquidity, removeLiquidity, useLpBook } from '../data/lpBook'
+import { useDockedRulesPanel } from '../hooks/useHomeMobileLayout'
 import LpLiquiditySheet from './market/LpLiquiditySheet'
 import './market/LpLiquidity.css'
 import { useMarketSwipe } from './MarketSwipeFrame'
 import RouletteStat from './shared/RouletteStat'
 import { onAvatarError, resolveProfileAvatar } from '../utils/avatarUrl'
 import './Panel.css'
+
+type RulesTab = 'rules' | 'lp' | 'pool'
 
 export interface Rule {
   label: string
@@ -35,7 +40,6 @@ interface RulesPanelProps {
   rules?: Rule[]
   lpPositions?: LpPosition[]
   openBets?: OpenBet[]
-  wagerFills?: WagerFill[]
   poolTotal?: number
   /** Bonded market this LP book belongs to. When set, the book is live. */
   marketId?: string
@@ -52,7 +56,6 @@ const RulesPanel = ({
   rules: externalRules,
   lpPositions: externalLpPositions,
   openBets = [],
-  wagerFills = [],
   poolTotal = 0,
   marketId,
   marketName,
@@ -62,10 +65,19 @@ const RulesPanel = ({
   suppressMountMotion = false
 }: RulesPanelProps) => {
   const isWager = variant === 'wager'
+  const compact = useDockedRulesPanel()
   const swipe = useMarketSwipe()
   const hopKey = swipe?.hopKey ?? swipe?.marketId
   const hopDir = swipe?.dir ?? 1
-  const [activeTab, setActiveTab] = useState<'rules' | 'lp' | 'pool' | 'fills'>('rules')
+  const panelRef = useRef<HTMLDivElement>(null)
+  const [activeTab, setActiveTab] = useState<RulesTab>('rules')
+  const [popupOpen, setPopupOpen] = useState(false)
+  const [popupBox, setPopupBox] = useState<{
+    left: number
+    width: number
+    bottom: number
+    maxHeight: number
+  } | null>(null)
   const [lpSheet, setLpSheet] = useState<'add' | 'remove' | null>(null)
   const lpBook = useLpBook()
   const liveLp = marketId
@@ -78,7 +90,54 @@ const RulesPanel = ({
 
   useEffect(() => {
     setActiveTab('rules')
-  }, [variant])
+    setPopupOpen(false)
+  }, [variant, hopKey])
+
+  useEffect(() => {
+    if (!compact) setPopupOpen(false)
+  }, [compact])
+
+  const measurePopup = useCallback(() => {
+    const el = panelRef.current
+    if (!el) return
+    const rect = el.getBoundingClientRect()
+    const available = Math.max(180, rect.bottom - 16)
+    setPopupBox({
+      left: rect.left,
+      width: rect.width,
+      bottom: Math.max(8, window.innerHeight - rect.bottom),
+      maxHeight: Math.min(available, Math.round(window.innerHeight * 0.36))
+    })
+  }, [])
+
+  useLayoutEffect(() => {
+    if (!compact || !popupOpen) return
+    measurePopup()
+    window.addEventListener('resize', measurePopup)
+    return () => window.removeEventListener('resize', measurePopup)
+  }, [compact, popupOpen, measurePopup])
+
+  useEffect(() => {
+    if (!popupOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setPopupOpen(false)
+    }
+    document.addEventListener('keydown', onKey)
+    return () => document.removeEventListener('keydown', onKey)
+  }, [popupOpen])
+
+  const selectTab = (tab: RulesTab) => {
+    if (compact) {
+      if (popupOpen && activeTab === tab) {
+        setPopupOpen(false)
+        return
+      }
+      setActiveTab(tab)
+      setPopupOpen(true)
+      return
+    }
+    setActiveTab(tab)
+  }
 
   const defaultRules = [
     { label: 'Resolution', value: 'never' },
@@ -104,70 +163,7 @@ const shareWidth = (value: number | string) => {
   return Math.max(0, Math.min(100, n))
 }
 
-  return (
-    <motion.div
-      className="panel rules-panel"
-      initial={suppressMountMotion ? false : { opacity: 0, y: 20 }}
-      animate={{ opacity: 1, y: 0 }}
-      transition={suppressMountMotion ? { duration: 0 } : { duration: 0.5, delay: 0.3 }}
-      whileHover={{ scale: 1 }}
-    >
-      <motion.div
-        className="panel-header"
-        initial={suppressMountMotion ? false : { opacity: 0 }}
-        animate={{ opacity: 1 }}
-        transition={suppressMountMotion ? { duration: 0 } : { duration: 0.4, delay: 0.5 }}
-      >
-        <div className="panel-tabs">
-          <button
-            className={`panel-tab ${activeTab === 'rules' ? 'active' : ''}`}
-            onClick={() => setActiveTab('rules')}
-          >
-            RULES
-          </button>
-          {isWager ? (
-            <>
-              <button
-                className={`panel-tab ${activeTab === 'pool' ? 'active' : ''}`}
-                onClick={() => setActiveTab('pool')}
-              >
-                POOL
-              </button>
-              <button
-                className={`panel-tab ${activeTab === 'fills' ? 'active' : ''}`}
-                onClick={() => setActiveTab('fills')}
-              >
-                FILLS
-              </button>
-            </>
-          ) : (
-            <button
-              className={`panel-tab ${activeTab === 'lp' ? 'active' : ''}`}
-              onClick={() => setActiveTab('lp')}
-            >
-              LP
-            </button>
-          )}
-        </div>
-
-        {import.meta.env.DEV && (swipe?.marketId || hopKey) ? (
-          <button
-            type="button"
-            className="rules-dev-bond-btn"
-            title={
-              isWager
-                ? 'DEV: bond this wager into a market'
-                : 'DEV: revert this market back to a wager'
-            }
-            onClick={() => {
-              const marketId = swipe?.marketId ?? String(hopKey).split(':')[0]
-              forceToggleBondMarket(marketId)
-            }}
-          >
-            {isWager ? 'BOND' : 'UNBOND'}
-          </button>
-        ) : null}
-      </motion.div>
+  const tabBody = (
       <div className="panel-content">
         {/* initial={false}: skip enter on market remount; tab switches still animate. */}
         <AnimatePresence mode="wait" initial={false}>
@@ -249,52 +245,6 @@ const shareWidth = (value: number | string) => {
                   </div>
                 )
               })}
-            </motion.div>
-          )}
-
-          {activeTab === 'fills' && isWager && (
-            <motion.div
-              key="fills"
-              className="rules-list wager-rules-fills"
-              initial={{ opacity: 0, x: 10 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -10 }}
-              transition={{ duration: 0.2 }}
-            >
-              {wagerFills.length === 0 ? (
-                <div className="wager-fills-empty">No individual fills recorded yet.</div>
-              ) : (
-                wagerFills.slice(0, 24).map((fill, index) => (
-                  <div key={fill.id} className="wager-rules-fill-row">
-                    <span className="wager-rules-fill-handle">@{fill.handle}</span>
-                    <span className={`wager-fill-side wager-fill-side--${fill.side === 'YES' ? 'yes' : 'no'}`}>
-                      {fill.side}
-                    </span>
-                    <span>
-                      <RouletteStat
-                        value={fill.yesOdds}
-                        format={(v) => `${Math.round(Number(v))}¢`}
-                        shuffleKey={hopKey}
-                        spinDir={hopDir}
-                        delayMs={Math.min(index, 8) * 35 + 20}
-                        spinMs={720}
-                        onHop="fade"
-                      />
-                    </span>
-                    <span>
-                      <RouletteStat
-                        value={fill.usdAmount}
-                        format={(v) => formatCompactUsd(Number(v))}
-                        shuffleKey={hopKey}
-                        spinDir={hopDir}
-                        delayMs={Math.min(index, 8) * 35 + 50}
-                        spinMs={720}
-                        onHop="fade"
-                      />
-                    </span>
-                  </div>
-                ))
-              )}
             </motion.div>
           )}
 
@@ -423,6 +373,130 @@ const shareWidth = (value: number | string) => {
           )}
         </AnimatePresence>
       </div>
+  )
+
+  const renderHeader = () => (
+      <motion.div
+        className="panel-header"
+        initial={suppressMountMotion ? false : { opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={suppressMountMotion ? { duration: 0 } : { duration: 0.4, delay: 0.5 }}
+        onClick={() => {
+          if (compact) setPopupOpen((open) => !open)
+        }}
+      >
+        <div className="panel-tabs">
+          <button
+            type="button"
+            className={`panel-tab ${activeTab === 'rules' ? 'active' : ''}`}
+            onClick={(e) => {
+              e.stopPropagation()
+              selectTab('rules')
+            }}
+          >
+            RULES
+          </button>
+          {isWager ? (
+            <button
+              type="button"
+              className={`panel-tab ${activeTab === 'pool' ? 'active' : ''}`}
+              onClick={(e) => {
+                e.stopPropagation()
+                selectTab('pool')
+              }}
+            >
+              POOL
+            </button>
+          ) : (
+            <button
+              type="button"
+              className={`panel-tab ${activeTab === 'lp' ? 'active' : ''}`}
+              onClick={(e) => {
+                e.stopPropagation()
+                selectTab('lp')
+              }}
+            >
+              LP
+            </button>
+          )}
+        </div>
+
+        {import.meta.env.DEV && (swipe?.marketId || hopKey) ? (
+          <button
+            type="button"
+            className="rules-dev-bond-btn"
+            title={
+              isWager
+                ? 'DEV: bond this wager into a market'
+                : 'DEV: revert this market back to a wager'
+            }
+            onClick={(e) => {
+              e.stopPropagation()
+              const marketId = swipe?.marketId ?? String(hopKey).split(':')[0]
+              forceToggleBondMarket(marketId)
+            }}
+          >
+            {isWager ? 'BOND' : 'UNBOND'}
+          </button>
+        ) : null}
+
+        {compact ? (
+          <ChevronDown
+            className={`rules-popup-chevron${popupOpen ? ' is-open' : ''}`}
+            size={16}
+            aria-hidden
+          />
+        ) : null}
+      </motion.div>
+  )
+
+  return (
+    <motion.div
+      ref={panelRef}
+      className={`panel rules-panel${compact ? ' rules-panel--docked' : ''}${popupOpen ? ' is-popup-open' : ''}`}
+      initial={suppressMountMotion ? false : { opacity: 0, y: 20 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={suppressMountMotion ? { duration: 0 } : { duration: 0.5, delay: 0.3 }}
+      whileHover={{ scale: 1 }}
+      aria-expanded={compact ? popupOpen : undefined}
+    >
+      {renderHeader()}
+      {compact ? null : tabBody}
+      {compact && popupOpen
+        ? createPortal(
+            <div className="rules-popup-layer" data-sheet-no-swipe>
+              <button
+                type="button"
+                className="rules-popup-backdrop"
+                aria-label="Close rules"
+                onClick={() => setPopupOpen(false)}
+              />
+              <motion.div
+                className="rules-popup-card"
+                role="dialog"
+                aria-modal="true"
+                aria-label="Market rules"
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ duration: 0.18 }}
+                style={
+                  popupBox
+                    ? {
+                        left: popupBox.left,
+                        width: popupBox.width,
+                        bottom: popupBox.bottom,
+                        maxHeight: popupBox.maxHeight
+                      }
+                    : { visibility: 'hidden' }
+                }
+              >
+                {renderHeader()}
+                {tabBody}
+              </motion.div>
+            </div>,
+            document.body
+          )
+        : null}
     </motion.div>
   )
 }

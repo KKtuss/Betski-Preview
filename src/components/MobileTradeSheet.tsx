@@ -25,29 +25,10 @@ const PAGES: { key: SheetPage; label: string }[] = [
 
 type SheetFrame = { top: number; height: number }
 
-const isSheetTextEntry = (el: EventTarget | null): el is HTMLElement => {
-  if (!(el instanceof HTMLElement) || !el.closest('.mts-sheet')) return false
-  if (el instanceof HTMLInputElement) {
-    return !['button', 'checkbox', 'radio', 'submit', 'reset', 'file', 'hidden', 'range', 'color'].includes(
-      el.type
-    )
-  }
-  return el instanceof HTMLTextAreaElement || el.isContentEditable
-}
-
-/** Full-screen sheet frame from the layout viewport (ignores keyboard). */
+/** Sheet frame from the layout viewport — ignores soft-keyboard visualViewport shrink. */
 const readLayoutSheetFrame = (): SheetFrame => {
   const h = window.innerHeight
   return { top: h * 0.22, height: h * 0.78 }
-}
-
-/** Fit the sheet inside the visible viewport so focused fields stay above the keys. */
-const readTypingSheetFrame = (): SheetFrame => {
-  const vv = window.visualViewport
-  const visible = vv?.height ?? window.innerHeight
-  const offset = vv?.offsetTop ?? 0
-  const topGap = Math.min(12, visible * 0.04)
-  return { top: offset + topGap, height: Math.max(240, visible - topGap - 8) }
 }
 
 /**
@@ -78,49 +59,26 @@ const MobileTradeSheet = ({
   const touchStartRef = useRef<{ x: number; y: number } | null>(null)
   const x = useMotionValue(0)
   const frameRef = useRef<SheetFrame | null>(null)
-  const sheetRef = useRef<HTMLDivElement>(null)
   const [sheetFrame, setSheetFrame] = useState<SheetFrame | null>(null)
-  const [sheetTyping, setSheetTyping] = useState(false)
 
   useLayoutEffect(() => {
     if (!open) {
       frameRef.current = null
       setSheetFrame(null)
-      setSheetTyping(false)
       return
     }
 
+    // Freeze to the layout viewport. Soft keyboards shrink visualViewport; if we
+    // followed that, the sheet would crush. Thesis compose portals above the keys.
     const apply = () => {
-      const typing = isSheetTextEntry(document.activeElement)
-      setSheetTyping(typing)
-      // Idle: keep the full layout frame so the keyboard can't crush the sheet.
-      // Typing: shrink to the visual viewport and scroll the field into view.
-      const next = typing ? readTypingSheetFrame() : readLayoutSheetFrame()
+      const next = readLayoutSheetFrame()
       frameRef.current = next
       setSheetFrame(next)
-      if (typing && document.activeElement instanceof HTMLElement) {
-        const el = document.activeElement
-        requestAnimationFrame(() => {
-          el.scrollIntoView({ block: 'center', inline: 'nearest' })
-        })
-      }
     }
 
     apply()
-    const vv = window.visualViewport
     window.addEventListener('resize', apply)
-    vv?.addEventListener('resize', apply)
-    vv?.addEventListener('scroll', apply)
-    document.addEventListener('focusin', apply)
-    const onFocusOut = () => requestAnimationFrame(apply)
-    document.addEventListener('focusout', onFocusOut)
-    return () => {
-      window.removeEventListener('resize', apply)
-      vv?.removeEventListener('resize', apply)
-      vv?.removeEventListener('scroll', apply)
-      document.removeEventListener('focusin', apply)
-      document.removeEventListener('focusout', onFocusOut)
-    }
+    return () => window.removeEventListener('resize', apply)
   }, [open])
 
   useEffect(() => {
@@ -306,8 +264,7 @@ const MobileTradeSheet = ({
             onClick={onClose}
           />
           <motion.div
-            ref={sheetRef}
-            className={`mts-sheet${sheetTyping ? ' is-keyboard' : ''}`}
+            className="mts-sheet"
             role="dialog"
             aria-modal="true"
             style={sheetStyle}

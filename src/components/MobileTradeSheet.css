@@ -27,21 +27,6 @@
   overflow: hidden;
 }
 
-/* While typing, the sheet fits the visual viewport — let the trade body scroll. */
-.mts-sheet.is-keyboard .mts-viewport,
-.mts-sheet.is-keyboard .mts-page {
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  -webkit-overflow-scrolling: touch;
-}
-
-.mts-sheet.is-keyboard .mts-page > .panel,
-.mts-sheet.is-keyboard .mts-page > .market-swipe-host {
-  height: auto;
-  max-height: none;
-  min-height: 100%;
-}
-
 .mts-handle-zone {
   flex: 0 0 auto;
   padding: var(--space-xs) var(--space-sm) 6px;

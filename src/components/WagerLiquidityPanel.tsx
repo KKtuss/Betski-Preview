@@ -1,6 +1,8 @@
 import { useMemo, useState, useEffect, useRef, useSyncExternalStore } from 'react'
+import { createPortal } from 'react-dom'
 import { motion } from 'framer-motion'
 import { Send } from 'lucide-react'
+import { useKeyboardPinnedStyle } from '../hooks/useKeyboardPinnedStyle'
 import type { OpenBet, Wager, WagerFill } from '../types/discovery'
 import { CURRENT_USER_HANDLE } from '../data/appStore'
 import {
@@ -289,6 +291,8 @@ const WagerLiquidityPanel = ({
   const holdersNotes = useSyncExternalStore(subscribeHoldersNotes, loadHoldersNotes, loadHoldersNotes)
   const storedThesis = holdersNotes.theses[wager.id] ?? ''
   const [thesisDraft, setThesisDraft] = useState(storedThesis)
+  const thesisSlotRef = useRef<HTMLDivElement>(null)
+  const thesisPinnedStyle = useKeyboardPinnedStyle(thesisSlotRef, compact)
 
   useEffect(() => {
     setThesisDraft(storedThesis)
@@ -748,6 +752,40 @@ const WagerLiquidityPanel = ({
     if (!selectedOpponentId) return
     focusedBookRowRef.current?.scrollIntoView({ block: 'nearest', behavior: 'smooth' })
   }, [selectedOpponentId, selectedOdds])
+
+  const thesisComposeForm = showThesisCompose ? (
+    <form
+      className={`wager-ref-thesis-compose${compact ? ' is-ported' : ''}`}
+      data-sheet-no-swipe
+      style={
+        compact
+          ? thesisPinnedStyle ?? { position: 'fixed', visibility: 'hidden', pointerEvents: 'none' }
+          : undefined
+      }
+      onSubmit={(e) => {
+        e.preventDefault()
+        publishThesis()
+      }}
+    >
+      <input
+        value={thesisDraft}
+        onChange={(e) => setThesisDraft(e.target.value)}
+        onPointerDown={(e) => e.stopPropagation()}
+        placeholder="Write your thesis on this buy…"
+        maxLength={240}
+        aria-label="Thesis on your wager"
+        enterKeyHint="done"
+      />
+      <button
+        type="submit"
+        className="wager-ref-thesis-send"
+        aria-label="Post thesis"
+        disabled={!thesisDraft.trim() || thesisDraft.trim() === storedThesis}
+      >
+        <Send size={15} strokeWidth={0} fill="currentColor" />
+      </button>
+    </form>
+  ) : null
 
   return (
     <motion.div
@@ -1248,31 +1286,10 @@ const WagerLiquidityPanel = ({
                 {isCreatingWager ? 'Your buy' : 'Your thesis'}
               </div>
             ) : null}
-            <form
-              className="wager-ref-thesis-compose"
-              data-sheet-no-swipe
-              onSubmit={(e) => {
-                e.preventDefault()
-                publishThesis()
-              }}
-            >
-              <input
-                value={thesisDraft}
-                onChange={(e) => setThesisDraft(e.target.value)}
-                onPointerDown={(e) => e.stopPropagation()}
-                placeholder="Write your thesis on this buy…"
-                maxLength={240}
-                aria-label="Thesis on your wager"
-              />
-              <button
-                type="submit"
-                className="wager-ref-thesis-send"
-                aria-label="Post thesis"
-                disabled={!thesisDraft.trim() || thesisDraft.trim() === storedThesis}
-              >
-                <Send size={15} strokeWidth={0} fill="currentColor" />
-              </button>
-            </form>
+            {compact ? <div ref={thesisSlotRef} className="wager-ref-thesis-compose-slot" aria-hidden /> : null}
+            {compact && thesisComposeForm
+              ? createPortal(thesisComposeForm, document.body)
+              : thesisComposeForm}
           </div>
         ) : null}
 

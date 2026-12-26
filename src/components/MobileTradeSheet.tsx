@@ -25,13 +25,6 @@ const PAGES: { key: SheetPage; label: string }[] = [
 
 type SheetFrame = { top: number; height: number }
 
-const readSheetFrame = (): SheetFrame => {
-  const vv = window.visualViewport
-  const visible = vv?.height ?? window.innerHeight
-  const offset = vv?.offsetTop ?? 0
-  return { top: offset + visible * 0.22, height: visible * 0.78 }
-}
-
 const isSheetTextEntry = (el: EventTarget | null): el is HTMLElement => {
   if (!(el instanceof HTMLElement) || !el.closest('.mts-sheet')) return false
   if (el instanceof HTMLInputElement) {
@@ -42,9 +35,19 @@ const isSheetTextEntry = (el: EventTarget | null): el is HTMLElement => {
   return el instanceof HTMLTextAreaElement || el.isContentEditable
 }
 
-const visualViewportBottom = () => {
+/** Full-screen sheet frame from the layout viewport (ignores keyboard). */
+const readLayoutSheetFrame = (): SheetFrame => {
+  const h = window.innerHeight
+  return { top: h * 0.22, height: h * 0.78 }
+}
+
+/** Fit the sheet inside the visible viewport so focused fields stay above the keys. */
+const readTypingSheetFrame = (): SheetFrame => {
   const vv = window.visualViewport
-  return vv ? vv.offsetTop + vv.height : window.innerHeight
+  const visible = vv?.height ?? window.innerHeight
+  const offset = vv?.offsetTop ?? 0
+  const topGap = Math.min(12, visible * 0.04)
+  return { top: offset + topGap, height: Math.max(240, visible - topGap - 8) }
 }
 
 /**
@@ -77,81 +80,45 @@ const MobileTradeSheet = ({
   const frameRef = useRef<SheetFrame | null>(null)
   const sheetRef = useRef<HTMLDivElement>(null)
   const [sheetFrame, setSheetFrame] = useState<SheetFrame | null>(null)
-  const [composeDock, setComposeDock] = useState<{ left: number; width: number; bottom: number } | null>(
-    null
-  )
+  const [sheetTyping, setSheetTyping] = useState(false)
 
   useLayoutEffect(() => {
     if (!open) {
       frameRef.current = null
       setSheetFrame(null)
+      setSheetTyping(false)
       return
     }
 
-    const apply = (force: boolean) => {
-      const next = readSheetFrame()
-      const prev = frameRef.current
-      // Keyboard (or in-app browser chrome) shrinks the visual viewport.
-      // Keep the last full frame so the sheet doesn't crush with the keys.
-      if (!force && prev && next.height < prev.height - 64) return
+    const apply = () => {
+      const typing = isSheetTextEntry(document.activeElement)
+      setSheetTyping(typing)
+      // Idle: keep the full layout frame so the keyboard can't crush the sheet.
+      // Typing: shrink to the visual viewport and scroll the field into view.
+      const next = typing ? readTypingSheetFrame() : readLayoutSheetFrame()
       frameRef.current = next
       setSheetFrame(next)
-    }
-
-    apply(true)
-    const vv = window.visualViewport
-    const onChange = () => apply(false)
-    window.addEventListener('resize', onChange)
-    vv?.addEventListener('resize', onChange)
-    vv?.addEventListener('scroll', onChange)
-    return () => {
-      window.removeEventListener('resize', onChange)
-      vv?.removeEventListener('resize', onChange)
-      vv?.removeEventListener('scroll', onChange)
-    }
-  }, [open])
-
-  useEffect(() => {
-    if (!open) {
-      setComposeDock(null)
-      return
-    }
-
-    const syncComposeDock = () => {
-      const active = document.activeElement
-      if (!isSheetTextEntry(active)) {
-        setComposeDock(null)
-        return
+      if (typing && document.activeElement instanceof HTMLElement) {
+        const el = document.activeElement
+        requestAnimationFrame(() => {
+          el.scrollIntoView({ block: 'center', inline: 'nearest' })
+        })
       }
-      const sheet = sheetRef.current
-      if (!sheet) return
-      const vv = window.visualViewport
-      const keyboardOpen = Boolean(vv && window.innerHeight - (vv.height + vv.offsetTop) > 80)
-      if (!keyboardOpen) {
-        setComposeDock(null)
-        return
-      }
-      const sheetRect = sheet.getBoundingClientRect()
-      setComposeDock({
-        left: sheetRect.left + 10,
-        width: Math.max(0, sheetRect.width - 20),
-        bottom: Math.max(8, Math.round(window.innerHeight - visualViewportBottom() + 8))
-      })
     }
 
-    syncComposeDock()
+    apply()
     const vv = window.visualViewport
-    window.addEventListener('resize', syncComposeDock)
-    vv?.addEventListener('resize', syncComposeDock)
-    vv?.addEventListener('scroll', syncComposeDock)
-    document.addEventListener('focusin', syncComposeDock)
-    const onFocusOut = () => requestAnimationFrame(syncComposeDock)
+    window.addEventListener('resize', apply)
+    vv?.addEventListener('resize', apply)
+    vv?.addEventListener('scroll', apply)
+    document.addEventListener('focusin', apply)
+    const onFocusOut = () => requestAnimationFrame(apply)
     document.addEventListener('focusout', onFocusOut)
     return () => {
-      window.removeEventListener('resize', syncComposeDock)
-      vv?.removeEventListener('resize', syncComposeDock)
-      vv?.removeEventListener('scroll', syncComposeDock)
-      document.removeEventListener('focusin', syncComposeDock)
+      window.removeEventListener('resize', apply)
+      vv?.removeEventListener('resize', apply)
+      vv?.removeEventListener('scroll', apply)
+      document.removeEventListener('focusin', apply)
       document.removeEventListener('focusout', onFocusOut)
     }
   }, [open])
@@ -322,16 +289,9 @@ const MobileTradeSheet = ({
 
   const labelFor = (key: SheetPage) => (key === 1 && tradeLabel ? tradeLabel : PAGES[key].label)
   const pageWidth = width > 0 ? width : undefined
-  const sheetStyle: CSSProperties = {
-    ...(sheetFrame ? { top: sheetFrame.top, height: sheetFrame.height, bottom: 'auto' } : null),
-    ...(composeDock
-      ? {
-          ['--mts-compose-left' as string]: `${composeDock.left}px`,
-          ['--mts-compose-width' as string]: `${composeDock.width}px`,
-          ['--mts-compose-bottom' as string]: `${composeDock.bottom}px`
-        }
-      : null)
-  }
+  const sheetStyle: CSSProperties | undefined = sheetFrame
+    ? { top: sheetFrame.top, height: sheetFrame.height, bottom: 'auto' }
+    : undefined
 
   return (
     <AnimatePresence>
@@ -347,7 +307,7 @@ const MobileTradeSheet = ({
           />
           <motion.div
             ref={sheetRef}
-            className={`mts-sheet${composeDock ? ' is-keyboard' : ''}`}
+            className={`mts-sheet${sheetTyping ? ' is-keyboard' : ''}`}
             role="dialog"
             aria-modal="true"
             style={sheetStyle}
